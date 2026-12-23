@@ -14,13 +14,18 @@ La primera importación de la copia detectó dos campos de metadatos HDR que God
 | Sistemas de simulación | Pasaron las comprobaciones de 30 profesiones, 20 negocios, 13 titulaciones, 23 habilidades, 6 especies de mascota, relaciones y necesidades |
 | Recuperación de partida | Se pudo cargar el respaldo después de truncar el archivo de prueba |
 | Integración de la escena | Se generaron las seis ciudades y se comprobaron la compra, el reembolso y la repetición de una colocación en cada una |
-| Audio | FFmpeg decodificó los tres temas instrumentales cortos y el clic en formato Vorbis estéreo. La prueba gráfica utilizó salida de audio simulada |
+| Mobiliario | Se verificaron 48 artículos, límites, superficies de apoyo, solapamientos, rotación y operaciones de compra y devolución |
+| Audio | FFmpeg decodificó los tres temas instrumentales cortos y el clic en formato Vorbis estéreo. El mezclador inició y avanzó en los tres temas y reprodujo el clic con salida de audio simulada en Linux y en el ejecutable instalado |
 | Instalador x64 | Se instaló en modo silencioso en un prefijo de Wine. Se compararon el ejecutable y el paquete instalados byte a byte con los exportados |
-| Ejecutable instalado | El modo de pruebas sin ventana pasó en las seis ciudades. El recorrido gráfico produjo cuatro PNG de 1440 × 810 y terminó con código 0 con `--disable-vsync -- --tour` |
+| Ejecutable instalado | El modo de pruebas sin ventana pasó en las seis ciudades. El recorrido gráfico produjo cuatro PNG de 1440 × 810 y terminó con código 0 con `--disable-vsync -- --tour`. En otra instalación, `--home` produjo seis PNG de la vivienda y la decoración |
 | Desinstalación | Se retiraron el ejecutable y el paquete. Sobrevivió un archivo de control colocado en la carpeta de partidas |
 
-## Incidencias abiertas
+## Cierre y compatibilidad
+
+Tras liberar cachés de materiales y sincronizar el renderizado al salir, las dos pruebas que antes se bloqueaban en Wine terminaron con código 0. Se comprobó el arranque normal con `--quit-after 3` y la selección explícita de Vulkan con `--quit-after 6`. La prueba de instalación de la vivienda también completó la desinstalación.
+
+## Pendiente
 
 El equipo de pruebas es Linux con Wine y Mesa llvmpipe. Direct3D 12 rechazó la inicialización al no encontrar un modelo de sombreado compatible entre 6.0 y 6.6. Se activó Vulkan por software. Las imágenes de la [galería](CAPTURAS.md) permiten revisar la escena con ese renderizador. Queda por comprobar Direct3D 12 en Windows con aceleración por hardware.
 
-La prueba de arranque y cierre forzado al cabo de tres o seis fotogramas mediante `--quit-after` se bloqueó en Wine. También ocurrió al solicitar Vulkan directamente. El recorrido que captura imágenes y solicita el cierre desde el juego sí terminó. Sigue pendiente aislar la causa y comprobar el cierre desde la interfaz, el movimiento manual y el rendimiento en Windows nativo. Ninguna de estas comprobaciones certifica la versión 1.0.
+Falta probar el cierre desde la interfaz, el movimiento manual, el audio por altavoces y el rendimiento en Windows nativo. Ninguna de estas comprobaciones certifica la versión 1.0.

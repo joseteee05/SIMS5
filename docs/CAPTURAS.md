@@ -4,7 +4,17 @@ Las imágenes se han capturado directamente en Godot a 1440 × 810. El recorrido
 
 ## Ejecutable de Windows instalado
 
-Estas cuatro imágenes proceden de una instalación local del paquete x64 bajo Wine. El motor recurrió a Vulkan por software. Las dos vistas de Metropolis Bay tienen el mismo encuadre y horas distintas.
+Estas imágenes proceden de instalaciones locales del paquete x64 bajo Wine. El motor recurrió a Vulkan por software. La serie de la vivienda se obtuvo con `bash tools/check-wine.sh --home`. Se puede consultar el [informe de pruebas](PRUEBAS.md).
+
+| Vivienda de Greenvale | Detalles de la vivienda |
+| --- | --- |
+| [![Vista general](capturas/36-Vivienda.png)](capturas/36-Vivienda.png) | [![Salón](capturas/37-Salon.png)](capturas/37-Salon.png) |
+| [![Cocina](capturas/38-Cocina.png)](capturas/38-Cocina.png) | [![Dormitorio](capturas/39-Dormitorio.png)](capturas/39-Dormitorio.png) |
+| [![Catálogo](capturas/40-Catalogo.png)](capturas/40-Catalogo.png) | [![Previsualización de planta](capturas/41-Previsualizacion.png)](capturas/41-Previsualizacion.png) |
+
+### Recorrido exterior
+
+La serie de la costa y la ciudad se obtuvo con `--tour`. Las dos vistas de Metropolis Bay tienen el mismo encuadre y horas distintas.
 
 | Sunset Shores | Metropolis Bay |
 | --- | --- |
