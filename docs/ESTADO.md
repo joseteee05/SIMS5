@@ -14,12 +14,13 @@ Quedan por mejorar la variedad arquitectónica, la luz indirecta, los interiores
 | --- | --- | --- |
 | Geografía | Greenvale, Sunset Shores, Metropolis Bay, Westbridge, Pinewood y Golden Islands. Cada ciudad agrupa 20 solares en 5 barrios | Las 6 ciudades comparten la cuadrícula base. Faltan 30 barrios con diseño propio, más variedad de edificios y actividades específicas |
 | Habitantes | Se generan 100 hogares y 300 residentes en total, incluido el personaje activo. Se puede cambiar de hogar | Familias escritas individualmente, domicilios independientes, diversidad física y trayectorias personales completas |
-| Personajes | Cuatro conjuntos de modelo y ropa con esqueleto, colores, altura, complexión, edad y rasgos editables | Editor corporal y facial avanzado, modelos propios por etapa y catálogo de 500 prendas y accesorios |
+| Personajes | Cuatro conjuntos de modelo y ropa con esqueleto, pestañas, volumen de los ojos, cinco ajustes faciales, cuatro formas de expresión, colores, altura, complexión, edad y rasgos editables | Editor corporal y facial avanzado, modelos propios por etapa y catálogo de 500 prendas y accesorios |
 | Construcción | 48 entradas con descripción, precio, búsqueda, filtros, giro, previsualización, anclaje, deshacer y rehacer | 1.000 objetos, herramientas de parcela, plantas, tejados, validación completa de colisiones, circulación interior y adaptación del mobiliario |
 | Trabajo y estudio | 30 profesiones con turnos y pagos, 23 habilidades y 13 titulaciones con créditos | Profesiones activas, centros especializados, clases, ramas, minijuegos y progresión diferenciada |
 | Comercio | 20 tipos con lógica común de inventario, plantilla, demanda, precio y horario | Locales y servicios gestionables con flujos específicos por tipo, personal individualizado y clientes presenciales |
 | Animales | 6 especies en la interfaz con adopción, alimentación y vínculo | Modelado, desplazamiento, cuidados, comportamiento y animación de los animales |
 | Transporte | Un automóvil propio con variantes de pintura y circulación ambiental | 50 modelos distintos, tráfico simulado, transporte público, propiedad y conducción |
+| Móvil | Doce accesos, mensajes diferidos, publicaciones y reacciones, consultas y traspasos de ahorro | Transporte, reservas, compras completas y servicios por dispositivo |
 | Cocina | Acciones de cocinar y comer | 150 recetas, ingredientes, elaboración y resultados diferenciados |
 | Audio | Tres temas instrumentales propios y sonido de interfaz | 60 pistas, 10 emisoras, voces, ambientes y efectos sincronizados |
 | Idiomas | Juego en español. El instalador ofrece siete idiomas para sus páginas estándar | Localización completa del juego, los textos propios del instalador y los manuales |

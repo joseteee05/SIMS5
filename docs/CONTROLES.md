@@ -3,7 +3,7 @@
 ## Primera partida
 
 1. En la portada, pulsa **Nueva partida** y elige una ciudad.
-2. En **Personaje**, ajusta el aspecto, el nombre, la edad y el rasgo. Puedes girar el modelo arrastrando con el botón izquierdo y alternar entre rostro y cuerpo. Pulsa **Confirmar**.
+2. En **Personaje**, usa **Cara**, **Cuerpo**, **Ropa** y **Rasgos** para ajustar el personaje. **Aleatorio** modifica los rasgos físicos de la vista previa. **Cancelar** descarta los cambios. Puedes girar el modelo arrastrando con el botón izquierdo y alternar entre rostro y cuerpo. Pulsa **Confirmar**.
 3. Haz clic sobre el suelo para caminar, en una fachada para ver el solar o en un vecino para consultar las interacciones. Pulsa **F** para volver al personaje.
 4. Abre **Hogar** para ver la vivienda, seleccionar otro miembro o cambiar de familia. **Acciones** permite consultar y cancelar la cola. **Mapa** agrupa los solares por barrio.
 5. Para colocar mobiliario, abre **Construir** y entra en tu vivienda. Elige un color, selecciona un objeto y haz clic sobre el suelo de la estancia. Cada colocación válida se cobra por separado. Puedes buscar por nombre, uso o descripción, filtrar por categoría y limitar la lista a lo que puedes pagar con **A mi alcance**.

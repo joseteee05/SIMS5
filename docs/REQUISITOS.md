@@ -6,10 +6,10 @@ Cada fila resume un apartado del encargo. El criterio pendiente es una condició
 | --- | --- | --- | --- |
 | 1 | Objetivo | Proyecto nativo 3D y exportación para Windows x64 | Una partida completa con los sistemas integrados y probados |
 | 2 | Condiciones | Sin tienda ni conexión obligatoria durante el juego | Verificar todo el contenido de lanzamiento y que cada control sea funcional |
-| 3 | Motor | Forward+, materiales con normales, sombras, reflejos, cristales, vegetación, clima, agua, cámara con profundidad de campo y fotos | Luz global, animación facial, nubes, efectos volumétricos y validación de resoluciones en GPU |
+| 3 | Motor | Forward+, materiales con normales, sombras, reflejos, cristales, vegetación, clima, agua, cámara con profundidad de campo y fotos | Luz global, mayor naturalidad facial, nubes, efectos volumétricos y validación de resoluciones en GPU |
 | 4 | Mundo abierto | Rutas peatonales y simulación común entre ciudades | Transporte, acceso continuo y navegación interior real |
 | 5 | Seis mundos | 6 escenas generadas con 30 agrupaciones y 120 solares | Trazado, servicios y equipamientos distintivos de cada barrio |
-| 6 | Personajes | Editor, giro, altura, complexión, colores y 4 modelos articulados | Esculpido facial y corporal, genética, preferencias, voces y vestuario separado |
+| 6 | Personajes | Editor con cinco controles faciales, parpadeo, cejas, sonrisa y habla, giro, altura, complexión, colores y 4 modelos articulados | Esculpido facial y corporal, genética, preferencias, voces y vestuario separado |
 | 7 | Etapas | Edad, cumpleaños y jubilación configurables mediante el envejecimiento | Ocho etapas con modelos, actividades, maternidad, adopción, muerte y sucesión |
 | 8 | Inteligencia artificial | Autonomía, necesidades, horarios y cola | Planificación a largo plazo, decisiones por personalidad y consecuencias |
 | 9 | Necesidades | 8 indicadores y acciones de recuperación probadas | Probar las respuestas por edad, situación y dificultad en sesiones largas |
@@ -47,3 +47,26 @@ Cada fila resume un apartado del encargo. El criterio pendiente es una condició
 | 41 | Instalador | NSIS por usuario, menú Inicio, escritorio y desinstalación | Verificar dependencias, actualizaciones, idiomas y espacio en Windows real |
 | 42 | Control de calidad | Pruebas automáticas de lógica y escena y comprobaciones en Wine | Sesiones completas, regresiones, rendimiento y estabilidad en Windows |
 | 43 | Entrega | Código, recursos, documentación y capturas de desarrollo | Entregar solo la versión definitiva comprobada con instalador descargable |
+
+## Auditoría del contenido inicial
+
+El comando `godot --headless --path game --script ../tests/content.gd` examina las definiciones y una partida nueva. La prueba cubre nombres de entradas, distribución de hogares, residentes y duración de cada pista. Además, `tests/furniture.gd` comprueba la asignación de recursos a los artículos importados. Los recuentos se mantienen separados de la aceptación funcional, que exige revisar diferencias reales de geometría, actividades, reglas y experiencia de juego.
+
+| Contenido del apartado 37 | Mínimo solicitado | Medición actual |
+| --- | --- | --- |
+| Mundos | 6 | 6 escenarios con geometría y reglas comunes |
+| Barrios | 30 | 30 divisiones con nombre, aún con trazados repetidos |
+| Solares | 120 a 240 | 120 ubicaciones de la escena, incluidas las viviendas compartidas |
+| Familias prediseñadas | 100 | 100 hogares generados que comparten 28 direcciones. Pendiente el diseño individual |
+| Personajes no activos | 300 | 299 residentes al margen del personaje activo |
+| Mobiliario y decoración | 1.000 | 48 entradas del catálogo pendientes de aceptación individual |
+| Prendas y accesorios | 500 | 4 conjuntos ligados a modelos. Falta el inventario de prendas independientes |
+| Profesiones | 30 | 30 definiciones con turnos. Faltan las actividades específicas |
+| Tipos de negocio | 20 | 20 definiciones que comparten lógica |
+| Habilidades | 23 | 23 progresiones de nivel |
+| Recetas | 150 | Sin recetas individualizadas. La acción de cocinar es general |
+| Vehículos | 50 | Una berlina. Las pinturas comparten geometría |
+| Pistas musicales | 60 | 3 piezas cortas. Ventanas dura 21,57 s, Planos dura 18,64 s y Azotea dura 15,48 s |
+| Emisoras | 10 | Sin emisoras programadas |
+| Mascotas | Varias especies | 6 tipos registrados, con simulación parcial y sin modelos en la escena |
+| Animaciones e interacciones | Cientos | Falta el inventario de secuencias diferenciadas y verificadas. Los controles faciales se miden por separado |

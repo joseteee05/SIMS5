@@ -16,7 +16,10 @@ En Windows se solicita Direct3D 12 a través de Forward+. Si el dispositivo o co
 | `streets.gd` | Rutas A* sobre celdas de medio metro con obstáculos y pesos según la vía |
 | `catalog.gd`, `placement.gd`, `preview.gd` | Identificadores estables de objetos, filtros, proyección desde la cámara, apoyo, límites y previsualización |
 | `apartment.gd`, `textiles.gd` | Cerramientos, ventanas, mobiliario y mallas textiles |
-| `actor.gd`, `portrait.gd` | Esqueletos, paletas de materiales, poses por articulación y vista del editor |
+| `actor.gd`, `portrait.gd`, `avatar.gd`, `dresser.gd` | Esqueletos, materiales, expresiones, edición sobre una copia de trabajo y retrato en un visor 3D independiente |
+| `mobile.gd` | Mensajería diferida por el reloj de simulación, publicaciones y traspasos familiares |
+| `cover.gd`, `hills.gd` | Portada con escenas de los seis mundos y generación del terreno de fondo |
+| `design.gd`, `icons.gd`, `composition.gd` | Estilos, pictogramas propios y guías de fotografía |
 | `data.gd`, `life.gd` | Tablas de actividad, reloj por minutos, hogares, decisiones y transacciones |
 | `interface.gd` | Barras de estado, menús y acciones |
 | `archive.gd` | Formato de partida versionado con comprobación SHA-256, archivo temporal y respaldo |
@@ -44,9 +47,12 @@ El segundo script importa recursos, exporta el perfil `Windows Desktop` y genera
 | --- | --- |
 | `tests/life.gd` | 2.280 rutas entre pares ordenados de solares distintos en las seis ciudades y dos trayectos a la playa. Conversación, estudios, actividad empresarial, vacaciones de grupo y recuperación de un archivo truncado |
 | `tests/systems.gd` | Horarios, pagos y doble turno en 30 profesiones, operaciones de 20 negocios, 13 titulaciones y 23 habilidades. Pareja, matrimonio, divorcio, necesidades, adopción, alimentación y saldo insuficiente para las 6 especies |
+| `tests/content.gd` | Inventario de definiciones, habitantes, direcciones y duración de la música |
+| `tests/faces.gd` | Nueve controles de forma en los cuatro modelos, córnea transparente, iris, parpadeo y conversación |
+| `tests/mobile.gd` | Transferencias y límites, respuesta pendiente al recargar la partida, relaciones y reacciones a publicaciones |
 | `tests/furniture.gd` | Instanciación del catálogo completo, filtrado, anclajes, límites y solapamientos |
 | `-- --audio-check` | Verificación de reproducción y avance de las tres pistas, clic y liberación de audio con salida simulada |
-| `-- --qa` | Construcción de las seis escenas, visita programática a 120 solares, apertura de paneles, colocación de una jardinera, comprobación del cobro, reembolso y repetición |
+| `-- --qa` | Construcción de las seis escenas, visita programática a 120 solares, apertura de paneles, confirmación y cancelación del editor, restauración de cámara, colocación de una jardinera, comprobación del cobro, reembolso y repetición |
 
 Una parte de las pruebas llama directamente al método que termina la actividad. Permite comprobar los cambios de estado y el presupuesto sin esperar una jornada completa. El recorrido de una interfaz por un jugador y la validación visual requieren pruebas adicionales.
 
@@ -57,7 +63,16 @@ mkdir -p build/capturas
 BRISA_CAPTURE="$PWD/build/capturas" godot --path game --audio-driver Dummy -- --tour
 ```
 
-La opción `--shot` añade el barrio, la vivienda, el catálogo y el editor. Estos modos de prueba fijan el encuadre y el reloj y capturan el búfer de imagen del juego con su interfaz. Las fotos manuales con F12 ocultan la interfaz.
+La opción `--ui` recorre la interfaz, el editor, la cámara y dos ciudades de portada. La opción `--faces` toma dos vistas de los rasgos del personaje y otras dos en la calle. La opción `--shot` añade el barrio, la vivienda, el catálogo y el editor. Estos modos de prueba fijan el encuadre y el reloj y capturan el búfer de imagen del juego con su interfaz. Las fotos manuales con F12 ocultan la interfaz.
 
 
 Para repetir las comprobaciones del instalador en Linux, usar `bash tools/check-wine.sh --home` tras compilar. Se requiere una pantalla gráfica, Wine de 64 bits, un prefijo de pruebas independiente ya inicializado en `WINEPREFIX` y un controlador Vulkan. Se instala y desinstala el paquete de prueba, se comparan los archivos instalados y se comprueba la conservación de un marcador en partidas. El directorio con los registros y PNG se imprime al arrancar. La opción de juego `-- --home` fija seis encuadres interiores para la revisión gráfica.
+
+
+El mismo script de Wine admite `--ui` o `--faces` para cambiar la serie de capturas. Cada prueba tiene por defecto un límite de 245 segundos, configurable con `BRISA_CHECK_TIMEOUT`. En equipos sin aceleración, la compilación inicial de sombreadores y la captura de varios encuadres pueden tardar minutos.
+
+## Modelos y expresiones
+
+Los datos de referencia de MPFB del generador corresponden a la revisión [30c159e](https://github.com/makehumancommunity/mpfb2/tree/30c159e4632ce72a6c0c6ec9650987cf432608cc/src/mpfb/data). El script `tools/dress.py` lee la geometría y los pesos de esqueleto, los archivos de forma `.target.gz` y los componentes de MakeHuman. Los desplazamientos de cada vértice del rostro se trasladan a las cejas, los párpados y los ojos, según sus pesos de ajuste. El generador calcula también las normales de cada forma. Conserva las prendas, zapatos y pelo en otra malla con el mismo esqueleto. Los cuatro conjuntos están vestidos y preparados para abrir el proyecto directamente.
+
+Las cinco dimensiones de edición son pómulos, nariz, labios, mandíbula y ojos. Las cuatro formas de animación se combinan con esas dimensiones para sonrisa, parpadeo, cejas y habla. La mirada se actualiza en el material de los ojos. La versión actual carece de sincronización fonética, captura facial y mirada dirigida a un interlocutor.

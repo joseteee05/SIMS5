@@ -2,6 +2,15 @@
 
 Las imágenes se han capturado directamente en Godot a 1440 × 810. El recorrido de prueba fija las cámaras y las horas para poder comparar los cambios. Representan trabajo en curso.
 
+## Editor y modo vivir
+
+La serie `--faces` muestra el modelo vestido en el editor, la misma persona en Greenvale y el modo de fotografía sin interfaz. La prueba se hizo en Linux con Vulkan por software. El cierre posterior a estas capturas está en investigación.
+
+| Edición de Lía | Calle del Café Nube |
+| --- | --- |
+| [![Edición facial](capturas/51-Rostro.png)](capturas/51-Rostro.png) | [![Personaje y retrato](capturas/53-Calle.png)](capturas/53-Calle.png) |
+| [![Giro del modelo](capturas/52-Perfil.png)](capturas/52-Perfil.png) | [![Cámara sin interfaz](capturas/54-Enfoque.png)](capturas/54-Enfoque.png) |
+
 ## Ejecutable de Windows instalado
 
 Estas imágenes proceden de instalaciones locales del paquete x64 bajo Wine. El motor recurrió a Vulkan por software. La serie de la vivienda se obtuvo con `bash tools/check-wine.sh --home`. Se puede consultar el [informe de pruebas](PRUEBAS.md).

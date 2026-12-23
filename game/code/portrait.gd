@@ -1,7 +1,7 @@
 extends Node3D
 const Actor=preload("actor.gd")
 var model
-var spin=0.36
+var spin=0.205
 var close=false
 var gear
 var lens
@@ -29,13 +29,13 @@ func setup(actor,camera):
 		var soft=OmniLight3D.new()
 		soft.position=Vector3(x,2,1.6)
 		soft.light_color=Color("ffe7cb") if x>0 else Color("94d6ff")
-		soft.light_energy=3.0
+		soft.light_energy=1.42 if x>0 else .93
 		soft.omni_range=6
 		add_child(soft)
 	var halo=OmniLight3D.new()
 	halo.light_color=Color("89ffc9")
 	halo.position=Vector3(0,1.64,-1.7)
-	halo.light_energy=7
+	halo.light_energy=4.6
 	halo.omni_range=6
 	add_child(halo)
 	rebuild(actor)
@@ -45,12 +45,14 @@ func rebuild(actor):
 	model=Actor.new()
 	add_child(model)
 	model.dress(actor)
+	model.feeling="Felicidad"
+	model.express(0,"")
 	reframe()
 func reframe():
 	var height=(1.68 if target.style%2 else 1.82)*target.height*(0.72 if target.age<13 else 1.0)
-	var span=0.79 if close else 1.2*height
-	lens.fov=27
-	lens.position=Vector3(-0.233*span,height*(0.84 if close else 0.53),span*2.08)
+	var span=0.59 if close else 1.2*height
+	lens.fov=28
+	lens.position=Vector3(-0.233*span,height*(0.87 if close else 0.53),span*2.08)
 	lens.rotation=Vector3.ZERO
 	model.rotation.y=spin
 func turn(delta):

@@ -14,3 +14,6 @@
 - Se renovaron los controles del modo vivir, el retrato 3D, la ficha, los paneles de gestión y la portada con vistas animadas seleccionables de las seis ciudades.
 - Se incorporaron mensajes y respuestas, publicaciones, reacciones y traspasos de ahorro familiar con persistencia en la partida.
 - Se añadió fotografía con guías, exposición, ajuste de lente, profundidad de campo y restauración del encuadre.
+- Se añadieron cinco ajustes de forma facial y cuatro controles de expresión. Se separó el material transparente de la córnea y se revisaron las texturas de los modelos, la postura de brazos y la iluminación del editor.
+- La edición trabaja sobre una copia y permite confirmar o cancelar. Los nuevos rasgos se reflejan en la escena y el retrato del hogar.
+- Se activaron niveles de detalle de texturas en ropa, piel y superficies de construcción. El horizonte incorpora terreno generado con relieve, pendientes y variaciones por estación.

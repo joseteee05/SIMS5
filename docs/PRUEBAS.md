@@ -15,6 +15,9 @@ La primera importación de la copia detectó dos campos de metadatos HDR que God
 | Recuperación de partida | Se pudo cargar el respaldo después de truncar el archivo de prueba |
 | Integración de la escena | Se generaron las seis ciudades y se comprobaron la compra, el reembolso y la repetición de una colocación en cada una |
 | Mobiliario | Se verificaron 48 artículos, límites, superficies de apoyo, solapamientos, rotación y operaciones de compra y devolución |
+| Cuatro modelos | Se comprobaron nueve controles de forma por modelo, parpadeo y asignación del iris y la córnea transparente |
+| Editor y cámara | Se probaron la edición y cancelación, la confirmación de los cambios y la recuperación de la cámara después de hacer ajustes |
+| Móvil | Se comprobaron los límites del ahorro, la respuesta tras recargar, el efecto diario sobre relaciones y la reacción única a cada publicación |
 | Audio | FFmpeg decodificó los tres temas instrumentales cortos y el clic en formato Vorbis estéreo. El mezclador inició y avanzó en los tres temas y reprodujo el clic con salida de audio simulada en Linux y en el ejecutable instalado |
 | Instalador x64 | Se instaló en modo silencioso en un prefijo de Wine. Se compararon el ejecutable y el paquete instalados byte a byte con los exportados |
 | Ejecutable instalado | El modo de pruebas sin ventana pasó en las seis ciudades. El recorrido gráfico produjo cuatro PNG de 1440 × 810 y terminó con código 0 con `--disable-vsync -- --tour`. En otra instalación, `--home` produjo seis PNG de la vivienda y la decoración |
@@ -23,6 +26,10 @@ La primera importación de la copia detectó dos campos de metadatos HDR que God
 ## Cierre y compatibilidad
 
 Tras liberar cachés de materiales y sincronizar el renderizado al salir, las dos pruebas que antes se bloqueaban en Wine terminaron con código 0. Se comprobó el arranque normal con `--quit-after 3` y la selección explícita de Vulkan con `--quit-after 6`. La prueba de instalación de la vivienda también completó la desinstalación.
+
+## Cierre de la serie de rostros
+
+En Linux con el renderizador Vulkan por software se capturaron las cuatro vistas de `--faces` con `--disable-vsync`. En una ejecución se registraron `CLOSE_REQUEST`, `CLOSE_READY` y `SYNC_OK` y el proceso siguió esperando tras la sincronización. Se terminó el proceso de prueba y se abrió una investigación independiente de los dos arranques breves del ejecutable instalado. La existencia de los PNG solo acredita los fotogramas capturados.
 
 ## Pendiente
 

@@ -48,8 +48,8 @@ func _ready():
 	sun.shadow_blur=2.4
 	get_viewport().screen_space_aa=Viewport.SCREEN_SPACE_AA_FXAA
 	env.adjustment_enabled=true
-	env.adjustment_contrast=1.14
-	env.adjustment_saturation=0.87
+	env.adjustment_contrast=1.095
+	env.adjustment_saturation=1.04
 	add_child(cam)
 	cam.fov=41
 	add_child(music)
@@ -69,6 +69,9 @@ func _ready():
 		await audio_check()
 	elif "--qa" in OS.get_cmdline_user_args(): run_qa()
 	if "--shot" in OS.get_cmdline_user_args(): screenshots()
+	if "--faces" in OS.get_cmdline_user_args():
+		frozen=true
+		await faces_photos()
 	if "--ui" in OS.get_cmdline_user_args():
 		frozen=true
 		await ui_photos()
@@ -375,10 +378,11 @@ func update_sky():
 	env.background_energy_multiplier=0.04+day*0.62*cloud
 	env.ambient_light_energy=0.18+day*0.42
 	if city.world==2: city.Studio.shape("tower").material.set_shader_parameter("lamps",1.0-day)
-	env.fog_density=0.036 if sim.s.weather==3 else 0.0016
+	env.fog_density=0.036 if sim.s.weather==3 else 0.0032
 	storms.emitting=sim.s.weather in [1,2,4]
 	for lantern in streetlights: lantern.visible=day<0.44
 func _unhandled_input(event):
+	if quitting: return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode==KEY_ESCAPE:
 			if build_item>=0:
@@ -535,6 +539,7 @@ func _process(dt):
 			if offset.length_squared()>0.02 and offset.length_squared()<9:
 				node.rotation.y=lerp_angle(node.rotation.y,atan2(offset.x,offset.z),minf(1,dt*7))
 		if node.position.distance_squared_to(cam.position)<1100:
+			node.feeling=sim.mood(p)
 			node.animate(minf(time,dt*2),walking,p.tasks[0].verb if p.tasks else "")
 	if follow: focus=people[sim.s.active].position+Vector3.UP*1.19
 	view()
@@ -549,6 +554,38 @@ func run_qa():
 			inside(lot)
 			if room: outside()
 		for tab in ui.sections: screen(tab)
+		if i==0:
+			screen("")
+			var pos=cam.position
+			var fov=cam.fov
+			var moment=sim.s.time
+			screen("Foto")
+			distance=3.0
+			cam.fov=64
+			view()
+			screen("")
+			if cam.fov!=fov or not cam.position.is_equal_approx(pos) or cam.attributes!=null or moment!=sim.s.time:
+				push_error("No se restauró la cámara")
+				get_tree().quit(7)
+				return
+			screen("Personaje")
+			ui.dresser.pick("hair",3)
+			ui.dresser.controls["Nose"].value=.46
+			screen("")
+			if sim.player().hair==3 or sim.player().has("Nose"):
+				push_error("Editar y cancelar modificó la partida")
+				get_tree().quit(8)
+				return
+			screen("Personaje")
+			for tab in 4: ui.dresser.choose(tab)
+			ui.dresser.pick("hair",2)
+			ui.dresser.controls["Nose"].value=.35
+			ui.dresser.accept()
+			if sim.player().hair!=2 or not is_equal_approx(sim.player().Nose,.35):
+				push_error("No se guardó la edición de rostro")
+				get_tree().quit(9)
+				return
+			print("CAMERA_OK EDITOR_OK")
 		if sim.household().lot<0 or people.size()<2:
 			get_tree().quit(1)
 			return
@@ -599,7 +636,6 @@ func screenshots():
 	await snap("14-Decoracion")
 	ui.exit_room()
 	screen("Personaje")
-	portrait.zoom()
 	await snap("15-Personaje")
 	await city_photos()
 func city_photos():
@@ -639,6 +675,8 @@ func close_game(status=0):
 	if quitting: return
 	quitting=true
 	frozen=true
+	if ui.page=="Foto": stop_photo()
+	if OS.get_environment("BRISA_CAPTURE")!="": print("CLOSE_REQUEST")
 	music.stop()
 	chime.stop()
 	music.stream=null
@@ -649,6 +687,21 @@ func close_game(status=0):
 		await get_tree().create_timer(.25,true,false,true).timeout
 	else:
 		await get_tree().process_frame
+	if DisplayServer.get_name()!="headless":
+		# Release viewport textures and skinned instances before the rendering server stops.
+		ui.hide()
+		if ui.avatar:
+			ui.avatar.queue_free()
+			ui.avatar=null
+		if portrait: unpose()
+		cover.restore(self)
+		if city:
+			city.queue_free()
+			city=null
+		people.clear()
+		await get_tree().process_frame
+		await get_tree().process_frame
+	if OS.get_environment("BRISA_CAPTURE")!="": print("CLOSE_READY")
 	get_tree().quit(status)
 func audio_check():
 	frozen=true
@@ -674,6 +727,7 @@ func _exit_tree():
 	model.materials.clear()
 	model.templates.clear()
 	City.Studio.shapes.clear()
+	City.Hills.surfaces.clear()
 	City.Studio.prefabs.clear()
 	City.Studio.foliage.clear()
 	Interior.finishes.clear()
@@ -681,6 +735,7 @@ func _exit_tree():
 	Interior.Apt.Cloth.materials.clear()
 	preload("icons.gd").cache.clear()
 	RenderingServer.force_sync()
+	if OS.get_environment("BRISA_CAPTURE")!="": print("SYNC_OK")
 func snap(label):
 	for j in 2: await RenderingServer.frame_post_draw
 	var out=OS.get_environment("BRISA_CAPTURE")
@@ -764,4 +819,25 @@ func ui_photos():
 	cover.switch(self,1)
 	await snap("50-Costa")
 	cover.restore(self)
+	await close_game()
+
+func faces_photos():
+	screen("Personaje")
+	await snap("51-Rostro")
+	portrait.turn(.59)
+	await snap("52-Perfil")
+	screen("")
+	focus=people[0].position+Vector3.UP*1.47
+	pitch=.015
+	yaw=.86
+	distance=1.63
+	people[0].feeling=sim.mood(sim.player())
+	people[0].animate(.26,false,"")
+	view()
+	await snap("53-Calle")
+	screen("Foto")
+	bokeh=.012
+	focus_lens()
+	ui.overlay.hide()
+	await snap("54-Enfoque")
 	await close_game()

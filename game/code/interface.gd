@@ -18,7 +18,7 @@ var browse_text=""
 var budget_only=false
 var shelf
 var slot_id
-var portrait=false
+var dresser
 var family_filter=0
 func init(game):
 	g=game
@@ -213,6 +213,7 @@ func hint(title):
 	label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 func show_screen(id):
 	if g.portrait: g.unpose()
+	dresser=null
 	if is_instance_valid(hud):
 		hud.queue_free()
 		hud=null
@@ -230,6 +231,10 @@ func show_screen(id):
 	bg.color=Color("0a1f3110" if id=="Personaje" else "0a1f313b")
 	overlay.add_child(bg)
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	if id=="Personaje":
+		dresser=preload("dresser.gd").new()
+		dresser.build(self)
+		return
 	if id in ["Portada","Mundos"]:
 		bg.hide()
 		g.cover.build(self,id=="Mundos")
@@ -300,36 +305,6 @@ func show_screen(id):
 				if prop in h.rentals: cmd("Vender propiedad  ·  3 600 €",sell.bind(prop))
 				else: cmd("Comprar para alquilar  ·  4 000 €",purchase.bind(prop))
 			go("Mapa")
-		"Personaje":
-			g.pose()
-			var spinbox=card(overlay,PAPER,9)
-			place(spinbox,180,-28,0.5,1)
-			var ctrl=container(spinbox,true)
-			button(ctrl,"Girar −",g.portrait.turn.bind(-0.46))
-			button(ctrl,"Rostro / Cuerpo",g.portrait.zoom,MINT)
-			button(ctrl,"Girar +",g.portrait.turn.bind(0.46))
-			var name_field=input_field(p.name)
-			var identity=input_field(p.gender,"Identidad de género")
-			var years=text_in(pane,"Edad   ·   "+str(p.age)+" años",16,MID)
-			var age=slider(6,89,p.age,1)
-			age.value_changed.connect(func(value): years.text="Edad   ·   "+str(int(value))+" años")
-			var traits=select(pane,D.TRAITS,p.trait)
-			for key in ["style","shirt","hair","skin","height","width"]:
-				var names={"style":"Conjunto","shirt":"Tono de ropa","hair":"Color de pelo","skin":"Tono de piel","height":"Altura","width":"Complexión"}
-				var limits={"style":3,"shirt":7,"hair":6,"skin":5,"height":1.13,"width":1.2}
-				var coarse=key not in ["width","height"]
-				var row=container(pane,true)
-				text_in(row,names[key],15,MID,135)
-				var s=slider(0 if coarse else 0.86,limits[key],p[key],1 if coarse else 0.01,row)
-				s.value_changed.connect(change_appearance.bind(key,coarse))
-			button(pane,"Confirmar",func():
-				if name_field.text.strip_edges()!="": p.name=name_field.text.strip_edges()
-				p.gender=identity.text
-				p.age=int(age.value)
-				if p.age<18: p.job=-1
-				p.trait=traits.selected
-				g.spawn(p)
-				g.screen(""),OCEAN,PAPER)
 		"Profesión":
 			if p.job>=0:
 				var job=D.JOBS[p.job]
@@ -386,14 +361,6 @@ func show_screen(id):
 			if p.partner!=-1: hint("Pareja · "+l.s.people[p.partner].name)
 			go("Contactos")
 		_: extra(id,h,p)
-func people_angle(): return g.people[l.s.active].rotation.y
-func change_appearance(v,key,coarse):
-	if coarse: l.player()[key]=int(v)
-	else: l.player()[key]=v
-	g.portrait.rebuild(l.player())
-	var a=people_angle()
-	g.spawn(l.player())
-	g.people[l.s.active].rotation.y=a
 func slider(lo,hi,val,step,p=null):
 	var s=HSlider.new()
 	s.min_value=lo

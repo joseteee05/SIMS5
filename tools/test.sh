@@ -22,6 +22,8 @@ check assets "Godot Engine" --import
 check simulation "SIM OK" --script ../tests/life.gd
 check systems "NEEDS_OK" --script ../tests/systems.gd
 check mobile "MOBILE_OK" --script ../tests/mobile.gd
+check inventory "INVENTORY_OK" --script ../tests/content.gd
+check faces "EXPRESSION_OK" --script ../tests/faces.gd
 check furniture "PLACEMENT_OK" --script ../tests/furniture.gd
 check audio "CLICK_OK" -- --audio-check
 check integration "QA_OK" -- --qa

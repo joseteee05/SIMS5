@@ -26,7 +26,7 @@ echo SAVE_OK > "$marker"
 check() {
     local key="$1" log="$logs/$1.log"
     shift
-    if ! timeout 245 "$wine" "$game/SIMS5.exe" "$@" >"$log" 2>&1; then
+    if ! timeout "${BRISA_CHECK_TIMEOUT:-245}" "$wine" "$game/SIMS5.exe" "$@" >"$log" 2>&1; then
         tail -n 16 "$log" >&2
         exit 1
     fi
@@ -46,13 +46,18 @@ check window --audio-driver Dummy --resolution 960x540 --quit-after 3
 grep -E 'Vulkan .*Forward|Direct3D 12|D3D12 .*Forward' "$logs/window.log" | head -5
 check vulkan --audio-driver Dummy --rendering-driver vulkan --resolution 960x540 --quit-after 6
 if grep -E 'ERROR:|WARNING:' "$logs/cities.log" "$logs/audio.log" || grep -E 'ERROR:' "$logs/vulkan.log"; then exit 1; fi
-if [[ "${1:-}" == "--home" ]]; then
+if [[ "${1:-}" == "--home" || "${1:-}" == "--ui" || "${1:-}" == "--faces" ]]; then
+    case "$1" in
+        --ui) series=ui; expected=9 ;;
+        --faces) series=faces; expected=4 ;;
+        --home) series=home; expected=6 ;;
+    esac
     # Godot accepts slash-separated native paths on Windows.
     captures="$(mktemp -d "$drive/Images.XXXXXX")"
     export BRISA_CAPTURE="C:/${captures##*/}"
-    check home --audio-driver Dummy --rendering-driver vulkan --disable-vsync -- --home
-    if grep -E 'ERROR:' "$logs/home.log"; then exit 1; fi
-    test "$(find "$captures" -name '*.png' | wc -l)" -ge 5
+    check "$series" --audio-driver Dummy --rendering-driver vulkan --disable-vsync -- "$1"
+    if grep -E 'ERROR:' "$logs/$series.log"; then exit 1; fi
+    test "$(find "$captures" -name '*.png' | wc -l)" -eq "$expected"
     cp "$captures"/*.png "$logs/"
     echo CAPTURES_OK
 fi

@@ -12,12 +12,16 @@ var lamps=[]
 var water
 var season=0
 var sea=false
+const Hills=preload("hills.gd")
 var open_lot=-1
 
 func paint(w,season_id=0):
 	world=w
 	season=season_id
 	sea=w in [1,5]
+	var terrain=Hills.new()
+	terrain.init(w,season_id)
+	add_child(terrain)
 	var d=Studio.new(self,w*1771+345)
 	var lawn=["96c75f","eacb8c","82ac80","90c87b","77a36c","efd290"][w]
 	if season==3 and not sea: lawn="dfe8ef"
