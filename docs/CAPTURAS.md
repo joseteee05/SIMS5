@@ -15,6 +15,18 @@ La serie `--faces` muestra el modelo vestido en el editor, la misma persona en G
 
 Estas imágenes proceden de instalaciones locales del paquete x64 bajo Wine. El motor recurrió a Vulkan por software. La serie de la vivienda se obtuvo con `bash tools/check-wine.sh --home`. Se puede consultar el [informe de pruebas](PRUEBAS.md).
 
+### Interfaz de la compilación 5f786fd
+
+El recorrido `--ui` guardó estos nueve fotogramas antes de bloquearse durante el cierre. Pulsa una imagen para verla a tamaño completo.
+
+| Portada | En el barrio | Personaje |
+| --- | --- | --- |
+| [![Inicio en Greenvale](capturas/47-Inicio.png)](capturas/47-Inicio.png) | [![Café Nube](capturas/42-Barrio.png)](capturas/42-Barrio.png) | [![Ficha de Lía](capturas/43-Ficha.png)](capturas/43-Ficha.png) |
+| [![Sunset Shores](capturas/50-Costa.png)](capturas/50-Costa.png) | [![Teléfono](capturas/46-Movil.png)](capturas/46-Movil.png) | [![Habilidades](capturas/44-Habilidades.png)](capturas/44-Habilidades.png) |
+| [![Editor](capturas/45-Editor.png)](capturas/45-Editor.png) | [![Cámara](capturas/48-Fotografia.png)](capturas/48-Fotografia.png) | [![Retrato](capturas/49-Retrato.png)](capturas/49-Retrato.png) |
+
+### Interior de la vivienda
+
 | Vivienda de Greenvale | Detalles de la vivienda |
 | --- | --- |
 | [![Vista general](capturas/36-Vivienda.png)](capturas/36-Vivienda.png) | [![Salón](capturas/37-Salon.png)](capturas/37-Salon.png) |

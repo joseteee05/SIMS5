@@ -6,7 +6,15 @@ La simulación, los archivos y los escenarios se comprobaron con Godot 4.7.2. Se
 
 La primera importación de la copia detectó dos campos de metadatos HDR que Godot ignora. Se conservaron como comentarios. Se verificó que los bytes de la textura procesada por el motor coincidieran con los de la compilación ya probada.
 
-## Resultados
+## Instalador 5f786fd
+
+El archivo de prueba `SIMS5_Setup.exe` ocupa 384 619 795 bytes. Hay una [guía de instalación](prueba-5f786fd/Guia.txt) y una [huella SHA-256](prueba-5f786fd/SHA256.txt). El instalador carece de firma digital.
+
+Se verificaron dos instalaciones silenciosas con Wine de 64 bits, una en una carpeta elegida y otra en la ruta predeterminada. Se compararon el ejecutable y los datos con los archivos exportados. Se encontraron los accesos del escritorio y del menú Inicio, incluido el acceso Vulkan. Tras desinstalar la primera copia, el archivo de control seguía en la carpeta de partidas.
+
+El ejecutable instalado pasó las comprobaciones de las seis ciudades y del mezclador con audio simulado. Los dos arranques breves terminaron correctamente. El primer intento del recorrido gráfico de interfaz se interrumpió al ejecutar otras pruebas en paralelo. Se repitió en solitario con Vulkan por software. Produjo [nueve capturas](CAPTURAS.md#interfaz-de-la-compilación-5f786fd) y registró `CLOSE_REQUEST`, `CLOSE_READY` y `SYNC_OK`, pero el proceso permaneció abierto. Se agotó el límite de 500 segundos y se detuvo con código 124. Sigue pendiente el diagnóstico del cierre.
+
+## Resultados acumulados
 
 | Verificación | Resultado |
 | --- | --- |

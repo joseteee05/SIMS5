@@ -1,0 +1,27 @@
+SIMS 5  ·  PRUEBA PRIVADA PARA WINDOWS X64
+
+Este simulador de vida independiente está en desarrollo. Su nombre es provisional. No es un producto de Electronic Arts ni Maxis. La prueba contiene sistemas parciales. No es la versión 1.0.
+
+Instalación
+1. Descarga SIMS5_Setup.exe. Este único archivo contiene el juego, los datos, los accesos directos y el desinstalador.
+2. El instalador no tiene firma digital. Windows puede mostrar una advertencia. Comprueba el origen del archivo y su huella en SHA256.txt. No desactives la protección de Windows.
+3. Ejecuta el instalador, selecciona el idioma y elige una carpeta propia para el juego. La ruta propuesta es %LOCALAPPDATA%\Programs\Brisa\SIMS5.
+4. Abre SIMS 5 desde el menú Inicio. Si Direct3D 12 falla, prueba el acceso Vulkan en la misma carpeta del menú Inicio. Los dos requieren una GPU y un controlador compatibles.
+
+Primera partida
+Elige Nueva partida, selecciona un mundo y pulsa Jugar en este mundo. Edita el personaje y confirma los cambios. Haz clic en el suelo para caminar o en un vecino para conversar. Pulsa el retrato para abrir la ficha.
+- W, A, S, D mueven la cámara. Usa la rueda para acercarla y el botón derecho para girar. F vuelve al personaje.
+- Espacio pausa o reanuda. 1, 2 y 3 cambian la velocidad.
+- Tab abre Hogar. M abre el mapa. B abre Construir. T abre el teléfono.
+- P abre la cámara de fotos. H oculta las guías y el panel. F12 guarda un PNG. Esc vuelve al juego.
+- F5 guarda la partida en la ranura manual activa. También puedes usar Menú y Guardar para elegir otra ranura.
+- Guarda antes de probar el modo foto. Sal de la cámara con Esc y usa Menú y Guardar y salir.
+
+Datos y desinstalación
+Las partidas se guardan en %APPDATA%\BrisaStudio\SIMS5\partidas. Haz una copia de seguridad antes de instalar otra compilación. El formato puede cambiar durante el desarrollo. Puedes retirar el juego desde Aplicaciones instaladas de Windows o mediante Uninstall.exe de la carpeta de instalación. Se conservan las partidas.
+
+Comprobaciones y límites
+Se verificaron las instalaciones en dos rutas, los accesos directos, la carga de las seis ciudades, el audio simulado, dos arranques breves y la desinstalación bajo Wine con Vulkan por software. Falta validar Windows nativo, Direct3D 12 y el rendimiento en GPU real. Durante las pruebas automatizadas de capturas, el proceso se quedó abierto después de guardar los PNG en Wine y en Linux. Guarda la partida con F5 antes de salir. Si el juego se queda abierto después de cerrar la ventana, comprueba que la partida se haya guardado antes de finalizar SIMS5.exe con el Administrador de tareas. Si detectas un fallo, conserva el registro %APPDATA%\BrisaStudio\SIMS5\logs\godot.log si está disponible.
+
+Fuentes de esta compilación
+https://github.com/joseteee05/SIMS5/tree/5f786fd61064fbe6b21fed64e3c76dc69ba18270
