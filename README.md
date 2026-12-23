@@ -6,6 +6,7 @@ El programa usa Godot 4.7.2 con Forward+. En Windows se solicita Direct3D 12 con
 
 ## Documentación
 
+- [Galería de capturas del motor](docs/CAPTURAS.md)
 - [Estado del proyecto y contenido pendiente](docs/ESTADO.md)
 - [Controles y partidas](docs/CONTROLES.md)
 - [Arquitectura, compilación y pruebas](docs/TECNICA.md)
