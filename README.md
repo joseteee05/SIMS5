@@ -1,7 +1,19 @@
 # SIMS 5 · nombre provisional
 
-Proyecto independiente de simulación de vida 3D para Windows. Código de desarrollo interno en Godot 4.7.2 con Vulkan. No hay ninguna versión publicada. No existe afiliación con Electronic Arts ni Maxis.
+Simulador independiente de vida en 3D para Windows x64, en desarrollo interno. El proyecto es original y carece de afiliación con Electronic Arts o Maxis. La versión 1.0 sigue pendiente. Los binarios de prueba y las partidas quedan fuera del repositorio.
 
-El proyecto se abre desde `game/project.godot`. El estado de producción y las pruebas se documentan en `docs/`. Los ejecutables de prueba, las partidas y los directorios locales del editor se excluyen del repositorio.
+El programa usa Godot 4.7.2 con Forward+. En Windows se solicita Direct3D 12 con Vulkan como alternativa. La visualización de desarrollo se comprobó con Vulkan por software.
 
-La tipografía Outfit se distribuye con su [licencia OFL](game/art/OFL.txt).
+## Documentación
+
+- [Estado del proyecto y contenido pendiente](docs/ESTADO.md)
+- [Controles y partidas](docs/CONTROLES.md)
+- [Arquitectura, compilación y pruebas](docs/TECNICA.md)
+- [Créditos y licencias](docs/CREDITOS.md)
+- [Registro de cambios](CHANGELOG.md)
+
+## Desarrollo
+
+El proyecto se abre con `game/project.godot`. La escena de entrada es `game/main.tscn`. Los recursos necesarios para abrirla se incluyen en el árbol de trabajo. Para ejecutar la batería de pruebas desde Linux se utiliza `bash tools/test.sh`. La exportación interna se realiza con `bash tools/build.sh`, las plantillas oficiales de Godot y NSIS.
+
+Mantener privado el código de desarrollo. La entrega pública se reserva para la versión completa, tras verificar los requisitos funcionales, el rendimiento, el instalador y el funcionamiento en Windows.

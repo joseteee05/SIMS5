@@ -1,0 +1,36 @@
+# Estado interno de producción
+
+La versión 1.0 está pendiente. Las cantidades siguientes describen lo que contiene el código y delimitan lo que se ha comprobado. Una entrada en el catálogo, una localización o una prueba de lógica no acreditan por sí solas una experiencia jugable completa.
+
+## Renderizado y dirección artística
+
+Se ha trabajado sobre la escena 3D en tiempo real. Hay materiales con textura de color, mapas de normales y rugosidad, cielo panorámico, sol y sombras dinámicas, iluminación de farolas e interiores, oclusión ambiental y reflejos en espacio de pantalla en calidad alta. Los cristales usan también panoramas de entorno. La costa incorpora pendiente, arena húmeda, espuma, agua en movimiento, acantilados e islas de fondo. Las hojas se mueven con el viento. En la ciudad financiera hay edificios de fondo sin acceso y ventanas iluminadas por la noche.
+
+Quedan por mejorar la variedad arquitectónica, la luz indirecta, los interiores visibles a través del cristal, las superficies transparentes, los reflejos fuera del encuadre y los cambios de distancia de los modelos. La cámara puede atravesar edificios y vegetación. Los personajes requieren más detalle facial, pelo, ropa, expresiones, poses y animaciones de contacto. La calidad visual actual aún está lejos del objetivo de realismo.
+
+## Mundos y contenidos
+
+| Área | Implementación interna | Pendiente para la versión definitiva |
+| --- | --- | --- |
+| Geografía | Greenvale, Sunset Shores, Metropolis Bay, Westbridge, Pinewood y Golden Islands. Cada ciudad agrupa 20 solares en 5 barrios | Las 6 ciudades comparten la cuadrícula base. Faltan 30 barrios con diseño propio, más variedad de edificios y actividades específicas |
+| Habitantes | Se generan 100 hogares y 300 residentes en total, incluido el personaje activo. Se puede cambiar de hogar | Familias escritas individualmente, domicilios independientes, diversidad física y trayectorias personales completas |
+| Personajes | Cuatro conjuntos de modelo y ropa con esqueleto, colores, altura, complexión, edad y rasgos editables | Editor corporal y facial avanzado, modelos propios por etapa y catálogo de 500 prendas y accesorios |
+| Construcción | 24 entradas de catálogo con precios. Colocación interior, giro, colores en materiales compatibles, deshacer y rehacer | 1.000 objetos, herramientas de parcela, plantas, tejados, validación de colisiones, circulación interior y adaptación del mobiliario |
+| Trabajo y estudio | 30 profesiones con turnos y pagos, 23 habilidades y 13 titulaciones con créditos | Profesiones activas, centros especializados, clases, ramas, minijuegos y progresión diferenciada |
+| Comercio | 20 tipos con lógica común de inventario, plantilla, demanda, precio y horario | Locales y servicios gestionables con flujos específicos por tipo, personal individualizado y clientes presenciales |
+| Animales | 6 especies en la interfaz con adopción, alimentación y vínculo | Modelado, desplazamiento, cuidados, comportamiento y animación de los animales |
+| Transporte | Un automóvil propio con variantes de pintura y circulación ambiental | 50 modelos distintos, tráfico simulado, transporte público, propiedad y conducción |
+| Cocina | Acciones de cocinar y comer | 150 recetas, ingredientes, elaboración y resultados diferenciados |
+| Audio | Tres temas instrumentales propios y sonido de interfaz | 60 pistas, 10 emisoras, voces, ambientes y efectos sincronizados |
+| Idiomas | Juego en español. El instalador ofrece siete idiomas para sus páginas estándar | Localización completa del juego, los textos propios del instalador y los manuales |
+| Extensiones | El código y los recursos están organizados en módulos | Formato de contenido personalizado, carpeta Mods, gestor, validación y documentación externa |
+
+## Simulación
+
+El reloj avanza por minutos. Cada residente tiene ocho necesidades, cola de tareas, estado de ánimo, habilidades y relaciones. Existen decisiones autónomas, recuerdos, interacciones sociales, pareja, matrimonio y divorcio. El calendario incluye cumpleaños, jubilación, estaciones, clima y eventos. Las vacaciones permiten desplazarse entre ciudades y volver al origen. Hay gastos del hogar, ingresos y alquileres.
+
+Se necesitan ciclos vitales completos, genética, nacimiento y fallecimiento, dinámicas familiares de varias generaciones, rutinas más complejas y consecuencias persistentes. Los eventos, la noche, el turismo, la escolarización, los dispositivos, el mercado inmobiliario y los servicios urbanos siguen siendo parciales. Varias acciones se resuelven mediante tiempo y cambios de estado sin la animación específica. La ruta exterior no contempla todas las colisiones con muebles o vehículos.
+
+## Condiciones para publicar
+
+El proceso de exportación genera un paquete de pruebas local. Faltan pruebas en Windows real, una matriz de hardware con Direct3D 12 y Vulkan, comprobaciones de accesibilidad y localización, sesiones prolongadas de estabilidad, mediciones de memoria y tiempo por fotograma y pruebas de actualización del instalador. También falta validar las dependencias de ejecución, los requisitos del equipo, el nombre comercial y las licencias para distribución. Los resultados internos no autorizan la publicación de una versión incompleta.

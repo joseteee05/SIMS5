@@ -8,6 +8,9 @@ func _init():
 	print("Inicio OK")
 	for w in 6:
 		var grid=l.Streets.new(w)
+		if w in [1,5]:
+			var beach=grid.route(l.Atlas.doorstep(7),Vector3(-22,0,47))
+			assert(not beach.is_empty() and is_equal_approx(beach[-1].z,47.0))
 		for a in 20:
 			for b in 20:
 				if a!=b: assert(not grid.route(l.Atlas.doorstep(a),l.Atlas.doorstep(b)).is_empty())

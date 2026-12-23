@@ -84,7 +84,19 @@ func queue(p,verb,to=null,duration=15,target=-1,skill=-1):
 func action(verb,other=-1):
 	var p=player()
 	if other>=0 and s.people[other].world==world() and verb!="Llamar":
-		return queue(p,verb,s.people[other].pos+Vector3(0.8,0,0),12,other,8)
+		var q=s.people[other]
+		if q.tasks.is_empty() and queue(p,verb,q.pos+Vector3(0.85,0,0),12,other,8):
+			var wait=13
+			var last=p.pos
+			for task in p.tasks:
+				for stop in task.path:
+					wait+=ceili(last.distance_to(stop)/2.1)
+					last=stop
+				if task!=p.tasks.back(): wait+=task.left
+			queue(q,"Escuchar",null,wait,p.id)
+			return true
+		if q.tasks: tell(q.name+" está ocupado. Prueba a llamar.")
+		return false
 	var dest=null
 	var span=20
 	var skill=-1
@@ -312,3 +324,15 @@ func return_trip():
 func switch_to(i):
 	s.active=i
 	relocated.emit()
+func adopt(species,pet_name):
+	var title=pet_name.strip_edges()
+	if title.is_empty() or species<0 or species>=D.PETS.size() or not spend(85): return false
+	household().pets.append({"species":D.PETS[species],"name":title,"food":100,"link":10})
+	memory(player(),"Adopción de "+title)
+	return true
+func feed(pet):
+	if pet not in household().pets or not spend(6): return false
+	pet.food=100
+	pet.link=mini(100,pet.link+8)
+	soothe(player(),4,23)
+	return true

@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Keep the deliberately damaged QA slot outside any real saved games.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+logs="$(mktemp -d "${TMPDIR:-/tmp}/brisa-tests.XXXXXX")"
+export XDG_DATA_HOME="$logs/data"
+mkdir -p "$XDG_DATA_HOME"
+echo "Registros en $logs"
+check() {
+    local suite="$1" marker="$2" log="$logs/$1.log"
+    shift 2
+    if ! timeout 180 godot --headless --path game "$@" >"$log" 2>&1 ||
+        grep -Eq 'ERROR:|WARNING:|Assertion failed' "$log" ||
+        ! grep -Fq "$marker" "$log"; then
+        tail -n 25 "$log" >&2
+        echo "Falló $suite" >&2
+        exit 1
+    fi
+    grep -E 'OK|^Godot Engine' "$log" | tail -n 14
+}
+check assets "Godot Engine" --import
+check simulation "SIM OK" --script ../tests/life.gd
+check systems "NEEDS_OK" --script ../tests/systems.gd
+check integration "QA_OK" -- --qa

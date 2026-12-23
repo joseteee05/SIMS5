@@ -2,13 +2,13 @@ extends RefCounted
 const Atlas=preload("atlas.gd")
 var grid=AStarGrid2D.new()
 func _init(world):
-	grid.region=Rect2i(-93,-77,187,155)
+	grid.region=Rect2i(-93,-77,187,175 if world in [1,5] else 155)
 	grid.diagonal_mode=AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
 	grid.default_compute_heuristic=AStarGrid2D.HEURISTIC_OCTILE
 	grid.default_estimate_heuristic=AStarGrid2D.HEURISTIC_OCTILE
 	grid.update()
 	for x in range(-93,94):
-		for z in range(-77,98 if world in [1,5] else 78):
+		for z in range(grid.region.position.y,grid.region.end.y):
 			var path=abs(wrapi(z+18,0,36)-18)
 			var cross=abs(wrapi(x,0,36)-18)
 			if path<=5 or cross<=5:

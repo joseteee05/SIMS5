@@ -31,6 +31,8 @@ func _ready():
 	env.fog_density=0.0007
 	env.fog_sky_affect=0.08
 	env.ssao_enabled=true
+	env.ssr_enabled=true
+	env.ssr_max_steps=52
 	env.ssao_radius=1.1
 	env.ssao_intensity=3
 	add_child(sun)
@@ -60,6 +62,9 @@ func _ready():
 	screen("Portada")
 	if "--qa" in OS.get_cmdline_user_args(): run_qa()
 	if "--shot" in OS.get_cmdline_user_args(): screenshots()
+	if "--tour" in OS.get_cmdline_user_args():
+		frozen=true
+		await city_photos()
 
 const Interior=preload("interior.gd")
 const D=preload("data.gd")
@@ -176,7 +181,9 @@ func spawn(p):
 	actor.position=p.pos
 	actor.rotation.y=1.07 if p.id==0 else (-1.22 if p.id==1 else p.id*2.7)
 func go_to_person():
-	if room: outside()
+	if room:
+		outside()
+		screen("")
 	focus=sim.player().pos+Vector3.UP*1.22
 	yaw=-0.16
 	pitch=0.135
@@ -274,7 +281,9 @@ func click(pos):
 				nearest=(e[1]-v).length()
 				choice=e[0]
 		if choice>=0 and Interior.ITEMS[choice][2]!="":
-			sim.queue(sim.player(),Interior.ITEMS[choice][2],Atlas.doorstep(city.open_lot),25)
+			if not sim.queue(sim.player(),Interior.ITEMS[choice][2],Atlas.doorstep(city.open_lot),25):
+				sim.tell("La cola de acciones está llena")
+				return
 			sim.player().tasks.back().indoors=room.to_global(v+Vector3(0,0.04,0.53))
 			sim.tell(Interior.ITEMS[choice][0]+" · "+Interior.ITEMS[choice][2])
 		return
@@ -314,6 +323,7 @@ func update_sky():
 	sun.light_color=Color("ffac73").lerp(Color("fff1dd"),day)
 	env.background_energy_multiplier=0.04+day*0.62*cloud
 	env.ambient_light_energy=0.18+day*0.42
+	if city.world==2: city.Studio.shape("tower").material.set_shader_parameter("lamps",1.0-day)
 	env.fog_density=0.036 if sim.s.weather==3 else 0.0016
 	storms.emitting=sim.s.weather in [1,2,4]
 	for lantern in streetlights: lantern.visible=day<0.44
@@ -387,8 +397,9 @@ func _process(dt):
 	if dir.length_squared()>0:
 		follow=false
 		focus+=dir.rotated(Vector3.UP,yaw)*dt*maxf(3,distance*0.71)
-		focus=focus.clamp(Vector3(-48,0.23,-39),Vector3(48,48,39))
+		focus=focus.clamp(Vector3(-48,0.23,-39),Vector3(48,48,48 if city.sea else 39))
 	var time=dt*sim.s.speed
+	storms.speed_scale=minf(sim.s.speed,2.0)
 	if time>0:
 		accum+=time*1.5
 		while accum>=1:
@@ -406,9 +417,14 @@ func _process(dt):
 			if p.tasks and p.tasks[0].has("indoors"): target=p.tasks[0].indoors
 		var delta=target-node.position
 		var walking=delta.length()>0.05
-		if walking:
+		if walking and time>0:
 			node.position=node.position.move_toward(target,time*3.35)
 			node.rotation.y=lerp_angle(node.rotation.y,atan2(delta.x,delta.z),minf(1,dt*11))
+		elif p.tasks and p.tasks[0].other in people and time>0:
+			var partner=people[p.tasks[0].other]
+			var offset=partner.position-node.position
+			if offset.length_squared()>0.02 and offset.length_squared()<9:
+				node.rotation.y=lerp_angle(node.rotation.y,atan2(offset.x,offset.z),minf(1,dt*7))
 		if node.position.distance_squared_to(cam.position)<1100:
 			node.animate(minf(time,dt*2),walking,p.tasks[0].verb if p.tasks else "")
 	if follow: focus=people[sim.s.active].position+Vector3.UP*1.19
@@ -423,6 +439,28 @@ func run_qa():
 			inside(lot)
 			if room: outside()
 		for tab in ui.sections: screen(tab)
+		if sim.household().lot<0 or people.size()<2:
+			get_tree().quit(1)
+			return
+		inside(sim.household().lot)
+		var prev=sim.household().money
+		build_item=4
+		var point=cam.unproject_position(room.to_global(Vector3(0,0.14,0)))
+		click(point)
+		if sim.s.furniture[room_key()].size()!=1 or sim.household().money!=prev-83:
+			push_error("No se pudo comprar la jardinera")
+			get_tree().quit(2)
+			return
+		undo()
+		if sim.household().money!=prev:
+			get_tree().quit(3)
+			return
+		undo(true)
+		if sim.s.furniture[room_key()].size()!=1 or sim.household().money!=prev-83:
+			get_tree().quit(4)
+			return
+		undo()
+		outside()
 		print("CITY_OK ",i)
 		await get_tree().process_frame
 	print("QA_OK")
@@ -436,7 +474,8 @@ func screenshots():
 	yaw=-0.18
 	people[1].animate(0.2,false,"Conversar")
 	view()
-	
+	await snap("09-Barrio")
+
 	inside(sim.household().lot)
 	await snap("13-Estudio")
 	screen("Construir")
@@ -445,23 +484,37 @@ func screenshots():
 	screen("Personaje")
 	portrait.zoom()
 	await snap("15-Personaje")
+	await city_photos()
+func city_photos():
 	screen("")
 	sim.start(1)
+	sim.s.time=17*60+38
 	reload_world()
-	focus=Vector3(-21,2.1,39)
-	yaw=2.41
-	pitch=0.38
-	distance=26
+	focus=Vector3(-18,1.4,48.25)
+	yaw=1.745
+	pitch=0.133
+	distance=12
 	view()
-	await snap("16-Costa")
+	await snap("27-Orilla")
+	focus=Vector3(22.4,1.03,54.32)
+	yaw=2.64
+	pitch=0.225
+	distance=8.45
+	view()
+	await snap("28-Muelle")
 	sim.start(2)
 	reload_world()
-	focus=Vector3(0,7,0)
-	yaw=0.7
-	pitch=0.45
-	distance=46
+	focus=Vector3(-2,3.48,0.07)
+	yaw=1.48
+	pitch=-0.119
+	distance=8.7
 	view()
-	await snap("17-Metropolis")
+	await snap("29-Centro")
+	sim.s.time=20*60+38
+	update_sky()
+	ui.refresh()
+	view()
+	await snap("30-Noche")
 	music.stop()
 	await get_tree().process_frame
 	get_tree().quit()

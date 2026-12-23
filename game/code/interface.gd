@@ -184,7 +184,7 @@ func exit_room():
 	if g.room: g.outside()
 	g.screen("")
 func refresh():
-	if not hud or not is_instance_valid(hud): return
+	if not is_instance_valid(hud): return
 	var p=l.player()
 	widgets.date.text=D.DAYS[l.day()%7]+"  ·  "+D.SEASONS[l.season()]+"  ·  "+str(l.day()+1)
 	var amount=l.household().money
@@ -201,13 +201,13 @@ func refresh():
 		b.add_theme_stylebox_override("normal",style(MINT if l.s.speed==v else INK,12,10))
 		b.add_theme_color_override("font_color",Color(INK if l.s.speed==v else PAPER))
 func alert():
-	if toast: toast.queue_free()
+	if is_instance_valid(toast): toast.queue_free()
 	toast=card(self,INK,14)
 	place(toast,0,112,0.5)
 	text_in(toast,l.notice,17,PAPER)
 	toast_until=Time.get_ticks_msec()+3600
 func _process(_dt):
-	if toast and Time.get_ticks_msec()>toast_until:
+	if is_instance_valid(toast) and Time.get_ticks_msec()>toast_until:
 		toast.queue_free()
 		toast=null
 func cmd(title,cb):
@@ -224,8 +224,8 @@ func hint(title):
 	label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 func show_screen(id):
 	if g.portrait: g.unpose()
-	if hud: hud.queue_free()
-	if overlay: overlay.queue_free()
+	if is_instance_valid(hud): hud.queue_free()
+	if is_instance_valid(overlay): overlay.queue_free()
 	page=id
 	if page=="":
 		hud_init()
@@ -417,6 +417,10 @@ func input_field(value,placeholder="Nombre y apellidos"):
 	pane.add_child(field)
 	return field
 func cancel(index):
+	for task in l.player().tasks.slice(index):
+		if task.other>=0:
+			var q=l.s.people[task.other]
+			if q.tasks and q.tasks[0].verb=="Escuchar" and q.tasks[0].other==l.s.active: q.tasks.pop_front()
 	l.player().tasks.resize(index)
 	g.screen(page)
 func choose_lot(i):
@@ -547,9 +551,7 @@ func extra(id,h,p):
 			var name_field=input_field("","Nombre de la mascota")
 			var species=select(pane,D.PETS)
 			cmd("Adoptar  ·  85 €",func():
-				if name_field.text!="" and l.spend(85):
-					h.pets.append({"species":D.PETS[species.selected],"name":name_field.text,"food":100,"link":10})
-					l.memory(p,"Adopción de "+name_field.text)
+				if l.adopt(species.selected,name_field.text):
 					g.screen(page))
 		"Construir":
 			if not g.room:
@@ -567,9 +569,10 @@ func extra(id,h,p):
 		"Ajustes":
 			cmd("Pantalla completa / ventana",g.fullscreen)
 			hint("Calidad gráfica")
-			var quality=select(pane,["Baja","Media","Alta"],2 if g.env.ssao_enabled else 1)
+			var quality=select(pane,["Baja","Media","Alta"],2 if g.env.ssao_enabled else (1 if g.sun.shadow_enabled else 0))
 			quality.item_selected.connect(func(i):
 				g.env.ssao_enabled=i==2
+				g.env.ssr_enabled=i==2
 				g.sun.shadow_enabled=i>0
 				g.get_viewport().scaling_3d_scale=[0.6,0.82,1.0][i])
 			hint("Música")
@@ -615,11 +618,7 @@ func sell_firm(f):
 	l.household().money+=1200
 	g.screen(page)
 func feed(pet):
-	if l.spend(6):
-		pet.food=100
-		pet.link=mini(100,pet.link+8)
-		l.soothe(l.player(),4,23)
-		g.screen(page)
+	if l.feed(pet): g.screen(page)
 func toggle(key):
 	l.s[key]=not l.s[key]
 	g.screen(page)

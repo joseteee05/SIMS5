@@ -86,8 +86,47 @@ func paint(w,season_id=0):
 		var z=sin(a)*distance
 		if sea and z>35: continue
 		d.tree(x,z,d.rnd(9,17))
+	if sea: headlands(d)
+	if w==2: skyline(d)
 	d.flush()
 	ocean()
+func skyline(d):
+	# Two rings of scenery beyond the accessible streets.
+	for ring in 2:
+		var radius=63+ring*34
+		for side in 4:
+			d.origin=Transform3D(Basis(Vector3.UP,side*PI/2),Vector3.ZERO)
+			for j in range(-4-ring,5+ring):
+				var x=j*(13.5+ring*4.4)+d.rnd(-1.5,1.5)
+				var z=radius+d.rnd(-4.,5.9)
+				var width=d.rnd(10.,15.4)
+				var height=d.rng.randi_range(3+ring*2,8+ring*9)*3.06
+				var tint=d.choose(["767675","ccbfa9","98969a","444c57","8f7060"])
+				d.put("tower",Vector3(x,height*.5-.3,z),Vector3(width,height,12),C)
+				d.b(x,height-.24,z,width+.25,.38,12.25,tint)
+				d.b(x,height+.54,z,width*.72,1.81,7.8,tint)
+				for s in [-1,1]:
+					d.b(x+s*(width*.5-.21),height*.5,z-6.02,.42,height,.39,tint)
+				if ring and j%2:
+					d.put("tower",Vector3(x,height+3.06,z),Vector3(width*.79,6.12,9.3),C)
+					d.pole(x,height+8,z,.097,6,"69696c")
+	d.origin=Transform3D.IDENTITY
+func headlands(d):
+	# A broken silhouette behind the boardwalk, dropping into the sea.
+	for signum in [-1,1]:
+		for i in 12:
+			var bank=Vector3(signum*(59.0+sin(i*0.68)*3.1+i*0.59),0,17+i*4.45)
+			var scale=d.rnd(1.48,2.46)
+			var peak=10.4+3.1*cos(i*.75)-maxf(i-6,0)*2.1
+			var foot=bank+Vector3.UP*(peak-scale*10.2)
+			d.prop("mountainside",foot,-signum*1.61+d.rnd(-0.4,0.4),scale,201)
+			if i<8:
+				d.prop("island_tree_01",bank+Vector3(-signum*4.6,-.15,0),d.rnd(-PI,PI),d.rnd(1.43,2.38),162)
+				d.prop("shrub_02",Vector3(signum*d.rnd(48,50),-.12,bank.z),signum*1.57,1.67,129)
+		for i in 8:
+			var size=d.rnd(1.45,3.8)
+			var h=(1.-absf(i-3.5)*.24)*d.rnd(9.8,16.)
+			d.prop("mountainside",Vector3(signum*(88+i*9),h-10.15*size,133+d.rnd(-5,5)),PI+d.rnd(-.3,.3),size,325)
 func lamp(d,x,z):
 	d.prop("street_lamp_01",Vector3(x,0.09,z),0,1.0)
 	lamps.append(d.origin*Vector3(x,3.28,z))
@@ -129,7 +168,7 @@ func building(d,i,type):
 	var top=0.16+floors*3.06
 	for f in floors:
 		var y=0.16+3.06*f
-		d.put("glass" if world==2 and f>0 else ("brick" if (shop and not sea) or i%3==0 else "plaster"),Vector3(0,y+1.53,-1.05),Vector3(8.5,3.06,6.65),"fff9ef" if shop else Color(wall).lerp(Color.WHITE,0.53))
+		d.put("tower" if world==2 and f>0 else ("brick" if (shop and not sea) or i%3==0 else "plaster"),Vector3(0,y+1.53,-1.05),Vector3(8.5,3.06,6.65),"fff9ef" if shop else Color(wall).lerp(Color.WHITE,0.53))
 		for g in [-1,1]:
 			d.pole(g*4.09,y+1.5,2.41,0.083,3.09,"403832")
 			for r in [0.2,2.6]: d.pole(g*4.09,y+r,2.41,0.097,0.064,INK)
@@ -137,10 +176,11 @@ func building(d,i,type):
 		for s in [-1,1]:
 			d.b(s*4.18,y+1.55,2.23,0.13,3.06,0.18,"a09382")
 		if world==2 and f>0:
-			for u in 15:
-				for side in [-1,1]:
-					d.b(u*0.6-4.2,y+1.53,-1.05+side*3.35,0.075,3.06,0.11,INK)
-					d.b(4.28*side,y+1.53,-4.32+u*0.47,0.11,3.06,0.065,INK)
+			var casing=["444748","85766a","494f5a","a3a2a3","dfd1af"][i%5]
+			for side in [-1,1]:
+				for u in [-1,1]:
+					d.b(u*4.24,y+1.53,-1.05+side*3.31,.22,3.06,.22,casing)
+					if i%3==0: d.b(u*2.16,y+1.53,-1.05+side*3.36,.14,3.06,.19,casing)
 			continue
 		for side in [-1,1]:
 			var tr=d.origin
@@ -230,6 +270,9 @@ func ocean():
 	water=MeshInstance3D.new()
 	water.mesh=PlaneMesh.new()
 	water.mesh.size=Vector2(660,660)
+	if sea:
+		water.mesh.subdivide_width=440
+		water.mesh.subdivide_depth=48
 	water.position.y=-0.42
 	var mat=ShaderMaterial.new()
 	mat.shader=preload("res://art/tide.gdshader")
@@ -245,16 +288,32 @@ func trim_trees(i):
 		if child.has_meta("canopy"):
 			child.visible=i<0 or child.position.distance_to(Atlas.center(i))>9.2
 func promenade(d):
-	d.put("sand",Vector3(0,-0.32,44),Vector3(380,0.57,10.8),"fff2d6")
+	var shore=MeshInstance3D.new()
+	shore.mesh=PlaneMesh.new()
+	shore.mesh.size=Vector2(184,15)
+	shore.mesh.subdivide_width=736
+	shore.mesh.subdivide_depth=45
+	shore.position=Vector3(0,-.035,46.1)
+	shore.extra_cull_margin=2
+	var beach=ShaderMaterial.new()
+	beach.shader=preload("res://art/beach.gdshader")
+	beach.set_shader_parameter("diffuse",preload("res://art/surfaces/sand_01_diff_1k.jpg"))
+	beach.set_shader_parameter("detail",preload("res://art/surfaces/sand_01_nor_gl_1k.jpg"))
+	shore.material_override=beach
+	add_child(shore)
 	for i in range(-6,7):
 		var x=i*7.1
 		d.prop("island_tree_01",Vector3(x,0,39.6),d.rnd(-PI,PI),1.25,79)
 		d.umbrella(x+1.1,44,d.choose(["eee7d9","d5a467","ba7045","57808d"]))
 		for a in [1,-1]:
 			var px=x+1.1+a*1.21
-			d.put("linen",Vector3(px,0.19,46.6),Vector3(0.71,0.14,1.82),"dce7dc")
-			d.put("linen",Vector3(px,0.41,46.02),Vector3(0.71,0.11,0.78),"f4ece1",Vector3(0.53,0,0))
-			for z in [46,47.2]: d.b(px,0.082,z,0.55,0.21,0.08,"704932")
+			var angle=sin(px*14.15)*.19
+			d.origin=Transform3D(Basis(Vector3.UP,angle),Vector3(px,0,sin(px)*.26+46.6))
+			var fabric=d.choose(["f6e8cd","dce7dc","62979c","eae0ca"])
+			d.put("linen",Vector3(0,0.19,0),Vector3(0.71,0.14,1.82),fabric)
+			d.put("linen",Vector3(0,0.41,-.58),Vector3(0.71,0.11,0.78),fabric,Vector3(0.53,0,0))
+			for z in [-.6,.6]: d.b(0,0.055,z,0.55,0.21,0.08,"704932")
+			d.origin=Transform3D.IDENTITY
 	for j in range(24):
 		var x=-42+3.6*j
 		d.b(x,0.21,38.78,0.16,0.48,0.16,"674b33")

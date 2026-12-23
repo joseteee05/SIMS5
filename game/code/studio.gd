@@ -2,6 +2,7 @@ extends RefCounted
 # Small local-space modelling vocabulary. Each batch becomes one MultiMesh per primitive.
 static var shapes={}
 static var prefabs={}
+static var foliage={}
 var batches={}
 var origin=Transform3D.IDENTITY
 var parent
@@ -32,7 +33,7 @@ static func shape(k):
 		shapes[k]=m
 		return m
 	match k:
-		"box","lit","glass": m=BoxMesh.new()
+		"box","lit","glass","tower": m=BoxMesh.new()
 		"orb","bush":
 			m=SphereMesh.new()
 			m.radial_segments=12 if k=="orb" else 8
@@ -46,6 +47,13 @@ static func shape(k):
 	var mat=StandardMaterial3D.new()
 	mat.vertex_color_use_as_albedo=true
 	mat.roughness=0.82
+	if k=="tower":
+		var facade=ShaderMaterial.new()
+		facade.shader=preload("res://art/facade.gdshader")
+		facade.set_shader_parameter("city_map",preload("res://art/potsdamer_platz.hdr"))
+		m.material=facade
+		shapes[k]=m
+		return m
 	if k=="glass":
 		var glass=ShaderMaterial.new()
 		glass.shader=preload("res://art/window.gdshader")
@@ -107,6 +115,18 @@ func prop(asset,p,turn=0.0,sz=1.0,reach=58):
 		m.visibility_range_end=reach
 		m.visibility_range_end_margin=3.0
 		m.lod_bias=0.5
+		if asset in ["tree_small_02","island_tree_01"]:
+			for n in m.mesh.get_surface_count():
+				var leaf=m.mesh.surface_get_material(n)
+				if not leaf or not leaf.resource_name.ends_with("_leaves"): continue
+				if not foliage.has(asset):
+					var wind=ShaderMaterial.new()
+					wind.shader=preload("res://art/leaves.gdshader")
+					wind.set_shader_parameter("leaf",leaf.albedo_texture)
+					wind.set_shader_parameter("detail",leaf.normal_texture)
+					wind.set_shader_parameter("rough",leaf.roughness_texture)
+					foliage[asset]=wind
+				m.set_surface_override_material(n,foliage[asset])
 	if asset in ["tree_small_02","island_tree_01"]: item.set_meta("canopy",true)
 	parent.add_child(item)
 func flowers(x,y,z,span,_shade):

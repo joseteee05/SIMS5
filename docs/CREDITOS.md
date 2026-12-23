@@ -36,6 +36,7 @@ Recursos de [Poly Haven](https://polyhaven.com/license) bajo CC0. Se han adaptad
 - [vintage_day_bed](https://polyhaven.com/a/vintage_day_bed) · Aron Łyczek
 - [greenwich_park_02](https://polyhaven.com/a/greenwich_park_02) · Andreas Mischok
 - [kloofendal_48d_partly_cloudy_puresky](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky) · Greg Zaal, Jarod Guest
+- [potsdamer_platz](https://polyhaven.com/a/potsdamer_platz) · Greg Zaal
 - [asphalt_02](https://polyhaven.com/a/asphalt_02) · Rob Tuytel
 - [clay_roof_tiles_02](https://polyhaven.com/a/clay_roof_tiles_02) · Amal Kumar
 - [concrete_pavement_02](https://polyhaven.com/a/concrete_pavement_02) · Charlotte Baglioni

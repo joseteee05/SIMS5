@@ -1,0 +1,56 @@
+# Notas técnicas de desarrollo
+
+## Entorno
+
+El proyecto se construye con Godot 4.7.2 estable y sus plantillas oficiales de exportación para Windows x86-64. El empaquetado usa NSIS 3.11 con soporte para `Target amd64-unicode`. Los scripts de automatización utilizan Bash desde Linux. La batería de pruebas requiere `timeout` y `mktemp`.
+
+En Windows se solicita Direct3D 12 a través de Forward+. Si el dispositivo o controlador lo rechaza, Godot intenta inicializar Vulkan. El menú Inicio ofrece también un acceso que fuerza Vulkan. La calidad depende de la geometría, los materiales, las texturas, la iluminación y las animaciones. La API gráfica determina cómo se ejecutan esas operaciones en la tarjeta.
+
+## Organización
+
+| Módulo en `game/code/` | Responsabilidad |
+| --- | --- |
+| `main.gd` | Escena principal, cámara, paso del reloj, entrada, meteorología, audio y pruebas de integración |
+| `atlas.gd`, `city.gd` | Definición de barrios y solares, generación y visualización de la ciudad activa |
+| `studio.gd`, `interior.gd` | Lotes de instancias de geometría, materiales y modelos. Sustitución temporal de fachadas por interiores y catálogo |
+| `streets.gd` | Rutas A* sobre celdas de medio metro con obstáculos y pesos según la vía |
+| `actor.gd`, `portrait.gd` | Esqueletos, paletas de materiales, poses por articulación y vista del editor |
+| `data.gd`, `life.gd` | Tablas de actividad, reloj por minutos, hogares, decisiones y transacciones |
+| `interface.gd` | Barras de estado, menús y acciones |
+| `archive.gd` | Formato de partida versionado con comprobación SHA-256, archivo temporal y respaldo |
+
+Los dos sombreadores de la costa comparten `game/art/coast.gdshaderinc` para coordinar la pendiente con el movimiento del agua. Las fachadas de oficinas combinan un panorama urbano con variación por ventana y encendido según la hora. Los cristales residenciales utilizan un panorama de parque. Las capas de fondo de la ciudad financiera son decorativas.
+
+El árbol incluye los modelos ya exportados. Los scripts de autoría son opcionales para compilar. `tools/vehicle.py` genera la berlina en Blender. `tools/dress.py` requiere los datos de MPFB y MakeHuman extraídos por separado. `tools/score.py` sintetiza las piezas de música. `tools/credits.py` utiliza los metadatos de modelos, panoramas y texturas de Poly Haven. Las fuentes y sus licencias se documentan en [Créditos](CREDITOS.md).
+
+## Compilación interna
+
+Ejecutar desde la raíz del repositorio con las herramientas instaladas.
+
+```bash
+bash tools/test.sh
+bash tools/build.sh
+```
+
+El segundo script importa recursos, exporta el perfil `Windows Desktop` y genera el paquete mediante `installer/interno.nsi`. En el directorio local `build/` deben estar juntos `SIMS5.exe` y `SIMS5.pck`. El instalador local `SIMS5_Setup.exe` incorpora ambos, el icono y las licencias. La instalación se realiza por usuario y el desinstalador omite la carpeta de partidas. Las compilaciones locales quedan fuera de Git.
+
+## Comprobaciones automáticas
+
+`tools/test.sh` aísla los datos de usuario en una carpeta temporal, muestra su ruta, limita el tiempo de cada prueba y revisa los mensajes del motor. El script de simulación sobrescribe intencionadamente la ranura 999 dentro del directorio aislado para validar la recuperación.
+
+| Prueba | Alcance |
+| --- | --- |
+| `tests/life.gd` | 2.280 rutas entre pares ordenados de solares distintos en las seis ciudades y dos trayectos a la playa. Conversación, estudios, actividad empresarial, vacaciones de grupo y recuperación de un archivo truncado |
+| `tests/systems.gd` | Horarios, pagos y doble turno en 30 profesiones, operaciones de 20 negocios, 13 titulaciones y 23 habilidades. Pareja, matrimonio, divorcio, necesidades, adopción, alimentación y saldo insuficiente para las 6 especies |
+| `-- --qa` | Construcción de las seis escenas, visita programática a 120 solares, apertura de paneles, colocación de una jardinera, comprobación del cobro, reembolso y repetición |
+
+Una parte de las pruebas llama directamente al método que termina la actividad. Permite comprobar los cambios de estado y el presupuesto sin esperar una jornada completa. El recorrido de una interfaz por un jugador y la validación visual requieren pruebas adicionales.
+
+Para repetir las capturas con una pantalla gráfica disponible se puede ejecutar lo siguiente.
+
+```bash
+mkdir -p build/capturas
+BRISA_CAPTURE="$PWD/build/capturas" godot --path game --audio-driver Dummy -- --tour
+```
+
+La opción `--shot` añade el barrio, la vivienda, el catálogo y el editor. Estos modos de prueba fijan el encuadre y el reloj y capturan el búfer de imagen del juego con su interfaz. Las fotos manuales con F12 ocultan la interfaz.

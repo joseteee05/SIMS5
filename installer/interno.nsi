@@ -6,7 +6,7 @@ Name "SIMS 5 · Pruebas internas"
 OutFile "..\build\SIMS5_Setup.exe"
 InstallDir "$LOCALAPPDATA\Programs\Brisa\SIMS5"
 RequestExecutionLevel user
-SetCompressor /SOLID lzma
+SetCompressor /SOLID zlib
 !define MUI_ICON "Brisa.ico"
 !define MUI_UNICON "Brisa.ico"
 !insertmacro MUI_PAGE_WELCOME

@@ -1,0 +1,37 @@
+# Guía interna de controles
+
+## Primera partida
+
+1. En la portada, pulsa **Nueva partida** y elige una ciudad.
+2. En **Personaje**, ajusta el aspecto, el nombre, la edad y el rasgo. Puedes girar el modelo arrastrando con el botón izquierdo y alternar entre rostro y cuerpo. Pulsa **Confirmar**.
+3. Haz clic sobre el suelo para caminar, en una fachada para ver el solar o en un vecino para consultar las interacciones. Pulsa **F** para volver al personaje.
+4. Abre **Hogar** para ver la vivienda, seleccionar otro miembro o cambiar de familia. **Acciones** permite consultar y cancelar la cola. **Mapa** agrupa los solares por barrio.
+5. Para colocar mobiliario, abre **Construir** y entra en tu vivienda. Elige un color, selecciona un objeto y haz clic sobre el suelo de la estancia. Cada colocación se cobra por separado.
+
+## Atajos durante la partida
+
+| Entrada | Función |
+| --- | --- |
+| W, A, S, D | Desplazar el centro de la cámara |
+| Q y E | Bajar y subir el punto de mira |
+| Botón derecho y arrastre | Girar e inclinar la cámara |
+| Rueda | Acercar o alejar |
+| F | Seguir al personaje activo |
+| C | Vista cenital |
+| M y Tab | Abrir el mapa y el hogar, respectivamente |
+| Espacio | Pausar o reanudar a velocidad normal |
+| 1, 2 y 3 | Velocidades de 1×, 4× y 12× |
+| B y R | Abrir construcción y girar la pieza en pasos de 90 grados |
+| Ctrl+Z y Ctrl+Y | Deshacer y rehacer colocaciones dentro de la estancia |
+| F5 | Guardar en la ranura manual activa |
+| F11 | Alternar ventana y pantalla completa |
+| F12 | Guardar una captura PNG sin interfaz |
+| Esc | Cancelar la colocación, cerrar el panel, salir del interior o abrir el menú, según el contexto |
+
+Las ventanas de gestión pausan el avance de la simulación. Para utilizar los atajos de la partida, cierra el panel abierto. El ajuste gráfico **Alta** activa sombras, oclusión ambiental y reflejos en pantalla. **Media** mantiene las sombras y reduce la resolución 3D. **Baja** reduce también las sombras. Los ajustes de imagen y volumen solo duran la sesión actual.
+
+## Guardado y recuperación
+
+La carpeta en Windows es `%APPDATA%\BrisaStudio\SIMS5`. Las fotos se guardan en la raíz y las partidas en `partidas\`. En Linux el proyecto utiliza el directorio de datos de usuario de Godot bajo `BrisaStudio/SIMS5`.
+
+La ranura 0 se reserva para el autoguardado diario y la opción de guardar al salir. Hay cinco ranuras manuales. Un guardado válido anterior se conserva con extensión `.bak`. Si falla la lectura del archivo principal, se intenta recuperar el archivo temporal y después la copia de seguridad. La opción de borrar elimina también esas copias. Para conservar una partida de pruebas antes de actualizar, copia la carpeta completa con el juego cerrado.
