@@ -5,7 +5,6 @@ var batches={}
 var origin=Transform3D.IDENTITY
 var parent
 var rng=RandomNumberGenerator.new()
-const V=Vector3
 const IVORY="fff5df"
 const INK="253745"
 const WOOD="ac6036"
@@ -44,13 +43,13 @@ static func shape(k):
 	return m
 func put(k,p,s,c,r=Vector3.ZERO):
 	if not batches.has(k): batches[k]=[]
-	batches[k].append([origin*Transform3D(Basis.from_euler(r).scaled_local(s),p),Color(c)])
+	batches[k].append([origin*Transform3D(Basis.from_euler(r).scaled_local(s),p),Color(c).srgb_to_linear()])
 func b(x,y,z,w,h,d,c,rot=Vector3.ZERO):
-	put("box",V(x,y,z),V(w,h,d),c,rot)
+	put("box",Vector3(x,y,z),Vector3(w,h,d),c,rot)
 func o(x,y,z,w,h,d,c):
-	put("orb",V(x,y,z),V(w,h,d),c)
+	put("orb",Vector3(x,y,z),Vector3(w,h,d),c)
 func pole(x,y,z,w,h,c,k="pipe"):
-	put(k,V(x,y,z),V(w,h,w),c)
+	put(k,Vector3(x,y,z),Vector3(w,h,w),c)
 func flush():
 	for k in batches:
 		var inst=MultiMeshInstance3D.new()
@@ -68,7 +67,7 @@ func flush():
 func signboard(title,p,width):
 	var s=Label3D.new()
 	s.text=title.to_upper()
-	s.font=preload("res://art/Outfit.ttf")
+	s.font=preload("res://art/OutfitSemi.ttf")
 	s.font_size=80
 	s.outline_size=0
 	s.pixel_size=minf(0.005,width/(title.length()*56.0))
@@ -92,17 +91,17 @@ func tree(x,z,h,style=0):
 		for j in 11:
 			var a=j*TAU/11
 			var az=rnd(-0.5,0.25)
-			put("orb",V(x+cos(a)*1.06,h*0.58+az,z+sin(a)*1.06),V(2.95,0.24,0.76),choose(["398f56","61ad45","94c64c"]),V(0,-a,az))
+			put("orb",Vector3(x+cos(a)*1.06,h*0.58+az,z+sin(a)*1.06),Vector3(2.95,0.24,0.76),choose(["398f56","61ad45","94c64c"]),Vector3(0,-a,az))
 		return
 	var tones=[["398c55","66ad50","9acd51","b9d951"],["d56887","e887a6","ffb5c3","ffd1c2"],["c45739","e87935","f5aa42","ffd260"]][clampi(style,0,2) if style!=4 else 2]
 	for j in 4:
 		var a=j*1.57
-		put("taper",V(x+cos(a)*h*0.086,h*0.42,z+sin(a)*h*0.086),V(0.15,h*0.29,0.15),"80503b",V(0,-a,-0.75))
+		put("taper",Vector3(x+cos(a)*h*0.086,h*0.42,z+sin(a)*h*0.086),Vector3(0.15,h*0.29,0.15),"80503b",Vector3(0,-a,-0.75))
 	for j in 16:
 		var a=j*2.4
 		var rad=sin(j/15.0*PI)*h*0.21
 		var size=h*rnd(0.30,0.44)
-		put("bush",V(x+cos(a)*rad,h*(0.49+j*0.025),z+sin(a)*rad),V(size,size*0.94,size),tones[j/4],V(0,a,0))
+		put("bush",Vector3(x+cos(a)*rad,h*(0.49+j*0.025),z+sin(a)*rad),Vector3(size,size*0.94,size),tones[j/4],Vector3(0,a,0))
 func bench(x,z):
 	for j in 4:
 		b(x,0.5,z+j*0.14,2.1,0.09,0.125,WOOD)

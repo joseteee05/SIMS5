@@ -1,0 +1,38 @@
+extends SceneTree
+const Life=preload("res://code/life.gd")
+const Save=preload("res://code/archive.gd")
+func _init():
+	var l=Life.new()
+	l.start()
+	assert(l.s.people.size()==300)
+	print("Inicio OK")
+	for w in 6:
+		var grid=l.Streets.new(w)
+		for a in 20:
+			for b in 20:
+				if a!=b: assert(not grid.route(l.Atlas.doorstep(a),l.Atlas.doorstep(b)).is_empty())
+		print("Rutas ",w," OK")
+	l.s.autonomy=false
+	l.action("Conversar",2)
+	for j in 128: l.tick()
+	assert(l.player().links[2]>0)
+	l.open_firm(1,"Café Sur")
+	l.enroll(3)
+	for j in 6: l.action("Estudiar")
+	for j in 550: l.tick()
+	assert(l.player().degree==3)
+	l.travel(4,1,true)
+	assert(l.world()==4)
+	for j in 1500: l.tick()
+	assert(l.world()==0)
+	assert(l.household().firms[0].sales>0)
+	assert(Save.save(999,l.s,"Prueba"))
+	assert(Save.save(999,l.s,"Prueba B"))
+	var f=FileAccess.open(Save.file(999),FileAccess.WRITE)
+	f.store_line("truncated")
+	f.close()
+	var slot=Save.load_slot(999)
+	assert(slot.recovered and slot.title=="Prueba" and slot.state.time==l.s.time)
+	Save.remove(999)
+	print("SIM OK")
+	quit()
