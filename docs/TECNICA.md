@@ -14,6 +14,8 @@ En Windows se solicita Direct3D 12 a través de Forward+. Si el dispositivo o co
 | `atlas.gd`, `city.gd` | Definición de barrios y solares, generación y visualización de la ciudad activa |
 | `studio.gd`, `interior.gd` | Lotes de instancias de geometría, materiales y modelos. Sustitución temporal de fachadas por interiores y catálogo |
 | `streets.gd` | Rutas A* sobre celdas de medio metro con obstáculos y pesos según la vía |
+| `catalog.gd`, `placement.gd`, `preview.gd` | Identificadores estables de objetos, filtros, proyección desde la cámara, apoyo, límites y previsualización |
+| `apartment.gd`, `textiles.gd` | Cerramientos, ventanas, mobiliario y mallas textiles |
 | `actor.gd`, `portrait.gd` | Esqueletos, paletas de materiales, poses por articulación y vista del editor |
 | `data.gd`, `life.gd` | Tablas de actividad, reloj por minutos, hogares, decisiones y transacciones |
 | `interface.gd` | Barras de estado, menús y acciones |
@@ -42,6 +44,8 @@ El segundo script importa recursos, exporta el perfil `Windows Desktop` y genera
 | --- | --- |
 | `tests/life.gd` | 2.280 rutas entre pares ordenados de solares distintos en las seis ciudades y dos trayectos a la playa. Conversación, estudios, actividad empresarial, vacaciones de grupo y recuperación de un archivo truncado |
 | `tests/systems.gd` | Horarios, pagos y doble turno en 30 profesiones, operaciones de 20 negocios, 13 titulaciones y 23 habilidades. Pareja, matrimonio, divorcio, necesidades, adopción, alimentación y saldo insuficiente para las 6 especies |
+| `tests/furniture.gd` | Instanciación del catálogo completo, filtrado, anclajes, límites y solapamientos |
+| `-- --audio-check` | Verificación de reproducción y avance de las tres pistas, clic y liberación de audio con salida simulada |
 | `-- --qa` | Construcción de las seis escenas, visita programática a 120 solares, apertura de paneles, colocación de una jardinera, comprobación del cobro, reembolso y repetición |
 
 Una parte de las pruebas llama directamente al método que termina la actividad. Permite comprobar los cambios de estado y el presupuesto sin esperar una jornada completa. El recorrido de una interfaz por un jugador y la validación visual requieren pruebas adicionales.
@@ -54,3 +58,6 @@ BRISA_CAPTURE="$PWD/build/capturas" godot --path game --audio-driver Dummy -- --
 ```
 
 La opción `--shot` añade el barrio, la vivienda, el catálogo y el editor. Estos modos de prueba fijan el encuadre y el reloj y capturan el búfer de imagen del juego con su interfaz. Las fotos manuales con F12 ocultan la interfaz.
+
+
+Para repetir las comprobaciones del instalador en Linux, usar `bash tools/check-wine.sh --home` tras compilar. Se requiere una pantalla gráfica, Wine de 64 bits, un prefijo de pruebas independiente ya inicializado en `WINEPREFIX` y un controlador Vulkan. Se instala y desinstala el paquete de prueba, se comparan los archivos instalados y se comprueba la conservación de un marcador en partidas. El directorio con los registros y PNG se imprime al arrancar. La opción de juego `-- --home` fija seis encuadres interiores para la revisión gráfica.

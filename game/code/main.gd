@@ -10,7 +10,11 @@ var yaw=-0.412
 var pitch=-0.074
 var distance=10.05
 
+var quitting=false
+var audio_enabled=false
 func _ready():
+	get_tree().set_auto_accept_quit(false)
+	audio_enabled=AudioServer.get_driver_name()!="Dummy" or "--audio-check" in OS.get_cmdline_user_args()
 	var stage=WorldEnvironment.new()
 	stage.environment=env
 	add_child(stage)
@@ -52,7 +56,8 @@ func _ready():
 	add_child(chime)
 	chime.stream=preload("res://audio/click.ogg")
 	music.volume_db=-12
-	music.finished.connect(func(): music.play())
+	music.finished.connect(func():
+		if not quitting and is_inside_tree() and not music.playing: music.play())
 	sim.relocated.connect(reload_world)
 	sim.new_day.connect(dawn)
 	sim.start()
@@ -60,8 +65,13 @@ func _ready():
 	ui.init(self)
 	reload_world()
 	screen("Portada")
-	if "--qa" in OS.get_cmdline_user_args(): run_qa()
+	if "--audio-check" in OS.get_cmdline_user_args():
+		await audio_check()
+	elif "--qa" in OS.get_cmdline_user_args(): run_qa()
 	if "--shot" in OS.get_cmdline_user_args(): screenshots()
+	if "--home" in OS.get_cmdline_user_args():
+		frozen=true
+		await home_photos()
 	if "--tour" in OS.get_cmdline_user_args():
 		frozen=true
 		await city_photos()
@@ -80,6 +90,9 @@ var rotation_drag=false
 var accum=0.0
 var old_hour=-1
 var streetlights=[]
+const Placement=preload("placement.gd")
+const Preview=preload("preview.gd")
+var ghost
 var build_item=-1
 var build_angle=0.0
 var build_color=0
@@ -128,9 +141,12 @@ func precipitation():
 	storms=effect
 	effect.emitting=false
 func screen(id):
+	if id!="":
+		if is_instance_valid(ghost): ghost.hide()
+		build_item=-1
 	ui.show_screen(id)
 	var song="planos" if id=="Construir" else ("azotea" if room and Atlas.kind(sim.world(),city.open_lot)=="music" else "ventanas")
-	if song!=song_id and DisplayServer.get_name()!="headless":
+	if song!=song_id and audio_enabled and not quitting:
 		song_id=song
 		music.stream=load("res://audio/"+song+".ogg")
 		music.play()
@@ -196,6 +212,7 @@ func view():
 	cam.position=focus+Vector3(sin(yaw)*cos(pitch),sin(pitch),cos(yaw)*cos(pitch))*distance
 	cam.position.y=maxf(cam.position.y,0.43)
 	cam.look_at(focus)
+	if room: room.camera_changed(cam.position)
 func map_view():
 	if room: outside()
 	focus=Vector3.ZERO
@@ -235,6 +252,7 @@ func remodel():
 	city.add_child(room)
 	if not sim.s.furniture.has(room_key()): sim.s.furniture[room_key()]=[]
 	room.build(sim.world(),city.open_lot,sim.s.furniture[room_key()])
+	room.camera_changed(cam.position)
 func outside():
 	room.queue_free()
 	room=null
@@ -255,10 +273,43 @@ func undo(redone=false):
 		sim.household().money+=Interior.ITEMS[e.kind][1]
 	remodel()
 	ui.refresh()
+	if ui.page=="Construir": ui.list_items()
+func plan_placement(pos):
+	if not room or build_item<0: return {}
+	var local_origin=room.to_local(cam.project_ray_origin(pos))
+	var local_ray=room.global_basis.inverse()*cam.project_ray_normal(pos)
+	return Placement.project(build_item,build_angle,local_origin,local_ray,room.places,Input.is_key_pressed(KEY_SHIFT))
+func preview_item(pos):
+	if not room or build_item<0 or ui.page!="":
+		if is_instance_valid(ghost): ghost.hide()
+		return
+	if not is_instance_valid(ghost) or ghost.get_parent()!=room:
+		ghost=Preview.new()
+		room.add_child(ghost)
+	if ghost.selection!=build_item or ghost.tint!=build_color: ghost.show_item(build_item,build_color)
+	var choice=plan_placement(pos)
+	ghost.update_choice(choice,sim.household().money>=Interior.ITEMS[build_item][1])
+func purchase_item(pos):
+	var entry=plan_placement(pos)
+	if entry.is_empty(): return false
+	if entry.error!="":
+		sim.tell(entry.error)
+		return false
+	if not sim.spend(Interior.ITEMS[build_item][1]): return false
+	entry.erase("error")
+	entry.color=build_color
+	sim.s.furniture[room_key()].append(entry)
+	redo_stack.clear()
+	remodel()
+	ui.refresh()
+	return true
 func ground(pos):
 	var ray=cam.project_ray_normal(pos)
 	return Plane(Vector3.UP,0.14).intersects_ray(cam.project_ray_origin(pos),ray)
 func click(pos):
+	if room and build_item>=0:
+		purchase_item(pos)
+		return
 	var point=ground(pos)
 	if point==null: return
 	if room:
@@ -266,13 +317,6 @@ func click(pos):
 		v.y=0.18
 		if absf(v.x)>4 or v.z>2.21 or v.z< -4.25:
 			if build_item<0: ui.exit_room()
-			return
-		if build_item>=0:
-			if not sim.spend(Interior.ITEMS[build_item][1]): return
-			sim.s.furniture[room_key()].append({"kind":build_item,"pos":v,"turn":build_angle,"color":build_color})
-			redo_stack.clear()
-			remodel()
-			ui.refresh()
 			return
 		var nearest=1.09
 		var choice=-1
@@ -429,6 +473,7 @@ func _process(dt):
 			node.animate(minf(time,dt*2),walking,p.tasks[0].verb if p.tasks else "")
 	if follow: focus=people[sim.s.active].position+Vector3.UP*1.19
 	view()
+	preview_item(get_viewport().get_mouse_position())
 func run_qa():
 	frozen=true
 	for i in 6:
@@ -444,9 +489,16 @@ func run_qa():
 			return
 		inside(sim.household().lot)
 		var prev=sim.household().money
+		if ui.browse_text.is_empty() and ui.browse_group==0 and not ui.budget_only and Interior.Catalog.search("",0,false,0).size()!=Interior.ITEMS.size():
+			get_tree().quit(5)
+			return
 		build_item=4
 		var point=cam.unproject_position(room.to_global(Vector3(0,0.14,0)))
+		preview_item(point)
 		click(point)
+		if purchase_item(point):
+			get_tree().quit(6)
+			return
 		if sim.s.furniture[room_key()].size()!=1 or sim.household().money!=prev-83:
 			push_error("No se pudo comprar la jardinera")
 			get_tree().quit(2)
@@ -515,13 +567,89 @@ func city_photos():
 	ui.refresh()
 	view()
 	await snap("30-Noche")
-	music.stop()
-	await get_tree().process_frame
-	get_tree().quit()
-func _exit_tree():
+	await close_game()
+func _notification(what):
+	if what==NOTIFICATION_WM_CLOSE_REQUEST: close_game()
+func close_game(status=0):
+	if quitting: return
+	quitting=true
+	frozen=true
 	music.stop()
 	chime.stop()
+	music.stream=null
+	chime.stream=null
+	# Allow the audio server to finish mixing queued streams before freeing them.
+	if audio_enabled:
+		# Two render frames can finish well before a single audio block on headless builds.
+		await get_tree().create_timer(.25,true,false,true).timeout
+	else:
+		await get_tree().process_frame
+	get_tree().quit(status)
+func audio_check():
+	frozen=true
+	for song in ["ventanas","planos","azotea"]:
+		music.stream=load("res://audio/"+song+".ogg")
+		music.play()
+		await get_tree().create_timer(.2).timeout
+		if not music.playing or music.get_playback_position()<=0:
+			push_error("No hay reproducción de "+song)
+			await close_game(1)
+			return
+		print("AUDIO_OK ",song)
+	chime.play()
+	await get_tree().create_timer(.04).timeout
+	if not chime.playing:
+		push_error("No hay reproducción del clic")
+		await close_game(1)
+		return
+	print("CLICK_OK")
+	await close_game()
+func _exit_tree():
+	var model=preload("actor.gd")
+	model.materials.clear()
+	model.templates.clear()
+	City.Studio.shapes.clear()
+	City.Studio.prefabs.clear()
+	City.Studio.foliage.clear()
+	Interior.finishes.clear()
+	Interior.Apt.Cloth.surfaces.clear()
+	Interior.Apt.Cloth.materials.clear()
+	RenderingServer.force_sync()
 func snap(label):
 	for j in 2: await RenderingServer.frame_post_draw
 	var out=OS.get_environment("BRISA_CAPTURE")
 	if out!="": get_viewport().get_texture().get_image().save_png(out+"/"+label+".png")
+
+func home_photos():
+	screen("")
+	sim.s.time=16*60+32
+	update_sky()
+	inside(sim.household().lot)
+	await snap("36-Vivienda")
+	ui.hide()
+	focus=room.to_global(Vector3(1.71,1.26,-2.14))
+	yaw=room.rotation.y-.41
+	pitch=.107
+	distance=4.26
+	view()
+	await snap("37-Salon")
+	focus=room.to_global(Vector3(2.94,1.49,-3.66))
+	yaw=room.rotation.y-.63
+	pitch=.165
+	distance=2.84
+	view()
+	await snap("38-Cocina")
+	focus=room.to_global(Vector3(-3.16,1.11,-3.07))
+	yaw=room.rotation.y+.36
+	pitch=.384
+	distance=2.87
+	view()
+	await snap("39-Dormitorio")
+	ui.show()
+	inside(sim.household().lot)
+	screen("Construir")
+	await snap("40-Catalogo")
+	ui.choose_item(32)
+	preview_item(cam.unproject_position(room.to_global(Vector3(-.84,.18,.93))))
+	await snap("41-Previsualizacion")
+	await close_game()

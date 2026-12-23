@@ -6,7 +6,7 @@
 2. En **Personaje**, ajusta el aspecto, el nombre, la edad y el rasgo. Puedes girar el modelo arrastrando con el botón izquierdo y alternar entre rostro y cuerpo. Pulsa **Confirmar**.
 3. Haz clic sobre el suelo para caminar, en una fachada para ver el solar o en un vecino para consultar las interacciones. Pulsa **F** para volver al personaje.
 4. Abre **Hogar** para ver la vivienda, seleccionar otro miembro o cambiar de familia. **Acciones** permite consultar y cancelar la cola. **Mapa** agrupa los solares por barrio.
-5. Para colocar mobiliario, abre **Construir** y entra en tu vivienda. Elige un color, selecciona un objeto y haz clic sobre el suelo de la estancia. Cada colocación se cobra por separado.
+5. Para colocar mobiliario, abre **Construir** y entra en tu vivienda. Elige un color, selecciona un objeto y haz clic sobre el suelo de la estancia. Cada colocación válida se cobra por separado. Puedes buscar por nombre, uso o descripción, filtrar por categoría y limitar la lista a lo que puedes pagar con **A mi alcance**.
 
 ## Atajos durante la partida
 
@@ -21,6 +21,7 @@
 | M y Tab | Abrir el mapa y el hogar, respectivamente |
 | Espacio | Pausar o reanudar a velocidad normal |
 | 1, 2 y 3 | Velocidades de 1×, 4× y 12× |
+| Mayús al colocar | Ajuste fino de la posición en pasos de un centímetro |
 | B y R | Abrir construcción y girar la pieza en pasos de 90 grados |
 | Ctrl+Z y Ctrl+Y | Deshacer y rehacer colocaciones dentro de la estancia |
 | F5 | Guardar en la ranura manual activa |
@@ -29,6 +30,12 @@
 | Esc | Cancelar la colocación, cerrar el panel, salir del interior o abrir el menú, según el contexto |
 
 Las ventanas de gestión pausan el avance de la simulación. Para utilizar los atajos de la partida, cierra el panel abierto. El ajuste gráfico **Alta** activa sombras, oclusión ambiental y reflejos en pantalla. **Media** mantiene las sombras y reduce la resolución 3D. **Baja** reduce también las sombras. Los ajustes de imagen y volumen solo duran la sesión actual.
+
+## Decorar una estancia
+
+La previsualización sigue el puntero. El verde indica que la colocación se admite y el rojo señala un obstáculo, una posición fuera de la habitación o saldo insuficiente. Los objetos pequeños pueden descansar sobre una mesa o un aparador. Para los cuadros, apunta a una zona libre de la pared del fondo. La alfombra puede ir debajo de un mueble. Las lámparas colgantes tienen altura de montaje propia.
+
+La comprobación de ocupación usa rectángulos sobre el suelo, la pared o el techo. Algunas piezas de decoración iniciales y las formas irregulares aún pueden solaparse. Las paredes altas y el techo de la vivienda se muestran al bajar la cámara dentro de la estancia. En vista cenital se ocultan para facilitar la edición.
 
 ## Guardado y recuperación
 

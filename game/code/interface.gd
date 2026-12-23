@@ -23,6 +23,10 @@ var widgets={}
 var toast
 var toast_until=0
 var pane
+var browse_group=0
+var browse_text=""
+var budget_only=false
+var shelf
 var slot_id
 var portrait=false
 var family_filter=0
@@ -88,7 +92,7 @@ func button(p,value,callable,col=SOFT,fg=INK,width=0,size=16):
 		b.add_theme_color_override("font_"+("color" if mode=="normal" else mode+"_color"),Color(fg if mode=="normal" else INK))
 	b.mouse_default_cursor_shape=Control.CURSOR_POINTING_HAND
 	b.pressed.connect(func():
-		g.chime.play()
+		if g.audio_enabled: g.chime.play()
 		b.release_focus()
 		callable.call())
 	return b
@@ -171,7 +175,7 @@ func hud_init():
 		var box=card(hud,INK,10)
 		place(box,0,98,0.5)
 		var tools=container(box,true)
-		text_in(tools,Decor.ITEMS[g.build_item][0]+"   ·   Clic para colocar",15,PAPER)
+		text_in(tools,"%s    ·    %d €    ·    Mayús para ajuste fino"%[Decor.ITEMS[g.build_item][0],Decor.ITEMS[g.build_item][1]],15,PAPER)
 		button(tools,"Girar",func(): g.build_angle+=PI/2)
 		button(tools,"Deshacer",g.undo)
 		button(tools,"Rehacer",g.undo.bind(true))
@@ -275,7 +279,7 @@ func show_screen(id):
 			go("Personaje")
 			go("Ajustes")
 			go("Créditos")
-			cmd("Salir",get_tree().quit)
+			cmd("Salir",g.close_game)
 		"Mundos":
 			hint("Elige dónde comenzará la historia de tu hogar.")
 			for i in 6: cmd(Atlas.WORLDS[i],g.start_world.bind(i))
@@ -466,7 +470,7 @@ func save_slot(i,title=""):
 	l.tell("Partida guardada" if ok else "No se pudo guardar")
 	return ok
 func quit_game():
-	if save_slot(0): get_tree().quit()
+	if save_slot(0): g.close_game()
 func extra(id,h,p):
 	match id:
 		"Guardar","Cargar":
@@ -558,14 +562,28 @@ func extra(id,h,p):
 				if h.world==l.world(): cmd("Entrar en mi vivienda",prepare_build.bind(h.lot))
 				else: hint("Regresa de vacaciones para reformar tu vivienda.")
 				return
-			hint("Haz clic en el suelo para colocar el objeto. Gira con R. Esc vuelve al catálogo.")
-			var palette=select(pane,["Petróleo","Arcilla","Arena","Pizarra","Rosa"],g.build_color)
-			palette.item_selected.connect(func(i): g.build_color=i)
+			var search=input_field(browse_text,"Buscar muebles, uso o material")
+			search.clear_button_enabled=true
+			search.text_changed.connect(func(value):
+				browse_text=value
+				list_items())
+			var group=select(pane,Decor.Catalog.GROUPS,browse_group)
+			group.item_selected.connect(func(i):
+				browse_group=i
+				list_items())
 			var pair=container(pane,true)
 			button(pair,"Deshacer",g.undo)
 			button(pair,"Rehacer",g.undo.bind(true))
-			for i in Decor.ITEMS.size():
-				cmd("%s   ·   %d €"%[Decor.ITEMS[i][0],Decor.ITEMS[i][1]],choose_item.bind(i))
+			var affordable=button(pair,"A mi alcance",func():
+				budget_only=not budget_only
+				g.screen("Construir"),MINT if budget_only else SOFT)
+			affordable.tooltip_text="Mostrar solo los objetos que se pueden pagar"
+			var row=container(pane,true,14)
+			text_in(row,"Acabado",16)
+			var palette=select(row,["Petróleo","Arcilla","Arena","Pizarra","Rosa"],g.build_color)
+			palette.item_selected.connect(func(i): g.build_color=i)
+			shelf=container(pane,false,7)
+			list_items()
 		"Ajustes":
 			cmd("Pantalla completa / ventana",g.fullscreen)
 			hint("Calidad gráfica")
@@ -597,6 +615,7 @@ func prepare_build(i):
 	g.inside(i)
 	g.screen("Construir")
 func choose_item(i):
+	g.build_angle=0.
 	g.build_item=i
 	g.screen("")
 func manage(i,what):
@@ -622,3 +641,20 @@ func feed(pet):
 func toggle(key):
 	l.s[key]=not l.s[key]
 	g.screen(page)
+func list_items():
+	for child in shelf.get_children():
+		shelf.remove_child(child)
+		child.queue_free()
+	var balance=l.household().money
+	var items=Decor.Catalog.search(browse_text,browse_group,budget_only,balance)
+	text_in(shelf,"%d objetos    ·    %d € disponibles"%[items.size(),balance],16,OCEAN)
+	if items.is_empty():
+		text_in(shelf,"Prueba con otro término o categoría.",15,MID)
+	for i in items:
+		var row=Decor.ITEMS[i]
+		var b=button(shelf,"%s   ·   %d €"%[row[0],row[1]],choose_item.bind(i),SOFT,INK,370)
+		b.alignment=HORIZONTAL_ALIGNMENT_LEFT
+		b.disabled=balance<row[1]
+		b.tooltip_text="Sin fondos suficientes" if b.disabled else "Colocar en "+row[9]
+		var sub=text_in(shelf,row[4],15,MID,351)
+		sub.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART

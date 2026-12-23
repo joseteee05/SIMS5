@@ -33,7 +33,7 @@ static func shape(k):
 		shapes[k]=m
 		return m
 	match k:
-		"box","lit","glass","tower": m=BoxMesh.new()
+		"box","lit","glass","tower","pane": m=BoxMesh.new()
 		"orb","bush":
 			m=SphereMesh.new()
 			m.radial_segments=12 if k=="orb" else 8
@@ -54,6 +54,12 @@ static func shape(k):
 		m.material=facade
 		shapes[k]=m
 		return m
+	if k=="pane":
+		mat.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+		mat.albedo_color=Color(.73,.89,.98,.12)
+		mat.roughness=.07
+		mat.metallic=.18
+		mat.cull_mode=BaseMaterial3D.CULL_BACK
 	if k=="glass":
 		var glass=ShaderMaterial.new()
 		glass.shader=preload("res://art/window.gdshader")
@@ -87,6 +93,7 @@ func flush():
 			mm.set_instance_transform(j,batches[k][j][0])
 			mm.set_instance_color(j,batches[k][j][1])
 		inst.multimesh=mm
+		if k=="pane": inst.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		parent.add_child(inst)
 	batches.clear()
 func signboard(title,p,width):
@@ -129,6 +136,7 @@ func prop(asset,p,turn=0.0,sz=1.0,reach=58):
 				m.set_surface_override_material(n,foliage[asset])
 	if asset in ["tree_small_02","island_tree_01"]: item.set_meta("canopy",true)
 	parent.add_child(item)
+	return item
 func flowers(x,y,z,span,_shade):
 	for i in 2:
 		prop("periwinkle_plant",Vector3(x,y-0.1,z-0.071*i),PI*i,span/1.49,23)
