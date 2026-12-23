@@ -6,7 +6,7 @@ Cada fila resume un apartado del encargo. El criterio pendiente es una condició
 | --- | --- | --- | --- |
 | 1 | Objetivo | Proyecto nativo 3D y exportación para Windows x64 | Una partida completa con los sistemas integrados y probados |
 | 2 | Condiciones | Sin tienda ni conexión obligatoria durante el juego | Verificar todo el contenido de lanzamiento y que cada control sea funcional |
-| 3 | Motor | Forward+, materiales con normales, sombras, reflejos, cristales, vegetación, clima, agua, cámara y fotos | Luz global, animación facial, nubes, efectos volumétricos, profundidad de campo y validación de resoluciones en GPU |
+| 3 | Motor | Forward+, materiales con normales, sombras, reflejos, cristales, vegetación, clima, agua, cámara con profundidad de campo y fotos | Luz global, animación facial, nubes, efectos volumétricos y validación de resoluciones en GPU |
 | 4 | Mundo abierto | Rutas peatonales y simulación común entre ciudades | Transporte, acceso continuo y navegación interior real |
 | 5 | Seis mundos | 6 escenas generadas con 30 agrupaciones y 120 solares | Trazado, servicios y equipamientos distintivos de cada barrio |
 | 6 | Personajes | Editor, giro, altura, complexión, colores y 4 modelos articulados | Esculpido facial y corporal, genética, preferencias, voces y vestuario separado |
@@ -27,15 +27,15 @@ Cada fila resume un apartado del encargo. El criterio pendiente es una condició
 | 21 | Estaciones | Estaciones configurables, clima, lluvia, nieve y niebla | Efectos locales, entorno y reacciones de personajes y vegetación |
 | 22 | Calendario | Agenda, paso de días y eventos | Celebraciones con reglas y contenido específico |
 | 23 | Transporte | Una berlina propia y circulación ambiental | 50 modelos, propiedad, conducción, transporte público y rutas |
-| 24 | Dispositivos | Llamadas y ordenador para estudiar | Dispositivos interactivos con compras, mensajería y servicios |
+| 24 | Dispositivos | Móvil, llamadas, mensajes con respuesta, red local ficticia, cámara, banca y ordenador para estudiar | Transporte, reservas y dispositivos interactivos con más servicios |
 | 25 | Música | Tres instrumentales cortos propios | 60 composiciones distintas con mezcla, duración y distribución adecuadas |
 | 26 | Radio | Reproducción contextual de música | Diez emisoras, controles y catálogo musical |
 | 27 | Sonido y voces | Clic de interfaz, volumen y reproducción de audio comprobada con salida simulada | Voces y efectos ambientales, espaciales y de interacción |
-| 28 | Economía | Saldos, facturas, trabajo, inventario comercial y rentas | Mercado inmobiliario, inventario doméstico y finanzas completas |
+| 28 | Economía | Saldos, transferencias de ahorro, facturas, trabajo, inventario comercial y rentas | Mercado inmobiliario, inventario doméstico y finanzas completas |
 | 29 | Eventos | Planificación con lugar, anfitrión y recuerdo | Asistencia real, objetivos y evaluación de celebraciones |
-| 30 | Interfaz | Paneles de gestión, acciones, cámara, mapa y ajustes | Navegación, accesibilidad, traducciones y pruebas de todos los flujos |
+| 30 | Interfaz | Barra de necesidades, ficha con retrato 3D, paneles de gestión, cámara, mapa y ajustes | Navegación, accesibilidad, traducciones y pruebas de todos los flujos |
 | 31 | Tiempo | Reloj común, pausa y tres velocidades | Verificar horarios y calendario anual durante simulaciones prolongadas |
-| 32 | Menú | Portada 3D con cámara animada y guardados | Secuencias de los seis mundos y todas las opciones requeridas |
+| 32 | Menú | Portada 3D con cámara animada, selector de seis escenarios y guardados | Probar las transiciones y completar la gestión de mundos y contenido personalizado |
 | 33 | Identidad visual | Símbolo, PNG e ICO multirresolución | Aplicación uniforme en ejecutable, arranque, barra de tareas y portada |
 | 34 | Carga | Cambio de ciudad y apertura de partidas | Progreso real, transiciones, ilustraciones y música por mundo |
 | 35 | Guardado | Validación, migración, ranuras, autoguardado y respaldo | Persistencia de cada sistema añadido y pruebas de actualización e interrupción |

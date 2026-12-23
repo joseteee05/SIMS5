@@ -1,19 +1,9 @@
-extends CanvasLayer
+extends "design.gd"
 const Atlas=preload("atlas.gd")
 const D=preload("data.gd")
 const Archive=preload("archive.gd")
 const Decor=preload("interior.gd")
-const INK="132c3c"
-const OCEAN="006e6a"
-const MINT="68efd1"
-const PAPER="fffdf6"
-const SOFT="e4efed"
-const MID="46606c"
-const FONT=preload("res://art/OutfitSemi.ttf")
-const REG=preload("res://art/Outfit.ttf")
-const sections=["Portada","Menú","Hogar","Acciones","Mapa","Solar","Personaje","Profesión","Universidad","Habilidades","Contactos","Contacto","Negocios","Mascotas","Viajes","Agenda","Diario","Construir","Ajustes","Créditos"]
-var g
-var l
+const sections=["Foto","Ficha","Teléfono","Mensajes","Banco","Redes","Guardar","Cargar","Mundos","Portada","Menú","Hogar","Acciones","Mapa","Solar","Personaje","Profesión","Universidad","Habilidades","Contactos","Contacto","Negocios","Mascotas","Viajes","Agenda","Diario","Construir","Ajustes","Créditos"]
 var page=""
 var hud
 var overlay
@@ -34,77 +24,6 @@ func init(game):
 	g=game
 	l=g.sim
 	l.changed.connect(alert)
-func style(col,r=14,pad=12,shadow=0):
-	var s=StyleBoxFlat.new()
-	s.bg_color=Color(col)
-	s.set_corner_radius_all(r)
-	s.content_margin_left=pad
-	s.content_margin_right=pad
-	s.content_margin_top=pad*0.68
-	s.content_margin_bottom=pad*0.68
-	if shadow:
-		s.shadow_size=shadow
-		s.shadow_color=Color(0,0.07,0.12,0.19)
-		s.shadow_offset=Vector2(0,4)
-	return s
-func container(p,horizontal=false,gap=9):
-	var node=HBoxContainer.new() if horizontal else VBoxContainer.new()
-	node.add_theme_constant_override("separation",gap)
-	p.add_child(node)
-	return node
-func card(p,col=PAPER,padding=18,r=22):
-	var n=PanelContainer.new()
-	n.add_theme_stylebox_override("panel",style(col,r,padding,13))
-	p.add_child(n)
-	return n
-func place(node,x,y,a=0,b=0):
-	node.set_anchors_preset(Control.PRESET_TOP_LEFT)
-	node.anchor_left=a
-	node.anchor_right=a
-	node.anchor_top=b
-	node.anchor_bottom=b
-	node.grow_horizontal=Control.GROW_DIRECTION_BEGIN if a==1 else (Control.GROW_DIRECTION_BOTH if a==0.5 else Control.GROW_DIRECTION_END)
-	node.grow_vertical=Control.GROW_DIRECTION_BEGIN if b==1 else (Control.GROW_DIRECTION_BOTH if b==0.5 else Control.GROW_DIRECTION_END)
-	node.offset_left=x
-	node.offset_right=x
-	node.offset_top=y
-	node.offset_bottom=y
-func text_in(p,value,size=17,col=INK,width=0,bold=true):
-	var label=Label.new()
-	label.text=value
-	label.add_theme_font_override("font",FONT if bold else REG)
-	label.add_theme_font_size_override("font_size",size)
-	label.add_theme_color_override("font_color",Color(col))
-	label.custom_minimum_size.x=width
-	label.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	p.add_child(label)
-	return label
-func button(p,value,callable,col=SOFT,fg=INK,width=0,size=16):
-	var b=Button.new()
-	p.add_child(b)
-	b.text=value
-	b.custom_minimum_size=Vector2(width,37)
-	b.add_theme_font_override("font",FONT)
-	b.add_theme_font_size_override("font_size",size)
-	for mode in ["normal","hover","pressed","focus"]:
-		var bg=col if mode=="normal" else ("b1f3db" if mode=="hover" else MINT)
-		b.add_theme_stylebox_override(mode,style(bg,13,13))
-		b.add_theme_color_override("font_"+("color" if mode=="normal" else mode+"_color"),Color(fg if mode=="normal" else INK))
-	b.mouse_default_cursor_shape=Control.CURSOR_POINTING_HAND
-	b.pressed.connect(func():
-		if g.audio_enabled: g.chime.play()
-		b.release_focus()
-		callable.call())
-	return b
-func select(p,items,current=0):
-	var node=OptionButton.new()
-	p.add_child(node)
-	node.add_theme_stylebox_override("normal",style(MID))
-	node.add_theme_font_override("font",FONT)
-	node.add_theme_font_size_override("font_size",16)
-	for v in items: node.add_item(str(v))
-	node.select(current)
-	return node
 func set_speed(speed):
 	l.s.speed=speed
 	refresh()
@@ -114,68 +33,76 @@ func hud_init():
 	hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	hud.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	widgets.clear()
-	var panel=card(hud,"122d3df5",13)
+	var panel=card(hud,PAPER,13)
 	place(panel,24,22)
-	var row=container(panel,true,14)
-	var img=TextureRect.new()
+	var row=container(panel,true,12)
+	var img=symbol(row,"",47)
 	img.texture=preload("res://art/brisa.svg")
-	img.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
-	img.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	img.custom_minimum_size=Vector2(47,47)
-	row.add_child(img)
 	var left=container(row,false,0)
-	text_in(left,Atlas.WORLDS[l.world()],23,PAPER)
-	widgets.date=text_in(left,"",14,"a5dacf")
-	var right=card(hud,"122d3df5",10)
+	text_in(left,Atlas.WORLDS[l.world()],23)
+	widgets.date=text_in(left,"",14,"bce7e1")
+	var right=card(hud,PAPER,10)
 	place(right,-24,22,1)
 	var nav=container(right,true,5)
-	for key in ["Mapa","Hogar","Construir","Menú"]:
-		button(nav,key,g.screen.bind(key),"203e4c" if key!="Menú" else MINT,PAPER if key!="Menú" else INK,76)
-	var tab=card(hud,"fffdf6fb",17)
-	place(tab,24,-24,0,1)
+	for key in ["Mapa","Construir","Menú"]:
+		icon_button(nav,key,g.screen.bind(key),"",key=="Menú")
+	if g.room:
+		icon_button(nav,"Salir al barrio",exit_room,"Salir")
+	var tab=card(hud,PAPER,14,32)
+	place(tab,86,-23,0,1)
 	var column=container(tab,false,7)
-	var p=l.player()
-	var bar=container(column,true,8)
-	button(bar,p.name,g.go_to_person,INK,PAPER,130,19)
-	widgets.mood=button(bar,"",g.screen.bind("Diario"),"cef2de","145644",104)
-	var needs=GridContainer.new()
-	needs.columns=2
-	needs.add_theme_constant_override("h_separation",15)
-	needs.add_theme_constant_override("v_separation",4)
-	column.add_child(needs)
-	widgets.bars=[]
-	for n in 8:
-		var line=container(needs,true,3)
-		text_in(line,D.NEEDS[n],14,MID,74)
-		var prog=ProgressBar.new()
-		line.add_child(prog)
-		prog.custom_minimum_size=Vector2(64,7)
-		prog.size_flags_vertical=Control.SIZE_SHRINK_CENTER
-		prog.show_percentage=false
-		prog.add_theme_stylebox_override("background",style("dfebe8",4,0))
-		prog.add_theme_stylebox_override("fill",style("22af90",4,0))
-		widgets.bars.append(prog)
-	var center=card(hud,"112b3af7",10)
-	place(center,0,-24,0.5,1)
-	var line=container(center,true,5)
-	widgets.clock=text_in(line,"",22,PAPER,69)
+	var needs=container(column,true,12)
+	space(needs,126)
+	widgets.bars={}
+	for n in [0,1,2,4,5,3]:
+		var group=container(needs,false,5)
+		var title=D.NEEDS[n]
+		var b=decorate(button(group,"",quick_need.bind(n),"102c44dc"),title,36)
+		b.custom_minimum_size=Vector2(60,60)
+		b.size_flags_horizontal=Control.SIZE_SHRINK_CENTER
+		for mode in ["normal","hover","pressed","focus"]:
+			b.add_theme_stylebox_override(mode,style("173550" if mode=="normal" else "2c6382",30,0))
+			b.add_theme_color_override("icon_"+mode+"_color",Color(INK))
+		b.icon_alignment=HORIZONTAL_ALIGNMENT_CENTER
+		var bar=meter(group,80,10)
+		widgets.bars[n]=[bar,b]
+		text_in(group,"Social" if n==5 else title,14).horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	var line=container(column,true,6)
+	space(line,126)
+	widgets.task=icon_button(line,"",g.screen.bind("Acciones"),"Acciones",false,164)
+	widgets.task.clip_text=true
+	widgets.task.custom_minimum_size.x=168
+	widgets.task.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	widgets.sky=symbol(line,"Sol",23,"ffedb9")
+	widgets.clock=text_in(line,"",18,INK,94)
+	separator(line,true)
 	widgets.speeds={}
 	for v in [0,1,4,12]:
-		widgets.speeds[v]=button(line,"II" if v==0 else str(v)+"×",set_speed.bind(v),INK,PAPER,47,17)
-	var wallet=card(hud,"fffdf6fb",12)
-	place(wallet,-24,-24,1,1)
-	var foot=container(wallet,false,7)
-	var top=container(foot,true,8)
-	widgets.money=text_in(top,"",22,OCEAN,104)
-	widgets.task=button(top,"",g.screen.bind("Acciones"),SOFT,MID,130,14)
-	var shortcuts=container(foot,true,6)
-	for key in (["Salir al barrio","Construir"] if g.room else ["Acciones","Contactos","Agenda"]):
-		button(shortcuts,key,exit_room if key=="Salir al barrio" else g.screen.bind(key),OCEAN if key=="Acciones" else SOFT,PAPER if key=="Acciones" else INK)
+		var b=button(line,"" if v==0 else str(v)+"×",set_speed.bind(v),SOFT,INK,48,17)
+		if v==0:
+			decorate(b,"Pausa",19)
+			b.icon_alignment=HORIZONTAL_ALIGNMENT_CENTER
+		b.tooltip_text="Pausa" if v==0 else "Velocidad ×"+str(v)
+		widgets.speeds[v]=b
+	widgets.head=photo_button(hud,l.player(),180,g.screen.bind("Ficha"))
+	place(widgets.head,24,-22,0,1)
+	var wallet=card(hud,PAPER,16,30)
+	place(wallet,-24,-23,1,1)
+	var foot=container(wallet,true,10)
+	coin(foot)
+	widgets.money=text_in(foot,"",27,INK,112)
+	separator(foot,true)
+	for key in ["Teléfono","Hogar","Ajustes"]:
+		var b=decorate(button(foot,key,g.screen.bind(key),"0f273900",INK,75,14),key,30)
+		b.icon_alignment=HORIZONTAL_ALIGNMENT_CENTER
+		b.vertical_icon_alignment=VERTICAL_ALIGNMENT_TOP
+		b.add_theme_constant_override("v_separation",5)
+		b.custom_minimum_size.y=70
 	if g.build_item>=0:
-		var box=card(hud,INK,10)
+		var box=card(hud,PAPER,10)
 		place(box,0,98,0.5)
 		var tools=container(box,true)
-		text_in(tools,"%s    ·    %d €    ·    Mayús para ajuste fino"%[Decor.ITEMS[g.build_item][0],Decor.ITEMS[g.build_item][1]],15,PAPER)
+		text_in(tools,"%s    ·    %d €    ·    Mayús para ajuste fino"%[Decor.ITEMS[g.build_item][0],Decor.ITEMS[g.build_item][1]],15,INK)
 		button(tools,"Girar",func(): g.build_angle+=PI/2)
 		button(tools,"Deshacer",g.undo)
 		button(tools,"Rehacer",g.undo.bind(true))
@@ -187,35 +114,93 @@ func finish_build():
 func exit_room():
 	if g.room: g.outside()
 	g.screen("")
+func space(parent,width):
+	var spacer=Control.new()
+	spacer.custom_minimum_size.x=width
+	spacer.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	parent.add_child(spacer)
+func quick_need(n):
+	if n==5: g.screen("Contactos")
+	elif l.player().tasks.size()>=10: l.tell("La cola de acciones está llena")
+	else:
+		l.action(D.REMEDY[n])
+		refresh()
 func refresh():
 	if not is_instance_valid(hud): return
 	var p=l.player()
-	widgets.date.text=D.DAYS[l.day()%7]+"  ·  "+D.SEASONS[l.season()]+"  ·  "+str(l.day()+1)
-	var amount=l.household().money
-	widgets.money.text=("%d %03d €"%[amount/1000,amount%1000]) if amount>=1000 else str(amount)+" €"
-	widgets.clock.text=l.now()
-	widgets.mood.text=l.mood(p)
-	widgets.task.text=p.tasks[0].verb+"   ·   "+str(p.tasks[0].left)+" min" if p.tasks else "Tiempo libre"
-	for n in 8:
-		var meter=widgets.bars[n]
-		meter.value=p.needs[n]
-		meter.get_theme_stylebox("fill").bg_color=Color("df6654" if p.needs[n]<30 else ("edac41" if p.needs[n]<50 else "22af90"))
+	var weekday=D.DAYS[l.day()%7]
+	widgets.date.text=weekday+"  ·  "+D.SEASONS[l.season()]+"  ·  Día "+str(l.day()+1)
+	widgets.money.text=cash(l.household().money)
+	widgets.sky.texture=Icons.get_icon("Nubes" if l.s.weather else ("Sol" if l.hour() in range(6,20) else "Luna"))
+	widgets.clock.text=weekday.left(3)+"  "+l.now()
+	widgets.head.tooltip_text=p.name+"   ·   "+l.mood(p)+"   ·   Ver ficha"
+	widgets.task.text=p.tasks[0].verb+"  ·  "+str(p.tasks[0].left)+" min" if p.tasks else "Acciones"
+	widgets.task.tooltip_text=widgets.task.text+"   ·   Ver cola"
+	for n in widgets.bars:
+		var pair=widgets.bars[n]
+		fill_bar(pair[0],p.needs[n])
+		pair[1].tooltip_text="%s  %d %%   ·   %s"%[D.NEEDS[n],roundi(p.needs[n]),"Contactos" if n==5 else D.REMEDY[n]]
 	for v in widgets.speeds:
 		var b=widgets.speeds[v]
-		b.add_theme_stylebox_override("normal",style(MINT if l.s.speed==v else INK,12,10))
-		b.add_theme_color_override("font_color",Color(INK if l.s.speed==v else PAPER))
+		var active=l.s.speed==v
+		b.add_theme_stylebox_override("normal",style(MINT if active else "00000000",12,8))
+		b.add_theme_color_override("font_color",Color(DARK if active else INK))
+		b.add_theme_color_override("icon_normal_color",Color(DARK if active else INK))
+func profile():
+	var panel=card(overlay,PAPER,22,30)
+	place(panel,-26,0,1,.5)
+	var layout=container(panel,false,12)
+	var p=l.player()
+	var top=container(layout,true,18)
+	photo_button(top,p,144,g.screen.bind("Personaje"))
+	var detail=container(top,false,8)
+	detail.size_flags_vertical=Control.SIZE_SHRINK_CENTER
+	var name_row=container(detail,true)
+	var name_label=text_in(name_row,p.name,26,INK,171)
+	name_label.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
+	name_label.tooltip_text=p.name
+	var close=icon_button(name_row,"",g.screen.bind(""),"Cerrar")
+	close.tooltip_text="Cerrar"
+	icon_button(detail,l.mood(p),g.screen.bind("Diario"),"Ánimo",true)
+	text_in(detail,D.TRAITS[p.trait]+"   ·   "+str(p.age)+" años",16,MID)
+	for n in [0,1,2,4,5,3,6,7]:
+		var line=container(layout,true,12)
+		symbol(line,D.NEEDS[n],23,MINT)
+		text_in(line,D.NEEDS[n],17,INK,128)
+		fill_bar(meter(line,160,12),p.needs[n])
+		text_in(line,str(roundi(p.needs[n]))+" %",14,MID,46).horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
+	separator(layout)
+	var header=container(layout,true)
+	text_in(header,"Relaciones",21,INK,225)
+	icon_button(header,"Contactos",g.screen.bind("Contactos"))
+	var friends=p.links.keys()
+	friends.sort_custom(func(a,b): return p.links[a]>p.links[b])
+	if not friends: text_in(layout,"Aún no hay relaciones.",16,MID)
+	for id in friends.slice(0,3):
+		var line=container(layout,true,10)
+		var b=icon_button(line,l.s.people[id].name,contact.bind(id),"Personaje",false,195)
+		b.clip_text=true
+		fill_bar(meter(line,137),clampf((p.links[id]+100)*.5,0,100))
+		text_in(line,str(p.links[id]),15,MID)
+	separator(layout)
+	var links=container(layout,true)
+	for key in ["Habilidades","Profesión","Hogar"]: icon_button(links,key,g.screen.bind(key))
+	var center=icon_button(overlay,"Centrar cámara",func():
+		g.screen("")
+		g.go_to_person(),"Personaje",true)
+	place(center,28,-26,0,1)
 func alert():
 	if is_instance_valid(toast): toast.queue_free()
-	toast=card(self,INK,14)
+	toast=card(self,PAPER,14)
 	place(toast,0,112,0.5)
-	text_in(toast,l.notice,17,PAPER)
+	text_in(toast,l.notice,17,INK)
 	toast_until=Time.get_ticks_msec()+3600
 func _process(_dt):
 	if is_instance_valid(toast) and Time.get_ticks_msec()>toast_until:
 		toast.queue_free()
 		toast=null
 func cmd(title,cb):
-	var btn=button(pane,title,cb)
+	var btn=decorate(button(pane,title,cb),title)
 	btn.alignment=HORIZONTAL_ALIGNMENT_LEFT
 	return btn
 func go(title): cmd(title,g.screen.bind(title))
@@ -228,8 +213,12 @@ func hint(title):
 	label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 func show_screen(id):
 	if g.portrait: g.unpose()
-	if is_instance_valid(hud): hud.queue_free()
-	if is_instance_valid(overlay): overlay.queue_free()
+	if is_instance_valid(hud):
+		hud.queue_free()
+		hud=null
+	if is_instance_valid(overlay):
+		overlay.queue_free()
+		overlay=null
 	page=id
 	if page=="":
 		hud_init()
@@ -241,50 +230,43 @@ func show_screen(id):
 	bg.color=Color("0a1f3110" if id=="Personaje" else "0a1f313b")
 	overlay.add_child(bg)
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var panel=card(overlay,"fffdf6fd",24,24)
+	if id in ["Portada","Mundos"]:
+		bg.hide()
+		g.cover.build(self,id=="Mundos")
+		return
+	if id=="Foto":
+		bg.hide()
+		camera_controls()
+		return
+	if id=="Teléfono":
+		bg.material=ShaderMaterial.new()
+		bg.material.shader=preload("mobile_blur.gdshader")
+		phone()
+		return
+	if id=="Ficha":
+		bg.hide()
+		profile()
+		return
+	var panel=card(overlay,PAPER,24,24)
 	place(panel,34,0,0,0.5)
 	var layout=container(panel,false,12)
 	var header=container(layout,true,18)
-	if id!="Portada":
-		text_in(header,page,29,INK,266)
-		button(header,"Cerrar",g.screen.bind(""),INK,PAPER,83)
+	symbol(header,id,28,MINT)
+	text_in(header,page,28,INK,220)
+	icon_button(header,"Cerrar",g.screen.bind(""))
 	var scroll=ScrollContainer.new()
 	layout.add_child(scroll)
-	scroll.custom_minimum_size=Vector2(400,532 if id!="Portada" else (450 if Archive.load_slot(0) else 405))
+	scroll.custom_minimum_size=Vector2(400,532)
 	scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
 	pane=container(scroll,false,8)
 	pane.custom_minimum_size.x=379
 	var p=l.player()
 	var h=l.household()
 	match id:
-		"Portada":
-			if g.room: g.outside()
-			g.focus=Vector3(-1.85,2.4,-5.7)
-			g.distance=12.4
-			g.yaw=-0.41
-			g.pitch=0.02
-			g.view()
-			var logo=container(pane,true,14)
-			var mark=TextureRect.new()
-			mark.texture=preload("res://art/brisa.svg")
-			mark.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
-			mark.custom_minimum_size=Vector2(84,84)
-			mark.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			logo.add_child(mark)
-			text_in(logo,"SIMS 5",56)
-			text_in(pane,"PROYECTO INDEPENDIENTE   /   USO INTERNO",14,OCEAN)
-			button(pane,"Nueva partida",g.screen.bind("Mundos"),OCEAN,PAPER,0,21)
-			if Archive.load_slot(0): cmd("Continuar",open_slot.bind(0))
-			go("Cargar")
-			go("Personaje")
-			go("Ajustes")
-			go("Créditos")
-			cmd("Salir",g.close_game)
-		"Mundos":
-			hint("Elige dónde comenzará la historia de tu hogar.")
-			for i in 6: cmd(Atlas.WORLDS[i],g.start_world.bind(i))
+		"Banco","Mensajes","Chat","Redes":
+			mobile_page(id,p,h)
 		"Menú":
-			for item in ["Guardar","Cargar","Negocios","Profesión","Universidad","Habilidades","Viajes","Mascotas","Agenda","Ajustes","Portada"]: go(item)
+			for item in ["Guardar","Cargar","Teléfono","Foto","Negocios","Profesión","Universidad","Habilidades","Viajes","Mascotas","Agenda","Ajustes","Portada"]: go(item)
 			cmd("Guardar y salir",quit_game)
 		"Acciones":
 			hint(p.name+"   ·   "+l.mood(p))
@@ -320,7 +302,7 @@ func show_screen(id):
 			go("Mapa")
 		"Personaje":
 			g.pose()
-			var spinbox=card(overlay,INK,9)
+			var spinbox=card(overlay,PAPER,9)
 			place(spinbox,180,-28,0.5,1)
 			var ctrl=container(spinbox,true)
 			button(ctrl,"Girar −",g.portrait.turn.bind(-0.46))
@@ -370,7 +352,16 @@ func show_screen(id):
 				for i in D.DEGREES.size(): cmd(D.DEGREES[i],enroll.bind(i))
 		"Habilidades":
 			hint("Elige una habilidad para practicar.")
-			for i in D.SKILLS.size(): cmd("%s  ·  Nivel %d"%[D.SKILLS[i],l.level(p,i)],practice.bind(i))
+			for i in D.SKILLS.size():
+				var skill=container(pane,true,9)
+				var level=l.level(p,i)
+				var label=button(skill,D.SKILLS[i],practice.bind(i),SOFT,INK,184,15)
+				label.clip_text=true
+				label.tooltip_text="Practicar "+D.SKILLS[i]
+				text_in(skill,"Nv. "+str(level),15,MINT,42)
+				var track=meter(skill,116,11)
+				fill_bar(track,100 if level>=10 else p.skills.get(i,0)%100)
+				track.get_theme_stylebox("fill").bg_color=Color(MINT)
 		"Contactos":
 			for q in l.s.people:
 				if q.id!=p.id and (q.world==p.world or p.links.has(q.id)):
@@ -379,6 +370,7 @@ func show_screen(id):
 			var q=l.s.people[other]
 			hint("%s   ·   Afinidad %d"%[q.name,p.links.get(q.id,0)])
 			cmd("Llamar",executed.bind("Llamar",other))
+			cmd("Enviar mensaje",chat_with.bind(other))
 			if q.world==p.world:
 				for verb in ["Conversar","Discutir"]: cmd(verb,executed.bind(verb,other))
 				if l.romance(p,q):
@@ -417,7 +409,7 @@ func input_field(value,placeholder="Nombre y apellidos"):
 	field.text=value
 	field.max_length=28
 	field.add_theme_font_override("font",FONT)
-	field.add_theme_stylebox_override("normal",style(MID))
+	field.add_theme_stylebox_override("normal",style("173550"))
 	pane.add_child(field)
 	return field
 func cancel(index):
@@ -658,3 +650,157 @@ func list_items():
 		b.tooltip_text="Sin fondos suficientes" if b.disabled else "Colocar en "+row[9]
 		var sub=text_in(shelf,row[4],15,MID,351)
 		sub.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+
+const Mobile=preload("mobile.gd")
+const PHONE_APPS=["Contactos","Mensajes","Redes","Trabajo","Viajes","Banco","Cámara","Calendario","Negocios","Universidad","Mapa","Comprar"]
+const APP_PAGE={"Trabajo":"Profesión","Calendario":"Agenda","Comprar":"Construir","Cámara":"Foto"}
+func phone():
+	var body=card(overlay,"030e1e",9,44)
+	place(body,0,0,.5,.5)
+	var rim=body.get_theme_stylebox("panel")
+	rim.set_border_width_all(3)
+	rim.border_color=Color("657e93")
+	var display=card(body,"0b243c",21,37)
+	var column=container(display,false,20)
+	var status=container(column,true)
+	text_in(status,l.now(),15,INK,135)
+	var lens=card(status,"031222",1,10)
+	lens.custom_minimum_size=Vector2(70,18)
+	var charge=text_in(status,"Brisa   5G",14,MID)
+	charge.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	charge.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
+	var title=container(column,true,12)
+	text_in(title,"Móvil",39)
+	symbol(title,"Teléfono",24,MINT)
+	var grid=GridContainer.new()
+	grid.columns=4
+	grid.add_theme_constant_override("h_separation",10)
+	grid.add_theme_constant_override("v_separation",18)
+	column.add_child(grid)
+	for app in PHONE_APPS:
+		var cell=container(grid,false,5)
+		var b=decorate(button(cell,"",g.screen.bind(APP_PAGE.get(app,app)),"173550",INK,70),app,37)
+		b.size_flags_horizontal=Control.SIZE_SHRINK_CENTER
+		b.custom_minimum_size.y=70
+		b.icon_alignment=HORIZONTAL_ALIGNMENT_CENTER
+		if app in ["Contactos","Viajes","Negocios","Banco"]: b.add_theme_color_override("icon_normal_color",Color(MINT))
+		b.tooltip_text=app
+		text_in(cell,app,14,INK,89).horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	separator(column)
+	var today=container(column,true,10)
+	symbol(today,"Agenda",21,MINT)
+	text_in(today,"%s, día %d   ·   %s"%[D.DAYS[l.day()%7],l.day()+1,D.SEASONS[l.season()]],15,MID)
+	var actions=container(column,true)
+	icon_button(actions,"Llamar",g.screen.bind("Contactos"),"Teléfono",true,118)
+	icon_button(actions,"Mensajes",g.screen.bind("Mensajes"),"",false,131)
+	icon_button(actions,"Cerrar",g.screen.bind(""),"",false,111)
+	var swipe=card(column,"deeff9",0,3)
+	swipe.custom_minimum_size=Vector2(120,4)
+	swipe.size_flags_horizontal=Control.SIZE_SHRINK_CENTER
+func timestamp(t):
+	return "Día %d   ·   %02d:%02d"%[t/1440+1,t/60%24,t%60]
+func chat_with(id):
+	other=id
+	g.screen("Chat")
+func send_message(field):
+	if Mobile.exchange(l,other,field.text): g.screen("Chat")
+	else: l.tell("Escribe un mensaje para un contacto disponible")
+func bank_move(amount):
+	if Mobile.transfer(l,amount): g.screen("Banco")
+	else: l.tell("Saldo insuficiente para esa operación")
+func mobile_page(id,p,h):
+	icon_button(pane,"Volver al móvil",g.screen.bind("Teléfono"),"Atrás")
+	match id:
+		"Banco":
+			hint("Cuenta familiar   ·   "+h.surname)
+			text_in(pane,cash(h.money),32,MINT)
+			hint("Ahorro   ·   "+cash(h.get("savings",0)))
+			for amount in [50,250,1000]:
+				var row=container(pane,true)
+				button(row,"Ingresar %d €"%amount,bank_move.bind(amount),SOFT,INK,183).disabled=h.money<amount
+				button(row,"Retirar %d €"%amount,bank_move.bind(-amount),SOFT,INK,183).disabled=h.get("savings",0)<amount
+			separator(pane)
+			hint("Últimos traspasos")
+			for entry in h.get("transfers",[]):
+				hint("%s    ·    %+d €    ·    %s"%[timestamp(entry.time),entry.amount,l.s.people[entry.who].name])
+		"Mensajes":
+			var known=[]
+			for msg in p.get("messages",[]):
+				var to=msg.from if msg.from!=p.id else msg.to
+				if to in known: continue
+				known.append(to)
+				cmd(l.s.people[to].name+"   ·   "+timestamp(msg.time),chat_with.bind(to))
+				hint(msg.text)
+			separator(pane)
+			hint("Iniciar conversación")
+			for q in l.s.people:
+				if q.id!=p.id and q.alive and q.id not in known and (q.world==p.world or p.links.has(q.id)):
+					cmd(q.name,chat_with.bind(q.id))
+		"Chat":
+			hint("Conversación con "+l.s.people[other].name)
+			var field=input_field("","Escribe un mensaje")
+			field.max_length=160
+			field.text_submitted.connect(func(_value): send_message(field))
+			var row=container(pane,true)
+			icon_button(row,"Enviar",send_message.bind(field),"Viajes",true)
+			icon_button(row,"Llamar",executed.bind("Llamar",other),"Teléfono")
+			icon_button(row,"Bandeja",g.screen.bind("Mensajes"),"Mensajes")
+			for msg in p.get("messages",[]):
+				if other!=msg.from and other!=msg.to: continue
+				separator(pane)
+				text_in(pane,("Tú" if msg.from==p.id else l.s.people[other].name)+"   ·   "+timestamp(msg.time),14,MINT)
+				hint(msg.text)
+		"Redes":
+			hint("Plaza   ·   Publicaciones del vecindario")
+			var field=input_field("","Comparte una novedad")
+			field.max_length=160
+			icon_button(pane,"Publicar",func():
+				if Mobile.post(l,field.text): g.screen("Redes"),"Redes",true)
+			for post in l.s.get("posts",[]):
+				separator(pane)
+				hint(l.s.people[post.from].name+"   ·   "+timestamp(post.time))
+				hint(post.text)
+				var like=icon_button(pane,"Me gusta   ·   "+str(post.likes.size()),react.bind(post),"Rasgos")
+				like.disabled=p.id==post.from or p.id in post.likes
+func react(post):
+	if Mobile.react(l,post): g.screen("Redes")
+
+func camera_controls():
+	overlay.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	var grid=preload("composition.gd").new()
+	overlay.add_child(grid)
+	grid.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	grid.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	var panel=card(overlay,PAPER,21,24)
+	place(panel,-26,0,1,.5)
+	var layout=container(panel,false,12)
+	var head=container(layout,true,12)
+	symbol(head,"Cámara",25,MINT)
+	text_in(head,"Fotografía",25,INK,167)
+	icon_button(head,"",g.screen.bind(""),"Cerrar").tooltip_text="Volver a la partida"
+	separator(layout)
+	adjust(layout,"Campo de visión","°",22,86,g.cam.fov,1,func(v): g.cam.fov=v)
+	var focus=adjust(layout,"Enfoque"," m",.5,100,g.lens_distance,.05,func(v):
+		g.lens_distance=v
+		g.focus_lens())
+	icon_button(layout,"Enfocar el centro de giro",func(): focus.value=g.distance,"Personaje")
+	adjust(layout,"Desenfoque"," %",0,100,g.bokeh*500,1,func(v):
+		g.bokeh=v*.002
+		g.focus_lens())
+	adjust(layout,"Exposición"," EV",-2.,2.,0.,.1,func(v): g.cam.attributes.exposure_multiplier=pow(2,v))
+	separator(layout)
+	icon_button(layout,"Mostrar u ocultar guías",func(): grid.visible=not grid.visible,"Mapa")
+	text_in(layout,"WASD   Mover     ·     Q / E   Altura",15,MID)
+	text_in(layout,"Botón derecho   Girar     ·     Rueda   Zoom",15,MID)
+	text_in(layout,"H   Ocultar panel     ·     Esc   Salir",15,MID)
+	icon_button(layout,"Hacer foto   ·   F12",g.photograph,"Cámara",true)
+func adjust(parent,title,units,lo,hi,value,step,callback):
+	var labels=container(parent,true)
+	text_in(labels,title,16,INK,165)
+	var amount=text_in(labels,str(snappedf(value,.01))+units,16,MINT,94)
+	amount.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
+	var input=slider(lo,hi,value,step,parent)
+	input.value_changed.connect(func(v):
+		amount.text=str(snappedf(v,.01))+units
+		callback.call(v))
+	return input

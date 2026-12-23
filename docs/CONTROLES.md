@@ -42,3 +42,11 @@ La comprobación de ocupación usa rectángulos sobre el suelo, la pared o el te
 La carpeta en Windows es `%APPDATA%\BrisaStudio\SIMS5`. Las fotos se guardan en la raíz y las partidas en `partidas\`. En Linux el proyecto utiliza el directorio de datos de usuario de Godot bajo `BrisaStudio/SIMS5`.
 
 La ranura 0 se reserva para el autoguardado diario y la opción de guardar al salir. Hay cinco ranuras manuales. Un guardado válido anterior se conserva con extensión `.bak`. Si falla la lectura del archivo principal, se intenta recuperar el archivo temporal y después la copia de seguridad. La opción de borrar elimina también esas copias. Para conservar una partida de pruebas antes de actualizar, copia la carpeta completa con el juego cerrado.
+
+## Retrato, teléfono y fotografía
+
+Pulsa el retrato de la esquina inferior izquierda para ver las ocho necesidades, las relaciones y el estado de ánimo. Cada icono de la barra principal permite atender esa necesidad o elegir a un contacto. Al pulsar la actividad actual se abre la cola de acciones.
+
+- **T** abre el móvil. Mensajes y Plaza funcionan dentro de la partida. Los contactos responden cuando avanza el reloj. El banco mueve dinero entre la cuenta familiar y el ahorro del hogar. Solo el saldo disponible se usa para compras.
+- **P** o la cámara del teléfono abre Fotografía. La partida queda en pausa y puedes mover la cámara con sus controles habituales. Ajusta la perspectiva, el enfoque en metros, el desenfoque y la exposición. El botón de enfoque centra la distancia en el punto alrededor del que gira la cámara.
+- **H** oculta o muestra el panel y sus guías. **F12** guarda un PNG sin interfaz en la carpeta de datos del juego. **Esc** o **P** recupera el encuadre anterior.

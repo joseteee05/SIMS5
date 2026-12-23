@@ -69,6 +69,9 @@ func _ready():
 		await audio_check()
 	elif "--qa" in OS.get_cmdline_user_args(): run_qa()
 	if "--shot" in OS.get_cmdline_user_args(): screenshots()
+	if "--ui" in OS.get_cmdline_user_args():
+		frozen=true
+		await ui_photos()
 	if "--home" in OS.get_cmdline_user_args():
 		frozen=true
 		await home_photos()
@@ -98,7 +101,7 @@ var build_angle=0.0
 var build_color=0
 var redo_stack=[]
 var frozen=false
-var demo_time=0.0
+var cover=preload("cover.gd").new()
 var song_id=""
 var current_slot=1
 var storms
@@ -141,6 +144,9 @@ func precipitation():
 	storms=effect
 	effect.emitting=false
 func screen(id):
+	cover.restore(self)
+	if ui.page=="Foto": stop_photo()
+	if id=="Foto": start_photo()
 	if id!="":
 		if is_instance_valid(ghost): ghost.hide()
 		build_item=-1
@@ -158,6 +164,7 @@ func dawn():
 	if sim.day()%sim.s.length==0: reload_world()
 	Save.save(0,sim.s,"Guardado automático")
 func reload_world():
+	cover.restore(self)
 	if portrait: unpose()
 	if city:
 		remove_child(city)
@@ -382,8 +389,16 @@ func _unhandled_input(event):
 			elif room: ui.exit_room()
 			else: screen("Menú")
 			return
+		if ui.page=="Foto":
+			match event.keycode:
+				KEY_H: ui.overlay.visible=not ui.overlay.visible
+				KEY_F12: photograph()
+				KEY_P: screen("")
+			return
 		if ui.page!="": return
 		match event.keycode:
+			KEY_P: screen("Foto")
+			KEY_T: screen("Teléfono")
 			KEY_SPACE: sim.s.speed=1 if not sim.s.speed else 0
 			KEY_1: sim.s.speed=1
 			KEY_2: sim.s.speed=4
@@ -404,12 +419,13 @@ func _unhandled_input(event):
 		ui.refresh()
 	if portrait and event is InputEventMouseMotion and event.button_mask&MOUSE_BUTTON_MASK_LEFT:
 		portrait.turn(event.relative.x*0.012)
-	if ui.page!="": return
+	if ui.page not in ["","Foto"]: return
 	if event is InputEventMouseButton and event.pressed:
 		match event.button_index:
 			MOUSE_BUTTON_WHEEL_UP: distance*=0.89
 			MOUSE_BUTTON_WHEEL_DOWN: distance*=1.125
-			MOUSE_BUTTON_LEFT: click(event.position)
+			MOUSE_BUTTON_LEFT:
+				if ui.page=="": click(event.position)
 		view()
 	if event is InputEventMouseMotion and event.button_mask&MOUSE_BUTTON_MASK_RIGHT:
 		yaw-=event.relative.x*0.005
@@ -418,30 +434,79 @@ func _unhandled_input(event):
 func fullscreen():
 	var full=DisplayServer.window_get_mode()==DisplayServer.WINDOW_MODE_FULLSCREEN
 	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if full else DisplayServer.WINDOW_MODE_FULLSCREEN)
+var previous_view={}
+var exposing=false
+var lens_distance=4.
+var bokeh=.03
+func start_photo():
+	previous_view={"focus":focus,"yaw":yaw,"pitch":pitch,"distance":distance,"follow":follow,
+		"attributes":cam.attributes,"fov":cam.fov,"precipitation":storms.speed_scale}
+	follow=false
+	storms.speed_scale=0
+	cam.attributes=CameraAttributesPractical.new()
+	lens_distance=distance
+	bokeh=.03
+	focus_lens()
+func focus_lens():
+	var attr=cam.attributes
+	if attr==null: return
+	var depth=maxf(.3,lens_distance*.20)
+	attr.dof_blur_far_enabled=bokeh>0
+	attr.dof_blur_far_distance=lens_distance+depth
+	attr.dof_blur_far_transition=maxf(.25,lens_distance*.31)
+	attr.dof_blur_near_enabled=bokeh>0
+	attr.dof_blur_near_distance=maxf(.05,lens_distance-depth-lens_distance*.3)
+	attr.dof_blur_near_transition=lens_distance*.3
+	attr.dof_blur_amount=bokeh
+func stop_photo():
+	if previous_view.is_empty(): return
+	focus=previous_view.focus
+	pitch=previous_view.pitch
+	yaw=previous_view.yaw
+	distance=previous_view.distance
+	follow=previous_view.follow
+	cam.attributes=previous_view.attributes
+	cam.fov=previous_view.fov
+	storms.speed_scale=previous_view.precipitation
+	previous_view.clear()
+	view()
 func photograph():
+	if exposing: return ""
+	exposing=true
 	ui.hide()
 	await RenderingServer.frame_post_draw
-	var filename="user://foto-%d.png"%Time.get_unix_time_from_system()
-	var err=get_viewport().get_texture().get_image().save_png(filename)
+	var filename="user://foto-"+Time.get_datetime_string_from_system().replace(":","-")
+	var path=filename+".png"
+	var i=1
+	while FileAccess.file_exists(path):
+		path=filename+"-"+str(i)+".png"
+		i+=1
+	var err=get_viewport().get_texture().get_image().save_png(path)
 	ui.show()
-	if err==OK: sim.tell("Foto guardada · "+ProjectSettings.globalize_path(filename))
+	exposing=false
+	if err==OK:
+		sim.tell("Foto guardada · "+ProjectSettings.globalize_path(path))
+		return path
+	sim.tell("Error al guardar la foto. Comprueba el espacio disponible.")
+	return ""
 func _process(dt):
 	if not city or frozen: return
 	dt=minf(dt,0.15)
-	if ui.page=="Portada":
-		demo_time+=dt
-		for id in people: people[id].animate(dt,false,"")
-		yaw=-0.41+0.11*sin(demo_time*0.24)
-		city.motion(dt)
-		view()
+	if ui.page in ["Portada","Mundos"]:
+		if cover.scene==city:
+			for id in people: people[id].animate(dt,false,"")
+		cover.animate(self,dt)
 		return
-	if ui.page!="": return
+	if ui.page not in ["","Foto"]: return
 	storms.global_position=focus+Vector3.UP*9
 	var dir=Vector3(float(Input.is_key_pressed(KEY_D))-float(Input.is_key_pressed(KEY_A)),float(Input.is_key_pressed(KEY_E))-float(Input.is_key_pressed(KEY_Q)),float(Input.is_key_pressed(KEY_S))-float(Input.is_key_pressed(KEY_W)))
 	if dir.length_squared()>0:
 		follow=false
 		focus+=dir.rotated(Vector3.UP,yaw)*dt*maxf(3,distance*0.71)
 		focus=focus.clamp(Vector3(-48,0.23,-39),Vector3(48,48,48 if city.sea else 39))
+	if ui.page=="Foto":
+		view()
+		return
 	var time=dt*sim.s.speed
 	storms.speed_scale=minf(sim.s.speed,2.0)
 	if time>0:
@@ -614,6 +679,7 @@ func _exit_tree():
 	Interior.finishes.clear()
 	Interior.Apt.Cloth.surfaces.clear()
 	Interior.Apt.Cloth.materials.clear()
+	preload("icons.gd").cache.clear()
 	RenderingServer.force_sync()
 func snap(label):
 	for j in 2: await RenderingServer.frame_post_draw
@@ -652,4 +718,50 @@ func home_photos():
 	ui.choose_item(32)
 	preview_item(cam.unproject_position(room.to_global(Vector3(-.84,.18,.93))))
 	await snap("41-Previsualizacion")
+	await close_game()
+
+func ui_photos():
+	screen("")
+	sim.s.time=10*60+24
+	update_sky()
+	ui.refresh()
+	focus=Vector3(0,1.52,-3.77)
+	pitch=0.075
+	distance=6.94
+	yaw=-0.18
+	people[1].animate(0.2,false,"Conversar")
+	view()
+	await snap("42-Barrio")
+	inside(sim.household().lot)
+	focus=room.to_global(Vector3(1.71,1.26,-2.14))
+	yaw=room.rotation.y-.41
+	pitch=.107
+	distance=4.26
+	view()
+	screen("Ficha")
+	await snap("43-Ficha")
+	screen("Habilidades")
+	await snap("44-Habilidades")
+	screen("")
+	outside()
+	screen("Personaje")
+	await snap("45-Editor")
+	go_to_person()
+	screen("Teléfono")
+	await snap("46-Movil")
+	focus=people[0].position+Vector3.UP*1.52
+	pitch=.055
+	yaw=.82
+	distance=1.98
+	view()
+	screen("Foto")
+	await snap("48-Fotografia")
+	ui.overlay.hide()
+	await snap("49-Retrato")
+	ui.overlay.show()
+	screen("Portada")
+	await snap("47-Inicio")
+	cover.switch(self,1)
+	await snap("50-Costa")
+	cover.restore(self)
 	await close_game()

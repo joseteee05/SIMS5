@@ -1,4 +1,5 @@
 extends RefCounted
+const Mobile=preload("mobile.gd")
 const Atlas=preload("atlas.gd")
 const D=preload("data.gd")
 const Streets=preload("streets.gd")
@@ -218,6 +219,7 @@ func plan(p):
 		queue(p,"Conversar" if other!=p.id and p.trait==1 else "Pasear",Atlas.doorstep(lot)+Vector3((p.id%5-2)*0.5,0,0),15+p.id%35,other)
 func tick():
 	s.time+=1
+	Mobile.dispatch(self)
 	if s.time%1440==0:
 		s.weather=(day()*13+season())%7
 		for h in s.homes:

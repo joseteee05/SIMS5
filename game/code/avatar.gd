@@ -1,0 +1,39 @@
+extends SubViewport
+const Actor=preload("actor.gd")
+var identity=[]
+var model
+var lens=Camera3D.new()
+func _ready():
+	size=Vector2i(320,320)
+	own_world_3d=true
+	transparent_bg=true
+	msaa_3d=Viewport.MSAA_4X
+	render_target_update_mode=SubViewport.UPDATE_DISABLED
+	add_child(lens)
+	lens.fov=27
+	lens.environment=Environment.new()
+	lens.environment.background_mode=Environment.BG_COLOR
+	lens.environment.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
+	lens.environment.ambient_light_color=Color("dfecff")
+	lens.environment.ambient_light_energy=.38
+	lens.environment.tonemap_exposure=.87
+	lens.environment.tonemap_mode=Environment.TONE_MAPPER_FILMIC
+	for info in [[-35,-32,"ffe6cc",1.12],[-12,62,"bee8ff",.28],[-29,154,"ffe3a3",2.0]]:
+		var light=DirectionalLight3D.new()
+		light.rotation_degrees=Vector3(info[0],info[1],0)
+		light.light_energy=info[3]
+		light.light_color=Color(info[2])
+		add_child(light)
+func headshot(p):
+	var face=[p.id,p.style,p.skin,p.shirt,p.hair,p.width,p.height,p.age<13]
+	if identity!=face:
+		identity=face
+		if model: model.queue_free()
+		model=Actor.new()
+		add_child(model)
+		model.dress(p)
+		model.rotation.y=.19
+		var height=(1.68 if p.style%2 else 1.82)*p.height*(.72 if p.age<13 else 1.0)
+		lens.position=Vector3(0,height*.858,height*.54)
+		render_target_update_mode=SubViewport.UPDATE_ONCE
+	return get_texture()

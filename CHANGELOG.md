@@ -11,3 +11,6 @@
 - Se ampliaron el dormitorio, la cocina y el salón con materiales, iluminación, cortinas, ropa de cama y 24 modelos adicionales de dominio público. El catálogo incluye 48 entradas.
 - Se añadieron filtros de compra, previsualización, ajuste fino con Mayús y comprobación de ocupación y soportes antes de cobrar.
 - Se corrigió el bloqueo al salir bajo Wine y se amplió la prueba del instalador para comprobar el audio, las capturas interiores y la conservación de partidas.
+- Se renovaron los controles del modo vivir, el retrato 3D, la ficha, los paneles de gestión y la portada con vistas animadas seleccionables de las seis ciudades.
+- Se incorporaron mensajes y respuestas, publicaciones, reacciones y traspasos de ahorro familiar con persistencia en la partida.
+- Se añadió fotografía con guías, exposición, ajuste de lente, profundidad de campo y restauración del encuadre.
