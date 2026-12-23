@@ -76,3 +76,19 @@ El mismo script de Wine admite `--ui` o `--faces` para cambiar la serie de captu
 Los datos de referencia de MPFB del generador corresponden a la revisión [30c159e](https://github.com/makehumancommunity/mpfb2/tree/30c159e4632ce72a6c0c6ec9650987cf432608cc/src/mpfb/data). El script `tools/dress.py` lee la geometría y los pesos de esqueleto, los archivos de forma `.target.gz` y los componentes de MakeHuman. Los desplazamientos de cada vértice del rostro se trasladan a las cejas, los párpados y los ojos, según sus pesos de ajuste. El generador calcula también las normales de cada forma. Conserva las prendas, zapatos y pelo en otra malla con el mismo esqueleto. Los cuatro conjuntos están vestidos y preparados para abrir el proyecto directamente.
 
 Las cinco dimensiones de edición son pómulos, nariz, labios, mandíbula y ojos. Las cuatro formas de animación se combinan con esas dimensiones para sonrisa, parpadeo, cejas y habla. La mirada se actualiza en el material de los ojos. La versión actual carece de sincronización fonética, captura facial y mirada dirigida a un interlocutor.
+
+## Materiales del personaje y escaparates
+
+El generador de modelos añade ocho mechones de sección elíptica con extremos afinados al peinado largo. Su geometría sigue el hueso de la cabeza. No se simulan colisiones de cada mechón. Las caras comparten un atlas de textura para el color de la piel y los matices de mejillas y labios. La escena usa dispersión subsuperficial y el retrato del panel tiene una variante compatible con fondo transparente. El iris se calcula sobre la malla de cada ojo. La camiseta de punto tiene una paleta propia. Las capas de los escaparates simulan profundidad al moverse frente al cristal.
+
+## Verificación en Windows
+
+El flujo de GitHub Actions de Windows comprueba las huellas de Godot y las plantillas, importa y exporta la revisión indicada y genera el paquete con NSIS 3.11. Cuando el paquete NSIS de Windows solo contiene el lanzador x86, el flujo utiliza ese lanzador para instalar el juego x64. La comprobación de sistema de 64 bits sigue activa. El flujo compara los archivos instalados, ejecuta las pruebas de seis ciudades sin ventana y comprueba la desinstalación y la conservación de un marcador en partidas. Solo se adjuntan los archivos a un borrador identificado por revisión, etiqueta e identificador.
+
+Para comprobar el botón Salir con Godot de escritorio y el paquete exportado en Linux, desde la raíz del proyecto se puede ejecutar lo siguiente.
+
+```bash
+timeout 240 godot --main-pack build/SIMS5.pck --script "$PWD/tests/menu_exit.gd" --audio-driver Dummy --resolution 960x540 --rendering-driver vulkan
+```
+
+La prueba busca el botón visible y habilitado, emite su señal y espera un cierre normal con código 0. No inyecta un clic de ratón en Windows.

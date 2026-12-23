@@ -25,7 +25,7 @@ func _ready():
 	env.sky.sky_material=sky
 	env.background_energy_multiplier=0.64
 	env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color=Color("d4e5ff")
+	env.ambient_light_color=Color("c1d9ff")
 	env.ambient_light_energy=0.62
 	env.tonemap_mode=Environment.TONE_MAPPER_FILMIC
 	env.tonemap_exposure=0.91
@@ -37,19 +37,20 @@ func _ready():
 	env.ssao_enabled=true
 	env.ssr_enabled=true
 	env.ssr_max_steps=52
-	env.ssao_radius=1.1
-	env.ssao_intensity=3
+	env.ssao_radius=.62
+	env.ssao_intensity=2.28
 	add_child(sun)
 	sun.rotation_degrees=Vector3(-42,31,0)
 	sun.light_energy=2.85
 	sun.light_color=Color("fff1d2")
 	sun.shadow_enabled=true
 	sun.directional_shadow_max_distance=96
-	sun.shadow_blur=2.4
+	sun.shadow_blur=2.0
+	sun.light_angular_distance=2.0
 	get_viewport().screen_space_aa=Viewport.SCREEN_SPACE_AA_FXAA
 	env.adjustment_enabled=true
-	env.adjustment_contrast=1.095
-	env.adjustment_saturation=1.04
+	env.adjustment_contrast=1.055
+	env.adjustment_saturation=1.09
 	add_child(cam)
 	cam.fov=41
 	add_child(music)
@@ -373,10 +374,10 @@ func update_sky():
 	var day=clampf(sin((sim.hour()-5.0)*PI/15.0)*1.3,0,1)
 	var cloud=0.54 if sim.s.weather in [1,2,3,4] else 1.0
 	sun.rotation_degrees=Vector3(-maxf(5,day*47),103-sim.hour()*8,0)
-	sun.light_energy=(0.12+day*2.49)*cloud
-	sun.light_color=Color("ffac73").lerp(Color("fff1dd"),day)
+	sun.light_energy=(0.12+day*2.12)*cloud
+	sun.light_color=Color("ffac73").lerp(Color("fff1e0"),day)
 	env.background_energy_multiplier=0.04+day*0.62*cloud
-	env.ambient_light_energy=0.18+day*0.42
+	env.ambient_light_energy=0.18+day*0.52
 	if city.world==2: city.Studio.shape("tower").material.set_shader_parameter("lamps",1.0-day)
 	env.fog_density=0.036 if sim.s.weather==3 else 0.0032
 	storms.emitting=sim.s.weather in [1,2,4]

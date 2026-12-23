@@ -17,3 +17,6 @@
 - Se añadieron cinco ajustes de forma facial y cuatro controles de expresión. Se separó el material transparente de la córnea y se revisaron las texturas de los modelos, la postura de brazos y la iluminación del editor.
 - La edición trabaja sobre una copia y permite confirmar o cancelar. Los nuevos rasgos se reflejan en la escena y el retrato del hogar.
 - Se activaron niveles de detalle de texturas en ropa, piel y superficies de construcción. El horizonte incorpora terreno generado con relieve, pendientes y variaciones por estación.
+- Se añadieron superficies de pelo modeladas sobre el esqueleto, una paleta para el tejido de punto, iris con reflejos y un tratamiento de piel específico para el retrato y la escena 3D.
+- La cámara del editor usa luz de contorno y una ligera rotación de cabeza. Los escaparates de los comercios tienen capas de profundidad. Las terrazas de cafetería muestran jardineras, costuras y varillas bajo la sombrilla.
+- Se incorporaron comprobaciones del instalador en Windows Server 2025 y una prueba de la señal de salida del menú con los datos exportados.

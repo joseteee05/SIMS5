@@ -240,7 +240,13 @@ func building(d,i,type):
 			d.b((j-9)*0.442,2.29,3.6,0.44,0.21,0.072,col)
 			d.o((j-9)*0.442,2.2,3.6,0.44,0.23,0.076,col)
 		for u in [-2.65,2.65]:
-			if type=="food": d.umbrella(u,4.2,"d5bea1")
+			if type=="food":
+				d.umbrella(u,4.2,"e4c59d")
+				d.put("oak",Vector3(u,.57,2.584),Vector3(2.23,.23,.33),"946449")
+				for h in [.49,.65]: d.b(u,h,2.756,2.26,.024,.021,"492e23")
+				for span in [-.71,0.,.71]:
+					d.prop("periwinkle_plant",Vector3(u+span,.643,2.62),span*4.,.54,24)
+					d.prop("flower_gazania",Vector3(u+span+.08,.66,2.62),1.-span,.46,22)
 			else: d.bench(u,3.41)
 	else:
 		d.b(0,2.89,3.05,3.37,0.22,1.82,roof,Vector3(0.13,0,0))

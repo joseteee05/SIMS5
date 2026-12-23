@@ -66,8 +66,9 @@ func build(parent):
 	styles=ui.select(body,["Camisa y pantalón","Camiseta y vaqueros","Conjunto urbano","Conjunto informal"],draft.style)
 	styles.item_selected.connect(func(i):
 		draft.style=i
+		mark("shirt")
 		lens.rebuild(draft))
-	palette("Tinte de la ropa","shirt",Actor.WEAR)
+	palette("Tinte de la ropa","shirt",Actor.KNIT if draft.style==1 else Actor.WEAR)
 	body=panels[3]
 	ui.text_in(body,"Identidad de género",17,DARK)
 	var identity=LineEdit.new()
@@ -109,6 +110,9 @@ func palette(header,key,tones):
 		colors[key].append([b,tones[i]])
 	mark(key)
 func mark(key):
+	if key=="shirt":
+		var tones=Actor.KNIT if draft.style==1 else Actor.WEAR
+		for i in colors.shirt.size(): colors.shirt[i][1]=tones[i]
 	for i in colors[key].size():
 		var pair=colors[key][i]
 		var swatch=ui.style(pair[1],19,0)
@@ -155,6 +159,7 @@ func shuffle():
 		mark(key)
 	draft.style=rng.randi_range(0,Actor.MODELS.size()-1)
 	styles.select(draft.style)
+	mark("shirt")
 	lens.rebuild(draft)
 func accept():
 	var p=ui.l.player()

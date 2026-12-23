@@ -18,6 +18,24 @@ func test():
 		for j in character.face.mesh.get_surface_count():
 			var mat=character.face.get_active_material(j)
 			materials[character.face.mesh.surface_get_material(j).resource_name]=mat
+		assert(materials.face is ShaderMaterial)
+		assert(materials.face.shader == preload("res://art/complexion.gdshader"))
+		assert(materials.face.get_shader_parameter("skin_map") != null)
+		var portrait=Actor.new()
+		root.add_child(portrait)
+		portrait.dress(data,false)
+		for surface in portrait.face.mesh.get_surface_count():
+			if portrait.face.mesh.surface_get_material(surface).resource_name=="face":
+				assert(portrait.face.get_active_material(surface).shader==preload("res://art/portrait_skin.gdshader"))
+		portrait.free()
+		var clothing={}
+		for part in character.find_children("*","MeshInstance3D",true,false):
+			for surface in part.mesh.get_surface_count():
+				clothing[part.mesh.surface_get_material(surface).resource_name]=part.get_active_material(surface)
+		assert(clothing.hair.get_shader_parameter("strands")!=null)
+		if i==1:
+			assert(clothing.locks.get_shader_parameter("sculpted"))
+			assert(clothing.garment.shader==preload("res://art/knit.gdshader"))
 		assert(materials.has("cornea") and materials.has("eyes"))
 		assert(materials.cornea.transparency!=BaseMaterial3D.TRANSPARENCY_DISABLED and materials.cornea.albedo_color.a<.1)
 		assert(materials.eyes is ShaderMaterial and materials.eyes.get_shader_parameter("iris")!=null)

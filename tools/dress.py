@@ -59,15 +59,67 @@ def normals(v,f):
     n/=np.maximum(np.linalg.norm(n,axis=1,keepdims=True),1e-10)
     return n
 
+def sculpt_locks(keys):
+    """Sweep tapered, elliptical locks around the parting, temples and collar."""
+    strands, texcoords, triangles = [], [], []
+    def sweep(knots):
+        controls = np.array([knots[0], *knots, knots[-1]], dtype=float)
+        curve = []
+        for j in range(1, len(controls)-2):
+            a,b,c,d=controls[j-1:j+3]
+            for t in np.arange(5)/5:
+                curve.append(.5*(2*b+(-a+c)*t+(2*a-5*b+4*c-d)*t*t+(-a+3*b-3*c+d)*t**3))
+        curve.append(controls[-2])
+        start = len(strands)
+        steps = 10
+        for j,k in enumerate(curve):
+            direction = (curve[min(len(curve)-1,j+1)]-curve[max(0,j-1)])[:3]
+            direction /= np.linalg.norm(direction)
+            width = np.cross(direction,[0,0,1.])
+            width /= max(1e-6,np.linalg.norm(width))
+            depth = np.cross(direction,width)
+            for i in range(steps):
+                angle=2*np.pi*i/steps
+                q=k[:3]+k[3]*(width*np.cos(angle)+depth*np.sin(angle)*.64)
+                strands.append(q*.01) # coordinates in millimetres, exported in decimetres
+                texcoords.append([i/steps,j/(len(curve)-1)])
+                if j:
+                    a=start+(j-1)*steps+i
+                    b=start+(j-1)*steps+(i+1)%steps
+                    for tri in [(a,b,b+steps),(a,b+steps,a+steps)]:
+                        triangles.append([(idx,idx) for idx in tri])
+    for side in (-1,1):
+        for layer in range(4):
+            q=layer
+            knots=[
+                (-13+q*3,1570+q*6,110-q*7,4),
+                (side*(17+q*5),1578+q*2,134-q*6,10+q*2),
+                (side*(50+q*5),1553+q,125-q*8,13+q*1.1),
+                (side*(66+q*9),1516-q*3,115-q*16,10+q*2.35),
+                (side*(77+q*9),1464-q*2,106-q*18,11+q*2.3),
+                (side*(70+q*12),1416,106-q*23,10+q*2),
+            ]
+            if q==0:
+                knots.extend([(side*80,1385,106,7),(side*96,1353,121,5),(side*88,1322,136,2.7),(side*78,1309,139,.24)])
+            elif side==-1 and q==1:
+                knots.extend([(side*77,1376,104,14),(side*103,1320,116,16),(side*113,1275,151,12),(side*95,1237,169,6),(side*97,1212,165,.3)])
+            else:
+                knots.extend([(side*(76+q*11),1374,42-q*21,14),(side*(102+q*9),1330,8-q*22,12),(side*(80+q*8),1224,8-q*25,5),(side*(90+q*5),1160,2-q*24,.35)])
+            sweep(knots)
+    weights=np.zeros((len(strands),len(keys)))
+    weights[:,keys.index('head')]=1.
+    return np.array(strands),np.array(texcoords),np.array(triangles),weights
+
 def dress(sex,index,hair,shoe,eyes):
     label=sex+str(index)
     shape=base.copy()
     delta=np.loadtxt(gzip.open('caucasian-'+sex+'-young.target.gz'))
     shape[delta[:,0].astype(int)]+=delta[:,1:]
     if sex=='female':
-        shape+=.51*targets['Eyes']+.45*deformation('chin-height-decr')
+        shape+=.39*targets['Eyes']+.57*deformation('chin-height-decr')
         shape+=.42*deformation('mouth-upperlip-volume-incr','mouth-lowerlip-volume-incr')
-        shape-=.20*targets['Nose']
+        shape-=.28*targets['Nose']
+        shape+=.24*targets['Cheek']-.17*targets['Chin']
     if index==2:
         shape+=.25*targets['Chin']-.36*targets['Mouth']+.27*targets['Cheek']
     shape[:,1]-=np.mean(shape[list(cubes['joint-ground']),1])
@@ -172,6 +224,12 @@ def dress(sex,index,hair,shoe,eyes):
                 images.pop()
                 f=f[~shell]
         else: tex=root/re.search(r'diffuseTexture\s+(\S+)',next(root.glob('*.mhmat')).read_text())[1]
+        if name=='hair' and hair=='long01':
+            # Allow for denser roots with the original garment and head rig.
+            amount=np.clip((v[:,1]-12.)/2.5,0.,1.)
+            v[:,0]*=1.+amount*.105
+            v[:,1]+=np.clip((v[:,1]-15.)*.105,0.,.145)
+            primitive('locks',*sculpt_locks(keys),tex,True)
         primitive(name,v,uv,f,w,tex,name in ('hair','brows','lashes'),changes)
     keep=~np.isin(body[:,:,0],list(deleted)).all(axis=1)
     primitive('face',shape,baseuv,body[keep],weights,next(Path('skins/young_caucasian_'+sex).glob('*diffuse.png')),changes=targets)

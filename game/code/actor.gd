@@ -1,6 +1,7 @@
 extends Node3D
-const SKINS=["ffe9df","edbea8","d99e83","ac7355","754737","eec4ac"]
-const HAIR=["a76750","d78c59","d4a681","ffe0a6","c96537","cdc6bd","433337"]
+const SKINS=["fff6ee","f8d2bd","deb59d","ae846c","80594b","efc6ae"]
+const HAIR=["543733","83402b","805735","e0b469","bb5832","b8b2a7","332731"]
+const KNIT=["25716e","aa4054","e2be6f","4d789f","9676ad","e4e6ed","343647","d98259"]
 const WEAR=["e9f4f4","ffb2b1","fff4d0","b2d8ff","e6bdf6","fffdfa","838da1","ffc698"]
 const MODELS=["male1","female1","male2","female2"]
 static var materials={}
@@ -27,17 +28,17 @@ func express(dt,activity):
 	var t=face_time+person_id*1.387
 	var period=3.63+.55*sin(person_id*2.128)
 	if face:
-		var tracking=Vector2(.016*sin(t*1.35),.006*sin(t*.71)-.012)
+		var tracking=Vector2(.015*sin(t*1.35),.004*sin(t*.71)-.004)
 		face.set_instance_shader_parameter("gaze",tracking)
 	var blink_time=fmod(t,period)
 	var blink=1.-smoothstep(.012,.103,absf(blink_time-1.54))
 	var talking=activity in ["Conversar","Coquetear","Discutir","Llamar"]
 	var happy=activity in ["Bailar","Coquetear","Conversar"] or feeling in ["Felicidad","Inspiración","Confianza"]
 	var low=activity=="Discutir" or feeling in ["Estrés","Tristeza","Cansancio","Soledad"]
-	var smile=.49 if happy else .21
+	var smile=.76 if happy else .38
 	shape("Smile",-.19 if low else smile+.065*sin(t*1.65))
-	shape("Blink",.96 if activity=="Dormir" else blink*.96)
-	shape("Brow",-.32 if low else (.12+(.35 if talking else .05)*sin(t*3.1)))
+	shape("Blink",.96 if activity=="Dormir" else maxf(blink*.96,.083 if happy else .042))
+	shape("Brow",-.32 if low else (.055+(.35 if talking else .045)*sin(t*3.1)))
 	shape("Speech",(.14+.37*absf(sin(t*11.3)))*smoothstep(-.4,.15,sin(t*2.4)) if talking else 0)
 
 func dress(who,allow_scatter=true):
@@ -49,7 +50,7 @@ func dress(who,allow_scatter=true):
 	add_child(model)
 	rig=model.find_children("*","Skeleton3D",true,false)[0]
 	model.scale=Vector3(who.width,who.height,who.width)*(0.72 if who.age<13 else 1.0)
-	var colors={"face":SKINS[who.skin],"hair":HAIR[who.hair],"garment":WEAR[who.shirt],"eyes":"ffffff","brows":HAIR[who.hair],"lashes":"26151a","cornea":"ffffff"}
+	var colors={"locks":HAIR[who.hair],"face":SKINS[who.skin],"hair":HAIR[who.hair],"garment":WEAR[who.shirt],"eyes":"ffffff","brows":HAIR[who.hair],"lashes":"26151a","cornea":"ffffff"}
 	for body in model.find_children("*","MeshInstance3D",true,false):
 		body.visibility_range_end=38
 		if body.mesh.get_blend_shape_count():
@@ -68,15 +69,16 @@ func dress(who,allow_scatter=true):
 					tint.albedo_color=Color(colors[key])
 					match key:
 						"face":
-							tint.roughness=.61
-							tint.metallic_specular=.28
-							tint.subsurf_scatter_enabled=allow_scatter
-							tint.subsurf_scatter_skin_mode=true
-							tint.subsurf_scatter_strength=.065
+							tint=ShaderMaterial.new()
+							tint.shader=preload("res://art/complexion.gdshader") if allow_scatter else preload("res://art/portrait_skin.gdshader")
+							tint.set_shader_parameter("tone",Color(colors[key]))
+							tint.set_shader_parameter("skin_map",base.albedo_texture)
+							tint.set_shader_parameter("blush",.62 if who.style%2 else .26)
 						"eyes":
 							tint=ShaderMaterial.new()
 							tint.shader=preload("res://art/eyes.gdshader")
 							tint.set_shader_parameter("iris",base.albedo_texture)
+							tint.set_shader_parameter("pigment",Color(["809558","3c796c","99603c","5682a3"][who.style]))
 						"cornea":
 							tint.albedo_color=Color(1.,1.,1.,.017)
 							tint.metallic_specular=.125
@@ -86,15 +88,20 @@ func dress(who,allow_scatter=true):
 							tint.shader=preload("res://art/brows.gdshader")
 							tint.set_shader_parameter("hairs",base.albedo_texture)
 							tint.set_shader_parameter("tint",Color(colors[key]).darkened(.48))
-						"hair":
-							tint.alpha_scissor_threshold=.25
-							tint.alpha_antialiasing_mode=BaseMaterial3D.ALPHA_ANTIALIASING_ALPHA_TO_COVERAGE
-							tint.alpha_antialiasing_edge=.14
-							tint.roughness=.46
-							tint.metallic_specular=.28
+						"hair","locks":
+							tint=ShaderMaterial.new()
+							tint.shader=preload("res://art/fibers.gdshader")
+							tint.set_shader_parameter("strands",base.albedo_texture)
+							tint.set_shader_parameter("tint",Color(colors[key]))
+							tint.set_shader_parameter("sculpted",key=="locks")
 						"garment":
 							tint.roughness=.91
 							tint.metallic_specular=.18
+							if who.style==1:
+								tint=ShaderMaterial.new()
+								tint.shader=preload("res://art/knit.gdshader")
+								tint.set_shader_parameter("fabric",base.albedo_texture)
+								tint.set_shader_parameter("dye",Color(KNIT[who.shirt]))
 					materials[id]=tint
 				body.set_surface_override_material(i,materials[id])
 	animate(0,false,"")

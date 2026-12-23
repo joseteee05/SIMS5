@@ -41,12 +41,16 @@ static func shape(k):
 		_:
 			m=CylinderMesh.new()
 			m.height=1
-			m.top_radius={"cone":0.0,"pot":0.66,"cap":0.08,"pipe":0.5,"taper":0.36,"disc":0.5}.get(k,0.5)
+			m.top_radius={"cone":0.0,"pot":0.66,"canopy":.022,"cap":0.08,"pipe":0.5,"taper":0.36,"disc":0.5}.get(k,0.5)
 			m.radial_segments=32 if k=="disc" else 12
 			m.rings=0
+			if k=="canopy":
+				m.cap_bottom=false
+				m.cap_top=false
 	var mat=StandardMaterial3D.new()
 	mat.vertex_color_use_as_albedo=true
 	mat.roughness=0.82
+	if k=="canopy": mat.cull_mode=BaseMaterial3D.CULL_DISABLED
 	if k=="tower":
 		var facade=ShaderMaterial.new()
 		facade.shader=preload("res://art/facade.gdshader")
@@ -163,13 +167,21 @@ func bench(x,z):
 func umbrella(x,z,c):
 	prop("outdoor_table_chair_set_01",Vector3(x,0.16,z),PI/2,1.12)
 	pole(x,1.38,z,0.034,2.52,"43372a")
-	pole(x,2.38,z,2.64,0.49,c,"cap")
-	pole(x,2.11,z,2.64,0.093,c)
-	pole(x,2.059,z,2.652,0.014,"c8b692")
+	# A hollow canopy leaves the spokes and the underside visible at street level.
+	put("canopy",Vector3(x,2.38,z),Vector3(2.64,.49,2.64),c)
 	pole(x,2.65,z,0.068,0.12,"685840")
+	pole(x,2.29,z,.077,.14,"81533a")
 	for j in 12:
 		var a=j*PI/6
-		put("pipe",Vector3(x+cos(a)*0.672,2.32,z+sin(a)*0.672),Vector3(0.018,1.35,0.018),"352f2d",Vector3(0,-a,1.218))
+		put("pipe",Vector3(x+cos(a)*.67,2.354,z+sin(a)*.67),Vector3(.013,1.396,.013),"694634",Vector3(0,-a,1.218))
+		put("pipe",Vector3(x+cos(a)*.345,2.302,z+sin(a)*.345),Vector3(.011,.70,.011),"936c4e",Vector3(0,-a,1.446))
+		var b=a+PI/12.
+		for height in [2.089,2.126]:
+			batch_trim(x,z,b,height,"8a5240")
+		put("box",Vector3(x+cos(b)*1.273,2.099,z+sin(b)*1.273),Vector3(.009,.086,.687),c,Vector3(0,-b,0))
 	pole(x+0.19,1.012,z+0.14,0.086,0.098,"f3ebe4","pot")
 	pole(x+0.19,1.065,z+0.14,0.087,0.005,"4c291e")
 	pole(x+0.19,0.967,z+0.14,0.19,0.015,IVORY)
+
+func batch_trim(x,z,angle,y,color):
+	put("box",Vector3(x+cos(angle)*1.279,y,z+sin(angle)*1.279),Vector3(.008,.009,.687),color,Vector3(0,-angle,0))
