@@ -16,7 +16,7 @@ jobs:
       contents: write
     steps:
       - name: Obtener la revisión del borrador
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           ref: 5f786fd61064fbe6b21fed64e3c76dc69ba18270
           persist-credentials: false
@@ -47,7 +47,13 @@ jobs:
           if ($LASTEXITCODE) { throw 'Error de importación' }
           & $godot --headless --path game --export-release "Windows Desktop" ../build/SIMS5.exe
           if ($LASTEXITCODE) { throw 'Error de exportación' }
-          & "${env:ProgramFiles(x86)}\NSIS\makensis.exe" /V2 installer\interno.nsi
+          # Windows NSIS may only ship the x86 launcher. The game and OS check remain x64.
+          $nsis = "${env:ProgramFiles(x86)}\NSIS"
+          if (!(Test-Path "$nsis\Stubs\zlib_solid-amd64-unicode")) {
+            $source = Get-Content installer\interno.nsi -Raw
+            $source.Replace('Target amd64-unicode','Target x86-unicode') | Set-Content installer\interno.nsi -Encoding utf8BOM
+          }
+          & "$nsis\makensis.exe" /V2 installer\interno.nsi
           if ($LASTEXITCODE) { throw 'Error al compilar el instalador' }
           $dir = "$env:LOCALAPPDATA\Programs\Brisa\SIMS5"
           if (Test-Path $dir) { throw 'Se requiere un entorno limpio' }
