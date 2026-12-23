@@ -10,6 +10,7 @@ El programa usa Godot 4.7.2 con Forward+. En Windows se solicita Direct3D 12 con
 - [Estado del proyecto y contenido pendiente](docs/ESTADO.md)
 - [Controles y partidas](docs/CONTROLES.md)
 - [Arquitectura, compilación y pruebas](docs/TECNICA.md)
+- [Resultados y limitaciones de las pruebas](docs/PRUEBAS.md)
 - [Créditos y licencias](docs/CREDITOS.md)
 - [Registro de cambios](CHANGELOG.md)
 
@@ -17,4 +18,4 @@ El programa usa Godot 4.7.2 con Forward+. En Windows se solicita Direct3D 12 con
 
 El proyecto se abre con `game/project.godot`. La escena de entrada es `game/main.tscn`. Los recursos necesarios para abrirla se incluyen en el árbol de trabajo. Para ejecutar la batería de pruebas desde Linux se utiliza `bash tools/test.sh`. La exportación interna se realiza con `bash tools/build.sh`, las plantillas oficiales de Godot y NSIS.
 
-Mantener privado el código de desarrollo. La entrega pública se reserva para la versión completa, tras verificar los requisitos funcionales, el rendimiento, el instalador y el funcionamiento en Windows.
+El repositorio contiene el código de desarrollo. La entrega del videojuego se reserva para la versión completa, tras verificar los requisitos funcionales, el rendimiento, el instalador y el funcionamiento en Windows.
