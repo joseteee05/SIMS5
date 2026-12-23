@@ -5,10 +5,10 @@ var city
 var cam=Camera3D.new()
 var sun=DirectionalLight3D.new()
 var env=Environment.new()
-var focus=Vector3(0,2.4,-5.7)
-var yaw=0.46
-var pitch=0.26
-var distance=17.8
+var focus=Vector3(0,2.73,-5.7)
+var yaw=-0.412
+var pitch=-0.074
+var distance=10.05
 
 func _ready():
 	var stage=WorldEnvironment.new()
@@ -16,16 +16,15 @@ func _ready():
 	add_child(stage)
 	env.background_mode=Environment.BG_SKY
 	env.sky=Sky.new()
-	var sky=ProceduralSkyMaterial.new()
-	sky.sky_top_color=Color("4b9ede")
-	sky.sky_horizon_color=Color("cbe4fb")
-	sky.sky_curve=0.28
+	var sky=PanoramaSkyMaterial.new()
+	sky.panorama=preload("res://art/kloofendal_48d_partly_cloudy_puresky.hdr")
 	env.sky.sky_material=sky
+	env.background_energy_multiplier=0.64
 	env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color=Color("d4e5ff")
-	env.ambient_light_energy=0.65
+	env.ambient_light_energy=0.62
 	env.tonemap_mode=Environment.TONE_MAPPER_FILMIC
-	env.tonemap_exposure=0.94
+	env.tonemap_exposure=0.91
 	env.tonemap_white=4
 	env.fog_enabled=true
 	env.fog_light_color=Color("c1e1f2")
@@ -35,22 +34,441 @@ func _ready():
 	env.ssao_radius=1.1
 	env.ssao_intensity=3
 	add_child(sun)
-	sun.rotation_degrees=Vector3(-49,-35,0)
-	sun.light_energy=1.65
+	sun.rotation_degrees=Vector3(-42,31,0)
+	sun.light_energy=2.85
 	sun.light_color=Color("fff1d2")
 	sun.shadow_enabled=true
 	sun.directional_shadow_max_distance=96
-	sun.shadow_blur=1.7
+	sun.shadow_blur=2.4
+	get_viewport().screen_space_aa=Viewport.SCREEN_SPACE_AA_FXAA
+	env.adjustment_enabled=true
+	env.adjustment_contrast=1.14
+	env.adjustment_saturation=0.87
 	add_child(cam)
 	cam.fov=41
+	add_child(music)
+	add_child(chime)
+	chime.stream=preload("res://audio/click.ogg")
+	music.volume_db=-12
+	music.finished.connect(func(): music.play())
+	sim.relocated.connect(reload_world)
+	sim.new_day.connect(dawn)
+	sim.start()
+	add_child(ui)
+	ui.init(self)
+	reload_world()
+	screen("Portada")
+	if "--qa" in OS.get_cmdline_user_args(): run_qa()
+	if "--shot" in OS.get_cmdline_user_args(): screenshots()
+
+const Interior=preload("interior.gd")
+const D=preload("data.gd")
+const Save=preload("archive.gd")
+var sim=preload("life.gd").new()
+var ui=preload("interface.gd").new()
+var music=AudioStreamPlayer.new()
+var chime=AudioStreamPlayer.new()
+var people={}
+var room
+var follow=false
+var rotation_drag=false
+var accum=0.0
+var old_hour=-1
+var streetlights=[]
+var build_item=-1
+var build_angle=0.0
+var build_color=0
+var redo_stack=[]
+var frozen=false
+var demo_time=0.0
+var song_id=""
+var current_slot=1
+var storms
+var portrait
+func pose():
+	city.visible=false
+	sun.visible=false
+	portrait=preload("portrait.gd").new()
+	add_child(portrait)
+	portrait.setup(sim.player(),cam)
+func unpose():
+	city.visible=true
+	sun.visible=true
+	cam.fov=portrait.previous
+	portrait.queue_free()
+	portrait=null
+	view()
+func precipitation():
+	var effect=GPUParticles3D.new()
+	var snow=sim.season()==3 and not city.sea
+	effect.amount=2300 if snow else 1600
+	effect.lifetime=3.25 if snow else 1.2
+	effect.visibility_aabb=AABB(Vector3(-21,-37,-21),Vector3(42,57,42))
+	var mat=ParticleProcessMaterial.new()
+	mat.emission_shape=ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	mat.emission_box_extents=Vector3(15,1,15)
+	mat.gravity=Vector3(0.52,-2.1,0) if snow else Vector3(-1.6,-16,0)
+	mat.direction=Vector3.DOWN
+	mat.spread=4
+	mat.initial_velocity_min=0.7 if snow else 7
+	mat.initial_velocity_max=1.6 if snow else 11
+	effect.process_material=mat
+	var drop=BoxMesh.new()
+	drop.size=Vector3.ONE*0.044 if snow else Vector3(0.009,0.21,0.009)
+	var shader=StandardMaterial3D.new()
+	shader.albedo_color=Color("f1f8ff" if snow else "94b2c9")
+	drop.material=shader
+	effect.draw_pass_1=drop
+	city.add_child(effect)
+	storms=effect
+	effect.emitting=false
+func screen(id):
+	ui.show_screen(id)
+	var song="planos" if id=="Construir" else ("azotea" if room and Atlas.kind(sim.world(),city.open_lot)=="music" else "ventanas")
+	if song!=song_id and DisplayServer.get_name()!="headless":
+		song_id=song
+		music.stream=load("res://audio/"+song+".ogg")
+		music.play()
+func start_world(w):
+	sim.start(w)
+	reload_world()
+	screen("Personaje")
+func dawn():
+	if sim.day()%sim.s.length==0: reload_world()
+	Save.save(0,sim.s,"Guardado automático")
+func reload_world():
+	if portrait: unpose()
+	if city:
+		remove_child(city)
+		city.queue_free()
+	room=null
+	people.clear()
+	build_item=-1
+	redo_stack.clear()
 	city=City.new()
 	add_child(city)
-	city.paint(0)
+	city.paint(sim.world(),sim.season())
+	precipitation()
+	streetlights.clear()
+	for pos in city.lamps:
+		var light=OmniLight3D.new()
+		light.position=pos
+		light.light_color=Color("ffb563")
+		light.light_energy=4.5
+		light.omni_range=7
+		light.distance_fade_enabled=true
+		light.distance_fade_begin=22
+		city.add_child(light)
+		streetlights.append(light)
+	for p in sim.s.people:
+		if p.world==sim.world() and p.alive: spawn(p)
+	old_hour=-1
+	go_to_person()
+	update_sky()
+	screen("")
+func spawn(p):
+	if p.id in people:
+		people[p.id].queue_free()
+	var actor=preload("actor.gd").new()
+	city.add_child(actor)
+	people[p.id]=actor
+	actor.dress(p)
+	actor.position=p.pos
+	actor.rotation.y=1.07 if p.id==0 else (-1.22 if p.id==1 else p.id*2.7)
+func go_to_person():
+	if room: outside()
+	focus=sim.player().pos+Vector3.UP*1.22
+	yaw=-0.16
+	pitch=0.135
+	distance=6.9
+	follow=true
 	view()
-	if "--shot" in OS.get_cmdline_user_args():
-		for i in 3: await RenderingServer.frame_post_draw
-		get_viewport().get_texture().get_image().save_png("/workspace/Capturas/02-Cafe.png")
-		get_tree().quit()
 func view():
+	pitch=clampf(pitch,-0.16,1.565)
+	distance=clampf(distance,1.25,93)
 	cam.position=focus+Vector3(sin(yaw)*cos(pitch),sin(pitch),cos(yaw)*cos(pitch))*distance
+	cam.position.y=maxf(cam.position.y,0.43)
 	cam.look_at(focus)
+func map_view():
+	if room: outside()
+	focus=Vector3.ZERO
+	follow=false
+	pitch=1.56
+	yaw=0
+	distance=92
+	view()
+func visit(i):
+	if room: outside()
+	follow=false
+	focus=Atlas.center(i)+Vector3.UP*1.18
+	distance=13
+	pitch=0.78
+	yaw=0.18 if Atlas.face(i)==1 else PI+0.18
+	view()
+	screen("")
+func room_key(): return "%s/%s"%[sim.world(),city.open_lot]
+func inside(i):
+	if Atlas.kind(sim.world(),i)=="garden":
+		visit(i)
+		return
+	if room: outside()
+	visit(i)
+	city.open_lot=i
+	city.shells[i].hide()
+	city.trim_trees(i)
+	distance=11.2
+	pitch=1.03
+	redo_stack.clear()
+	remodel()
+	view()
+	screen("")
+func remodel():
+	if room: room.queue_free()
+	room=Interior.new()
+	city.add_child(room)
+	if not sim.s.furniture.has(room_key()): sim.s.furniture[room_key()]=[]
+	room.build(sim.world(),city.open_lot,sim.s.furniture[room_key()])
+func outside():
+	room.queue_free()
+	room=null
+	city.shells[city.open_lot].show()
+	city.trim_trees(-1)
+	city.open_lot=-1
+	build_item=-1
+func undo(redone=false):
+	var list=sim.s.furniture[room_key()]
+	if redone:
+		if redo_stack.is_empty(): return
+		var e=redo_stack.back()
+		if not sim.spend(Interior.ITEMS[e.kind][1]): return
+		list.append(redo_stack.pop_back())
+	elif not list.is_empty():
+		var e=list.pop_back()
+		redo_stack.append(e)
+		sim.household().money+=Interior.ITEMS[e.kind][1]
+	remodel()
+	ui.refresh()
+func ground(pos):
+	var ray=cam.project_ray_normal(pos)
+	return Plane(Vector3.UP,0.14).intersects_ray(cam.project_ray_origin(pos),ray)
+func click(pos):
+	var point=ground(pos)
+	if point==null: return
+	if room:
+		var v=room.to_local(point).snapped(Vector3(0.25,0.01,0.25))
+		v.y=0.18
+		if absf(v.x)>4 or v.z>2.21 or v.z< -4.25:
+			if build_item<0: ui.exit_room()
+			return
+		if build_item>=0:
+			if not sim.spend(Interior.ITEMS[build_item][1]): return
+			sim.s.furniture[room_key()].append({"kind":build_item,"pos":v,"turn":build_angle,"color":build_color})
+			redo_stack.clear()
+			remodel()
+			ui.refresh()
+			return
+		var nearest=1.09
+		var choice=-1
+		for e in room.places:
+			if (e[1]-v).length()<nearest:
+				nearest=(e[1]-v).length()
+				choice=e[0]
+		if choice>=0 and Interior.ITEMS[choice][2]!="":
+			sim.queue(sim.player(),Interior.ITEMS[choice][2],Atlas.doorstep(city.open_lot),25)
+			sim.player().tasks.back().indoors=room.to_global(v+Vector3(0,0.04,0.53))
+			sim.tell(Interior.ITEMS[choice][0]+" · "+Interior.ITEMS[choice][2])
+		return
+	for id in people:
+		var body=people[id]
+		if not body.visible or cam.is_position_behind(body.position): continue
+		var feet=cam.unproject_position(body.position)
+		var top=cam.unproject_position(body.position+Vector3.UP*1.8)
+		if Geometry2D.get_closest_point_to_segment(pos,feet,top).distance_to(pos)<clampf(feet.distance_to(top)*0.14,9,38):
+			if id==sim.s.active: screen("Acciones")
+			else:
+				ui.other=id
+				screen("Contacto")
+			return
+	var origin=cam.project_ray_origin(pos)
+	var ray=cam.project_ray_normal(pos)
+	var best=INF
+	var picked=-1
+	for i in 20:
+		var c=Atlas.center(i)
+		var hit=AABB(c+Vector3(-4.3,0,-3.45-Atlas.face(i)),Vector3(8.6,4.7,6.9)).intersects_ray(origin,ray)
+		if hit!=null and hit.distance_to(origin)<best and Atlas.kind(sim.world(),i)!="garden":
+			picked=i
+			best=hit.distance_to(origin)
+	if picked>=0:
+		ui.lot=picked
+		screen("Solar")
+	elif absf(point.x)<46 and point.z> -38 and point.z<(48 if city.sea else 38):
+		sim.queue(sim.player(),"Caminar",point,1)
+func update_sky():
+	if old_hour==sim.hour(): return
+	old_hour=sim.hour()
+	var day=clampf(sin((sim.hour()-5.0)*PI/15.0)*1.3,0,1)
+	var cloud=0.54 if sim.s.weather in [1,2,3,4] else 1.0
+	sun.rotation_degrees=Vector3(-maxf(5,day*47),103-sim.hour()*8,0)
+	sun.light_energy=(0.12+day*2.49)*cloud
+	sun.light_color=Color("ffac73").lerp(Color("fff1dd"),day)
+	env.background_energy_multiplier=0.04+day*0.62*cloud
+	env.ambient_light_energy=0.18+day*0.42
+	env.fog_density=0.036 if sim.s.weather==3 else 0.0016
+	storms.emitting=sim.s.weather in [1,2,4]
+	for lantern in streetlights: lantern.visible=day<0.44
+func _unhandled_input(event):
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode==KEY_ESCAPE:
+			if build_item>=0:
+				build_item=-1
+				screen("Construir")
+			elif ui.page=="Portada": return
+			elif ui.page!="": screen("")
+			elif room: ui.exit_room()
+			else: screen("Menú")
+			return
+		if ui.page!="": return
+		match event.keycode:
+			KEY_SPACE: sim.s.speed=1 if not sim.s.speed else 0
+			KEY_1: sim.s.speed=1
+			KEY_2: sim.s.speed=4
+			KEY_3: sim.s.speed=12
+			KEY_F: go_to_person()
+			KEY_TAB: screen("Hogar")
+			KEY_B: screen("Construir")
+			KEY_C: map_view()
+			KEY_M: screen("Mapa")
+			KEY_R: build_angle+=PI/2
+			KEY_Z:
+				if event.ctrl_pressed and room: undo()
+			KEY_Y:
+				if event.ctrl_pressed and room: undo(true)
+			KEY_F5: ui.save_slot(current_slot)
+			KEY_F11: fullscreen()
+			KEY_F12: photograph()
+		ui.refresh()
+	if portrait and event is InputEventMouseMotion and event.button_mask&MOUSE_BUTTON_MASK_LEFT:
+		portrait.turn(event.relative.x*0.012)
+	if ui.page!="": return
+	if event is InputEventMouseButton and event.pressed:
+		match event.button_index:
+			MOUSE_BUTTON_WHEEL_UP: distance*=0.89
+			MOUSE_BUTTON_WHEEL_DOWN: distance*=1.125
+			MOUSE_BUTTON_LEFT: click(event.position)
+		view()
+	if event is InputEventMouseMotion and event.button_mask&MOUSE_BUTTON_MASK_RIGHT:
+		yaw-=event.relative.x*0.005
+		pitch+=event.relative.y*0.005
+		view()
+func fullscreen():
+	var full=DisplayServer.window_get_mode()==DisplayServer.WINDOW_MODE_FULLSCREEN
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if full else DisplayServer.WINDOW_MODE_FULLSCREEN)
+func photograph():
+	ui.hide()
+	await RenderingServer.frame_post_draw
+	var filename="user://foto-%d.png"%Time.get_unix_time_from_system()
+	var err=get_viewport().get_texture().get_image().save_png(filename)
+	ui.show()
+	if err==OK: sim.tell("Foto guardada · "+ProjectSettings.globalize_path(filename))
+func _process(dt):
+	if not city or frozen: return
+	dt=minf(dt,0.15)
+	if ui.page=="Portada":
+		demo_time+=dt
+		for id in people: people[id].animate(dt,false,"")
+		yaw=-0.41+0.11*sin(demo_time*0.24)
+		city.motion(dt)
+		view()
+		return
+	if ui.page!="": return
+	storms.global_position=focus+Vector3.UP*9
+	var dir=Vector3(float(Input.is_key_pressed(KEY_D))-float(Input.is_key_pressed(KEY_A)),float(Input.is_key_pressed(KEY_E))-float(Input.is_key_pressed(KEY_Q)),float(Input.is_key_pressed(KEY_S))-float(Input.is_key_pressed(KEY_W)))
+	if dir.length_squared()>0:
+		follow=false
+		focus+=dir.rotated(Vector3.UP,yaw)*dt*maxf(3,distance*0.71)
+		focus=focus.clamp(Vector3(-48,0.23,-39),Vector3(48,48,39))
+	var time=dt*sim.s.speed
+	if time>0:
+		accum+=time*1.5
+		while accum>=1:
+			accum-=1
+			sim.tick()
+			update_sky()
+			ui.refresh()
+		city.motion(time)
+	for id in people:
+		var p=sim.s.people[id]
+		var node=people[id]
+		var target=p.pos
+		if room and id==sim.s.active and p.pos.distance_to(Atlas.doorstep(city.open_lot))<1.6:
+			target=room.to_global(Vector3(0,0.19,1.65))
+			if p.tasks and p.tasks[0].has("indoors"): target=p.tasks[0].indoors
+		var delta=target-node.position
+		var walking=delta.length()>0.05
+		if walking:
+			node.position=node.position.move_toward(target,time*3.35)
+			node.rotation.y=lerp_angle(node.rotation.y,atan2(delta.x,delta.z),minf(1,dt*11))
+		if node.position.distance_squared_to(cam.position)<1100:
+			node.animate(minf(time,dt*2),walking,p.tasks[0].verb if p.tasks else "")
+	if follow: focus=people[sim.s.active].position+Vector3.UP*1.19
+	view()
+func run_qa():
+	frozen=true
+	for i in 6:
+		sim.start(i)
+		reload_world()
+		for lot in 20:
+			visit(lot)
+			inside(lot)
+			if room: outside()
+		for tab in ui.sections: screen(tab)
+		print("CITY_OK ",i)
+		await get_tree().process_frame
+	print("QA_OK")
+	get_tree().quit()
+func screenshots():
+	frozen=true
+	screen("")
+	focus=Vector3(0,1.54,-3.77)
+	pitch=0.075
+	distance=6.94
+	yaw=-0.18
+	people[1].animate(0.2,false,"Conversar")
+	view()
+	
+	inside(sim.household().lot)
+	await snap("13-Estudio")
+	screen("Construir")
+	await snap("14-Decoracion")
+	ui.exit_room()
+	screen("Personaje")
+	portrait.zoom()
+	await snap("15-Personaje")
+	screen("")
+	sim.start(1)
+	reload_world()
+	focus=Vector3(-21,2.1,39)
+	yaw=2.41
+	pitch=0.38
+	distance=26
+	view()
+	await snap("16-Costa")
+	sim.start(2)
+	reload_world()
+	focus=Vector3(0,7,0)
+	yaw=0.7
+	pitch=0.45
+	distance=46
+	view()
+	await snap("17-Metropolis")
+	music.stop()
+	await get_tree().process_frame
+	get_tree().quit()
+func _exit_tree():
+	music.stop()
+	chime.stop()
+func snap(label):
+	for j in 2: await RenderingServer.frame_post_draw
+	var out=OS.get_environment("BRISA_CAPTURE")
+	if out!="": get_viewport().get_texture().get_image().save_png(out+"/"+label+".png")

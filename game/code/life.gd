@@ -52,8 +52,8 @@ func start(w=0):
 			s.people.append(p)
 			home.members.append(id)
 	household().money=12850
-	player().merge({"age":26,"style":1,"hair":1,"shirt":0,"skin":1,"trait":0,"job":-1,"pos":Vector3(-0.54,0.14,-3.47),"needs":[76.0,89.0,67.0,82.0,54.0,73.0,94.0,81.0]},true)
-	s.people[1].merge({"age":28,"style":2,"hair":2,"shirt":2,"pos":Vector3(0.88,0.14,-3.45)},true)
+	player().merge({"age":26,"height":1.02,"width":1.0,"style":1,"hair":1,"shirt":0,"skin":1,"trait":0,"job":-1,"pos":Vector3(-0.54,0.14,-3.47),"needs":[76.0,89.0,67.0,82.0,54.0,73.0,94.0,81.0]},true)
+	s.people[1].merge({"age":28,"height":0.97,"width":0.96,"style":0,"hair":2,"shirt":2,"pos":Vector3(0.88,0.14,-3.45)},true)
 	memory(player(),"Primer día en "+Atlas.WORLDS[w])
 func lots(w,k):
 	var list=[]

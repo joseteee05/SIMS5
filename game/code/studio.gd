@@ -1,6 +1,7 @@
 extends RefCounted
 # Small local-space modelling vocabulary. Each batch becomes one MultiMesh per primitive.
 static var shapes={}
+static var prefabs={}
 var batches={}
 var origin=Transform3D.IDENTITY
 var parent
@@ -18,6 +19,18 @@ func choose(items):
 static func shape(k):
 	if shapes.has(k): return shapes[k]
 	var m
+	if k in SURFACES:
+		var recipe=SURFACES[k]
+		m=BoxMesh.new()
+		var surface=ShaderMaterial.new()
+		surface.shader=preload("res://art/pbr.gdshader")
+		surface.set_shader_parameter("diffuse",load("res://art/surfaces/"+recipe[0]+"_diff_1k.jpg"))
+		surface.set_shader_parameter("normal_tex",load("res://art/surfaces/"+recipe[0]+"_nor_gl_1k.jpg"))
+		surface.set_shader_parameter("span",recipe[1])
+		surface.set_shader_parameter("reflectivity",recipe[2])
+		m.material=surface
+		shapes[k]=m
+		return m
 	match k:
 		"box","lit","glass": m=BoxMesh.new()
 		"orb","bush":
@@ -34,8 +47,12 @@ static func shape(k):
 	mat.vertex_color_use_as_albedo=true
 	mat.roughness=0.82
 	if k=="glass":
-		mat.metallic=0.40
-		mat.roughness=0.18
+		var glass=ShaderMaterial.new()
+		glass.shader=preload("res://art/window.gdshader")
+		glass.set_shader_parameter("exterior",preload("res://art/greenwich_park_02.hdr"))
+		m.material=glass
+		shapes[k]=m
+		return m
 	if k=="lit":
 		mat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.material=mat
@@ -74,34 +91,40 @@ func signboard(title,p,width):
 	s.modulate=Color(IVORY)
 	s.transform=origin*Transform3D(Basis.IDENTITY,p)
 	parent.add_child(s)
-func flowers(x,y,z,span,shade):
-	for j in 9:
-		var px=x+rnd(-0.49,0.49)*span
-		var pz=z+rnd(-0.26,0.26)
-		o(px,y,pz,0.48,rnd(0.34,0.63),0.46,choose(["39875a","62af59","96c442"]))
-		for a in 2:
-			o(px+rnd(-0.13,0.13),y+rnd(0.19,0.35),pz+rnd(-0.12,0.12),0.14,0.14,0.14,shade if j%3 else "fff4d5")
-func tree(x,z,h,style=0):
-	pole(x,h*0.29,z,h*0.063,h*0.58,"815542","taper")
-	if style==2:
-		for j in 4:
-			pole(x,h*(0.39+j*0.135),z,h*(0.64-j*0.095),h*0.47,["236456","26805e","3c9964","63aa62"][j],"cone")
-		return
-	if style==3:
-		for j in 11:
-			var a=j*TAU/11
-			var az=rnd(-0.5,0.25)
-			put("orb",Vector3(x+cos(a)*1.06,h*0.58+az,z+sin(a)*1.06),Vector3(2.95,0.24,0.76),choose(["398f56","61ad45","94c64c"]),Vector3(0,-a,az))
-		return
-	var tones=[["398c55","66ad50","9acd51","b9d951"],["d56887","e887a6","ffb5c3","ffd1c2"],["c45739","e87935","f5aa42","ffd260"]][clampi(style,0,2) if style!=4 else 2]
-	for j in 4:
-		var a=j*1.57
-		put("taper",Vector3(x+cos(a)*h*0.086,h*0.42,z+sin(a)*h*0.086),Vector3(0.15,h*0.29,0.15),"80503b",Vector3(0,-a,-0.75))
+const SURFACES={
+	"sand":["sand_01",5.5,0.9],"snow":["snow_02",7.5,0.84],
+	"rug":["fabric_pattern_05",1.17,0.93],"linen":["rough_linen",1.57,0.94],
+	"marble":["marble_tiles",1.64,0.51],"parquet":["herringbone_parquet",2.5,0.72],
+	"brick":["red_bricks_04",2.32,0.86],"plaster":["white_stucco",2.95,0.91],
+	"stone":["concrete_pavement_02",2.78,0.78],"asphalt":["asphalt_02",3.9,0.84],
+	"slate":["roof_slates_02",2.87,0.72],"tile":["clay_roof_tiles_02",2.42,0.83],
+	"oak":["wood_table",1.77,0.55],"grass":["leafy_grass",2.98,0.85]}
+func prop(asset,p,turn=0.0,sz=1.0,reach=58):
+	if not asset in prefabs: prefabs[asset]=load("res://art/props/"+asset+".glb")
+	var item=prefabs[asset].instantiate()
+	item.transform=origin*Transform3D(Basis(Vector3.UP,turn).scaled(Vector3.ONE*sz),p)
+	for m in item.find_children("*","MeshInstance3D",true,false):
+		m.visibility_range_end=reach
+		m.visibility_range_end_margin=3.0
+		m.lod_bias=0.5
+	if asset in ["tree_small_02","island_tree_01"]: item.set_meta("canopy",true)
+	parent.add_child(item)
+func flowers(x,y,z,span,_shade):
+	for i in 2:
+		prop("periwinkle_plant",Vector3(x,y-0.1,z-0.071*i),PI*i,span/1.49,23)
+	prop("flower_gazania",Vector3(x,y-0.085,z),PI,span/1.82,21)
 	for j in 16:
-		var a=j*2.4
-		var rad=sin(j/15.0*PI)*h*0.21
-		var size=h*rnd(0.30,0.44)
-		put("bush",Vector3(x+cos(a)*rad,h*(0.49+j*0.025),z+sin(a)*rad),Vector3(size,size*0.94,size),tones[j/4],Vector3(0,a,0))
+		var px=x+rnd(-0.49,0.49)*span
+		var pz=z+rnd(-0.13,0.13)
+		var py=y+rnd(0.0,0.17)
+		put("orb",Vector3(px,py,pz),Vector3(0.08,0.12,0.016),choose(["324425","233712","51602b"]),Vector3(0,j,j*2.7))
+		if j%2:
+			for k in 6:
+				o(px+rnd(-0.045,0.045),py+0.078+rnd(0,0.06),pz+rnd(-0.04,0.04),0.053,0.045,0.053,choose(["ab1e24","f03739","e86f62","b72429"]))
+func tree(x,z,h,_style=0):
+	var angle=rnd(-PI,PI)
+	prop("tree_small_02",Vector3(x,0.01,z),angle,h/4.5,74)
+	if h<9: prop("tree_small_02",Vector3(x+0.05,0.01,z),angle+PI,h/4.96,34)
 func bench(x,z):
 	for j in 4:
 		b(x,0.5,z+j*0.14,2.1,0.09,0.125,WOOD)
@@ -110,14 +133,15 @@ func bench(x,z):
 		b(x+u,0.5,z-0.12,0.08,1.05,0.09,INK)
 		b(x+u,0.23,z+0.38,0.09,0.46,0.09,INK)
 func umbrella(x,z,c):
-	pole(x,1.23,z,0.06,2.46,WOOD)
-	pole(x,2.36,z,3.2,0.65,c,"cap")
-	pole(x,2.02,z,3.19,0.1,IVORY)
-	o(x,2.72,z,0.13,0.13,0.13,WOOD)
-	pole(x,0.45,z,0.1,0.9,INK)
-	pole(x,0.89,z,1.26,0.07,IVORY,"disc")
-	for d in [-1,1]:
-		b(x+d*0.98,0.46,z,0.53,0.1,0.52,WOOD)
-		b(x+d*1.2,0.74,z,0.09,0.56,0.52,c)
-		for a in [-0.17,0.17]:
-			b(x+d*0.98,0.23,z+a,0.34,0.46,0.06,INK)
+	prop("outdoor_table_chair_set_01",Vector3(x,0.16,z),PI/2,1.12)
+	pole(x,1.38,z,0.034,2.52,"43372a")
+	pole(x,2.38,z,2.64,0.49,c,"cap")
+	pole(x,2.11,z,2.64,0.093,c)
+	pole(x,2.059,z,2.652,0.014,"c8b692")
+	pole(x,2.65,z,0.068,0.12,"685840")
+	for j in 12:
+		var a=j*PI/6
+		put("pipe",Vector3(x+cos(a)*0.672,2.32,z+sin(a)*0.672),Vector3(0.018,1.35,0.018),"352f2d",Vector3(0,-a,1.218))
+	pole(x+0.19,1.012,z+0.14,0.086,0.098,"f3ebe4","pot")
+	pole(x+0.19,1.065,z+0.14,0.087,0.005,"4c291e")
+	pole(x+0.19,0.967,z+0.14,0.19,0.015,IVORY)

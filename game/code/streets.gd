@@ -8,7 +8,7 @@ func _init(world):
 	grid.default_estimate_heuristic=AStarGrid2D.HEURISTIC_OCTILE
 	grid.update()
 	for x in range(-93,94):
-		for z in range(-77,78):
+		for z in range(-77,98 if world in [1,5] else 78):
 			var path=abs(wrapi(z+18,0,36)-18)
 			var cross=abs(wrapi(x,0,36)-18)
 			if path<=5 or cross<=5:
@@ -30,7 +30,7 @@ func index(v):
 func clear_cell(v):
 	var c=index(v)
 	c.x=clampi(c.x,-93,93)
-	c.y=clampi(c.y,-77,77)
+	c.y=clampi(c.y,-77,grid.region.end.y-1)
 	if not grid.is_point_solid(c): return c
 	for r in range(1,30):
 		for dir in [Vector2i.DOWN,Vector2i.UP,Vector2i.LEFT,Vector2i.RIGHT]:

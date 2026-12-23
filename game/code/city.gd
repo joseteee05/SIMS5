@@ -21,39 +21,45 @@ func paint(w,season_id=0):
 	var d=Studio.new(self,w*1771+345)
 	var lawn=["96c75f","eacb8c","82ac80","90c87b","77a36c","efd290"][w]
 	if season==3 and not sea: lawn="dfe8ef"
-	d.b(0,-0.51,0,96,0.96,80,lawn)
+	d.put("snow" if season==3 and not sea else "grass",Vector3(0,-0.51,-70),Vector3(380,0.96,220 if sea else 380),"fafafa" if season==3 else "aeff92")
+	if sea: promenade(d)
+	if w==4:
+		for j in 22:
+			var a=j*TAU/22
+			d.prop("mountainside",Vector3(72*sin(a),-2,66*cos(a)),PI+a,d.rnd(2.0,4.81),185)
 	for row in [-36,-18,0,18,36]:
-		d.b(0,0.006,row,96,0.03,5.6,"566071")
+		d.put("asphalt",Vector3(0,0.006,row),Vector3(96,0.03,5.6),"e0e5f1")
 		for x in range(-46,47,4):
 			d.b(x,0.025,row,1.8,0.01,0.075,C)
 		for sg in [-1,1]:
-			d.b(0,0.025,row+sg*3.1,96,0.13,0.68,"e5dcc9")
-			d.b(0,0.055,row+sg*2.85,96,0.1,0.19,"ffefda")
+			d.put("stone",Vector3(0,0.025,row+sg*3.1),Vector3(96,0.13,0.68),"c1bbb2")
+			d.put("stone",Vector3(0,0.055,row+sg*2.85),Vector3(96,0.1,0.19),"f6f0ed")
 			d.b(0,0.025,row+sg*2.5,96,0.015,0.06,"fdd680")
 	for x in range(-45,46,18):
-		d.b(x,0.018,0,5.1,0.03,79,"566071")
+		d.put("asphalt",Vector3(x,0.018,0),Vector3(5.1,0.03,79),"dde2eb")
 		for z in range(-34,36,3):
 			if absi(z)%18>3: d.b(x,0.042,z,0.07,0.01,1.35,C)
 		for z in [-18,0,18]:
-			d.b(x,0.04,z,5.5,0.015,7.2,"566071")
+			d.put("asphalt",Vector3(x,0.04,z),Vector3(5.5,0.015,7.2),"dce1e8")
 			for u in [-3.35,3.35]:
 				for j in 8: d.b(x+u,0.048,z+j*0.57-2,1.24,0.012,0.28,"fff2de")
 	for i in 20:
 		var facing=Atlas.face(i)
 		d.origin=Transform3D(Basis(Vector3.UP,PI if facing<0 else 0),Atlas.center(i))
 		var type=Atlas.kind(w,i)
-		d.b(0,0.015,0,12.85,0.13,11.55,"d9cebb")
-		d.b(0,0.083,-0.35,12.16,0.036,9.24,lawn if type!="food" else "e5b68f")
+		d.put("stone",Vector3(0,0.015,0),Vector3(12.85,0.15,11.55),"ffffff")
+		if type not in ["food","work","music"]:
+			d.put("sand" if sea else ("snow" if season==3 else "grass"),Vector3(0,0.083,-0.35),Vector3(12.16,0.036,9.24),"fcf5e6" if sea or season==3 else "b6ff89")
 		for a in [-1,1]:
-			for j in 9:
-				d.b(a*(0.68+j*0.662),0.097,5.0,0.64,0.05,1.73,"ede1c8" if j%2 else "f4e5cf")
-			d.b(a*5.45,0.13,-0.12,0.69,0.1,8.5,"798f51")
-			for j in 9:
-				d.o(a*5.45,0.43,j-4,1.04,0.91,1.5,d.choose(["488853","70ae4e","68a457"]))
-			var style=3 if sea else (2 if w==4 else (4 if season==2 else (1 if (i+a)%4==0 else 0)))
-			d.tree(a*5.04,2.4 if type=="home" else -2.35,d.rnd(4.4,6.1),style)
-			d.flowers(a*4.55,0.36,3.83,1.85,d.choose(["ffb53e","ec546e","ce94fb"]))
-		for j in 5: d.b(0,0.12,2.4+j*0.74,2.0,0.08,0.69,"f4e5cf")
+			d.put("grass",Vector3(a*5.45,0.13,-0.12),Vector3(0.72,0.11,8.5),"a3d085")
+			for j in [-2.4,1.41]:
+				d.prop("shrub_02",Vector3(a*5.34,0.12,j),PI*0.5,0.92,35)
+			d.tree(a*5.24,2.4 if type=="home" else -2.35,d.rnd(5.8,8.3))
+			if type=="food":
+				d.prop("planter_box_03",Vector3(a*4.77,0.1,3.8),0,1.05,35)
+				d.flowers(a*4.77,1.03,3.8,1.05,"d31212")
+			d.flowers(a*4.55,0.19,4.52,1.85,"ffab58")
+		if type!="food": d.put("stone",Vector3(0,0.116,3.96),Vector3(2.04,0.051,3.56),"f2ede1")
 		lamp(d,-5.76,5.3)
 		var n=Node3D.new()
 		shells.append(n)
@@ -69,69 +75,73 @@ func paint(w,season_id=0):
 			var model=Studio.new(auto_node)
 			car(model,d.choose(["eb6c4a","3c93c7","ffcd5b","f2e7ca","599e8b"]))
 			model.flush()
-			auto_node.position=Vector3(5*i-24,0.05,Atlas.center(i).z+facing*9+facing*1.35)
+			auto_node.position=Vector3(wrapf(11*i+5,-44,44),0.05,Atlas.center(i).z+facing*9+facing*1.35)
 			auto_node.rotation.y=0 if facing==1 else PI
 			cars.append([auto_node,facing*(2.5+0.12*i)])
 	d.origin=Transform3D.IDENTITY
-	for j in 165:
+	for j in 51:
 		var a=j*2.4
-		var distance=d.rnd(51,85)
-		var x=cos(a)*distance*1.26
+		var distance=d.rnd(48,64)
+		var x=cos(a)*distance*1.23
 		var z=sin(a)*distance
-		if sea and z>0: continue
-		var h=d.rnd(5,13)*(2.55 if w==4 else 1.0)
-		d.o(x,-2,z,32,h*1.5,29,d.choose(["73a769","82b469","5e9364","8cba78"]) if w!=4 else d.choose(["899c9e","91a8af","d5e0e1"]))
-		if j%2: d.tree(x*0.77,z*0.8,d.rnd(5,10),2 if w==4 else 0)
+		if sea and z>35: continue
+		d.tree(x,z,d.rnd(9,17))
 	d.flush()
 	ocean()
 func lamp(d,x,z):
-	d.pole(x,1.52,z,0.087,3.04,INK)
-	d.pole(x,0.36,z,0.21,0.64,INK,"taper")
-	d.pole(x,3.06,z,0.39,0.1,INK)
-	d.put("lit",Vector3(x,3.33,z),Vector3(0.27,0.48,0.27),"fff4bd")
-	d.pole(x,3.68,z,0.56,0.23,INK,"cone")
+	d.prop("street_lamp_01",Vector3(x,0.09,z),0,1.0)
 	lamps.append(d.origin*Vector3(x,3.28,z))
 func car(d,c):
-	d.b(0,0.58,0,3.43,0.57,1.52,c)
-	d.b(0,0.4,0,3.6,0.18,1.56,INK)
-	d.b(-0.15,1.05,0,2.12,0.59,1.4,c)
-	d.b(-0.14,1.07,0,2.26,0.49,1.33,"355263")
-	d.b(-0.17,1.38,0,2.06,0.13,1.45,c)
-	for side in [-1,1]:
-		for x in [-0.69,0.34]:
-			d.b(x,1.09,side*0.705,0.87,0.43,0.025,"486b82")
-			d.b(x-0.27,0.71,side*0.775,0.2,0.048,0.04,INK)
-		for x in [-1.12,1.12]:
-			d.put("pipe",Vector3(x,0.34,side*0.74),Vector3(0.68,0.19,0.68),"28303a",Vector3(PI/2,0,0))
-			d.put("pipe",Vector3(x,0.34,side*0.85),Vector3(0.36,0.028,0.36),"bbc5ca",Vector3(PI/2,0,0))
-		d.b(1.72,0.65,side*0.48,0.06,0.22,0.4,C)
-		d.b(-1.72,0.65,side*0.48,0.06,0.22,0.4,"db4343")
+	var auto=preload("res://art/props/berlina.glb").instantiate()
+	d.parent.add_child(auto)
+	for m in auto.find_children("*","MeshInstance3D",true,false):
+		for j in m.mesh.get_surface_count():
+			var base=m.mesh.surface_get_material(j)
+			if base and base.resource_name=="paint":
+				var mat=base.duplicate()
+				mat.albedo_color=Color(c).darkened(0.27)
+				m.set_surface_override_material(j,mat)
 func window(d,x,y,z,width,height,shutter=false):
-	d.b(x,y,z,width+0.23,height+0.24,0.15,C)
-	d.put("glass",Vector3(x,y,z+0.085),Vector3(width,height,0.064),d.choose(["396279","54798b","467791","518c9c"]))
-	d.b(x,y,z+0.15,0.054,height,0.06,C)
-	d.b(x,y+height*0.15,z+0.15,width,0.05,0.06,C)
-	d.b(x,y-height*0.5-0.1,z+0.04,width+0.43,0.13,0.34,"ffebc9")
+	var frame="333535"
+	d.put("plaster",Vector3(x,y,z),Vector3(width+0.28,height+0.29,0.154),"dfd5ba")
+	d.b(x,y,z+0.07,width+0.11,height+0.1,0.08,frame)
+	d.put("glass",Vector3(x,y,z+0.113),Vector3(width,height,0.022),"a7b5b7")
+	d.b(x,y,z+0.149,0.042,height,0.062,frame)
+	d.b(x,y+height*0.22,z+0.149,width,0.046,0.065,frame)
+	for side in [-1,1]:
+		d.b(x+side*width*0.49,y,z+0.154,0.04,height+0.059,0.06,frame)
+		d.b(x,y+side*height*0.5,z+0.154,width,0.04,0.062,frame)
+	d.put("plaster",Vector3(x,y-height*0.5-0.115,z+0.082),Vector3(width+0.44,0.123,0.33),"beb6a5")
+	d.b(x,y+height*0.5+0.15,z+0.065,width+0.35,0.073,0.226,"ccbda7")
 	if shutter:
 		for a in [-1,1]:
-			d.b(x+a*(width*0.5+0.3),y,z+0.02,0.35,height+0.18,0.16,"35645e")
-			for j in 9: d.b(x+a*(width*0.5+0.3),y-0.55+j*0.135,z+0.115,0.31,0.065,0.035,"488174")
+			d.b(x+a*(width*0.5+0.3),y,z+0.02,0.35,height+0.18,0.16,"23423e")
+			for j in 26: d.b(x+a*(width*0.5+0.3),y-0.745+j*0.06,z+0.115,0.31,0.055,0.035,"34544a",Vector3(-0.48,0,0))
 func building(d,i,type):
 	var shop=type!="home"
 	var wall=d.choose([["ffe0a6","fac4a9","a7d2c8","ffd896","f5e4d1"],["ffe9c9","ffeee4","fdb284"],["849cb5","9abccc","6496a9"],["bd7352","d69366","eaa778"],["c88e54","bc7848"],["fff6e3","92dacc","f5bf73"]][world])
 	var roof=d.choose(["50627b","486979","914939","aa543e"]) if not sea else "d1643a"
 	var trim=d.choose(["15736e","cf5141","2d7084","cb7639"]) if shop else roof
-	if i==7 and world==0: trim="c34936"
+	if i==7 and world==0: trim="653729"
 	var floors=1+i%2 if not shop else 2
 	if world==2: floors=3+i%6
 	if world==4: floors=1
 	var top=0.16+floors*3.06
 	for f in floors:
 		var y=0.16+3.06*f
-		d.b(0,y+1.53,-1.05,8.5,3.06,6.65,wall)
-		d.b(0,y+0.14,-1.05,8.67,0.3,6.81,"e6d3b6" if f==0 else C)
+		d.put("glass" if world==2 and f>0 else ("brick" if (shop and not sea) or i%3==0 else "plaster"),Vector3(0,y+1.53,-1.05),Vector3(8.5,3.06,6.65),"fff9ef" if shop else Color(wall).lerp(Color.WHITE,0.53))
+		for g in [-1,1]:
+			d.pole(g*4.09,y+1.5,2.41,0.083,3.09,"403832")
+			for r in [0.2,2.6]: d.pole(g*4.09,y+r,2.41,0.097,0.064,INK)
+		d.b(0,y+0.107,-1.05,8.67,0.19,6.81,"5e5546" if f==0 else "cfbeab")
 		for s in [-1,1]:
-			d.b(s*4.18,y+1.55,2.23,0.25,2.95,0.23,C)
+			d.b(s*4.18,y+1.55,2.23,0.13,3.06,0.18,"a09382")
+		if world==2 and f>0:
+			for u in 15:
+				for side in [-1,1]:
+					d.b(u*0.6-4.2,y+1.53,-1.05+side*3.35,0.075,3.06,0.11,INK)
+					d.b(4.28*side,y+1.53,-4.32+u*0.47,0.11,3.06,0.065,INK)
+			continue
 		for side in [-1,1]:
 			var tr=d.origin
 			d.origin=tr*Transform3D(Basis(Vector3.UP,side*PI/2),Vector3(side*4.25,0,-1.05))
@@ -144,8 +154,8 @@ func building(d,i,type):
 			for pos in [-2.66,0,2.66]:
 				window(d,pos,y+1.56,2.29,1.55,1.5,world!=2)
 				if f==1:
-					d.b(pos,y+0.71,2.57,1.72,0.32,0.49,BRICK)
-					d.flowers(pos,y+0.91,2.58,1.52,"fd6871")
+					d.put("oak",Vector3(pos,y+0.63,2.57),Vector3(1.72,0.24,0.41),"d3d5ca")
+					d.flowers(pos,y+0.838,2.58,1.52,"fd6871")
 	if world==2 or sea:
 		d.b(0,top,-1.05,8.99,0.29,7.04,C)
 		for s in [-1,1]: d.b(0,top+0.31,-1.05+s*3.25,8.55,0.45,0.16,wall)
@@ -159,28 +169,34 @@ func building(d,i,type):
 			var span=7.15*(1.0-j/14.0)
 			d.b(0,top+(j+0.5)*0.252*tan(pitch),-1.05,8.46,0.28*tan(pitch),span,wall)
 		for s in [-1,1]:
-			d.b(0,top+tan(pitch)*1.84,-1.05+s*1.9,9.25,0.24,3.86/cos(pitch),roof,Vector3(s*pitch,0,0))
-			for j in 11:
-				d.b(0,top+0.1+tan(pitch)*0.348*j,-1.05+s*(3.82-0.348*j),9.35,0.085,0.17,Color(roof).darkened(0.12))
-		d.b(0,top+tan(pitch)*3.76,-1.05,9.49,0.25,0.3,roof)
-		d.b(2.85,top+1.63,-2.67,0.76,2.57,0.76,BRICK)
+			d.put("slate" if i%2 else "tile",Vector3(0,top+tan(pitch)*1.84,-1.05+s*1.9),Vector3(9.25,0.19,3.86/cos(pitch)),"818e9e" if i%2 else "ffffff",Vector3(s*pitch,0,0))
+			d.b(0,top+0.02,-1.05+s*3.79,9.27,0.129,0.119,"42413f")
+			for j in 21:
+				d.b(j*0.445-4.45,top-0.139,-1.05+s*3.47,0.079,0.135,0.55,"756451")
+		d.b(0,top+tan(pitch)*3.76,-1.05,9.32,0.17,0.25,"54463d")
+		d.put("brick",Vector3(2.85,top+1.63,-2.67),Vector3(0.76,2.57,0.76),"fff4dd")
 		d.b(2.85,top+2.96,-2.67,0.94,0.21,0.94,C)
 	d.b(0,1.34,2.33,1.68,2.41,0.2,C)
-	d.b(0,1.33,2.46,1.43,2.32,0.12,trim)
-	d.b(0,1.69,2.55,1.11,1.31,0.09,"355970")
+	d.put("oak",Vector3(0,1.33,2.46),Vector3(1.43,2.32,0.12),"9e9681")
+	d.put("glass",Vector3(0,1.55,2.55),Vector3(1.15,1.5,0.06),"c6c7bc")
 	d.o(0.58,1.22,2.63,0.12,0.13,0.14,"f9c26a")
 	for u in [-2.57,2.57]:
 		window(d,u,1.54,2.32,2.57 if shop else 1.72,1.93 if shop else 1.49,not shop)
 	if shop:
-		d.b(0,3.07,2.53,7.99,0.74,0.3,trim)
-		d.signboard(Atlas.SITES[world][i],Vector3(0,3.08,2.7),7.2)
+		d.put("oak",Vector3(0,3.07,2.53),Vector3(7.99,0.74,0.3),"745956")
+		for u in [-1,1]: d.b(0,3.07+u*0.344,2.68,8.02,0.017,0.027,"c09d5d")
+		d.signboard(Atlas.SITES[world][i],Vector3(0,3.08,2.72),6.8)
+		for edge in [-1,1]:
+			d.b(edge*2.51,3.06,2.692,1.26,0.016,0.02,"cbae73")
+			d.pole(edge*3.51,3.54,2.95,0.42,0.25,"342e2b","cap")
+			d.b(edge*3.51,3.68,2.64,0.035,0.05,0.67,"342e2b")
 		for j in 19:
-			var col=C if j%2 else trim
+			var col="ddd0b6" if j%2 else "862d20"
 			d.b((j-9)*0.442,2.57,2.97,0.445,0.122,1.37,col,Vector3(0.29,0,0))
 			d.b((j-9)*0.442,2.29,3.6,0.44,0.21,0.072,col)
 			d.o((j-9)*0.442,2.2,3.6,0.44,0.23,0.076,col)
 		for u in [-2.65,2.65]:
-			if type=="food": d.umbrella(u,4.32,trim)
+			if type=="food": d.umbrella(u,4.2,"d5bea1")
 			else: d.bench(u,3.41)
 	else:
 		d.b(0,2.89,3.05,3.37,0.22,1.82,roof,Vector3(0.13,0,0))
@@ -222,3 +238,28 @@ func ocean():
 func motion(delta):
 	for vehicle in cars:
 		vehicle[0].position.x=wrapf(vehicle[0].position.x+delta*vehicle[1],-46,46)
+
+
+func trim_trees(i):
+	for child in get_children():
+		if child.has_meta("canopy"):
+			child.visible=i<0 or child.position.distance_to(Atlas.center(i))>9.2
+func promenade(d):
+	d.put("sand",Vector3(0,-0.32,44),Vector3(380,0.57,10.8),"fff2d6")
+	for i in range(-6,7):
+		var x=i*7.1
+		d.prop("island_tree_01",Vector3(x,0,39.6),d.rnd(-PI,PI),1.25,79)
+		d.umbrella(x+1.1,44,d.choose(["eee7d9","d5a467","ba7045","57808d"]))
+		for a in [1,-1]:
+			var px=x+1.1+a*1.21
+			d.put("linen",Vector3(px,0.19,46.6),Vector3(0.71,0.14,1.82),"dce7dc")
+			d.put("linen",Vector3(px,0.41,46.02),Vector3(0.71,0.11,0.78),"f4ece1",Vector3(0.53,0,0))
+			for z in [46,47.2]: d.b(px,0.082,z,0.55,0.21,0.08,"704932")
+	for j in range(24):
+		var x=-42+3.6*j
+		d.b(x,0.21,38.78,0.16,0.48,0.16,"674b33")
+		d.b(x,0.31,38.78,3.55,0.09,0.07,"826348")
+	for j in 21:
+		d.put("oak",Vector3(24,0.145,48+j*0.51),Vector3(3.35,0.18,0.506),"ffffec")
+		if j%4==0:
+			for a in [-1,1]: d.pole(24+a*1.56,0.0,48+j*0.51,0.23,1.29,"644e34")
