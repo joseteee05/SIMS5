@@ -6,6 +6,12 @@ La simulación, los archivos y los escenarios se comprobaron con Godot 4.7.2. Se
 
 La primera importación de la copia detectó dos campos de metadatos HDR que Godot ignora. Se conservaron como comentarios. Se verificó que los bytes de la textura procesada por el motor coincidieran con los de la compilación ya probada.
 
+## Instalador 9e9aeab
+
+La [ejecución en Windows Server 2025](https://github.com/joseteee05/SIMS5/actions/runs/51893551876) compiló la [revisión 9e9aeab](https://github.com/joseteee05/SIMS5/tree/9e9aeab52738a08730c8d8030a73518d4675f311) y verificó la instalación silenciosa, los archivos, el acceso Compatibilidad, seis ciudades, cámara, editor, recetario y adopción sin ventana. La desinstalación retiró el acceso y conservó el marcador en partidas. El archivo `SIMS5_Setup_Windows_9e9aeab.exe` ocupa 384 759 216 bytes. Consulta la [huella SHA-256](prueba-9e9aeab/SHA256-Windows.txt) y la [guía de instalación](prueba-9e9aeab/Guia.txt).
+
+Tras descargar el instalador y comprobar su huella se extrajeron `SIMS5.exe` y `SIMS5.pck`. El recorrido `--daily` bajo Wine de 64 bits, OpenGL 4.5 y Mesa por software produjo [tres imágenes](CAPTURAS.md) y registró `COOKING_SCENE_OK`, `CLOSE_READY` y `SYNC_OK`. El proceso terminó con código 0. Wine informó de que no pudo leer el nivel de blanco SDR. Durante este recorrido se usó audio simulado. Falta validar la salida gráfica y de sonido en equipos físicos con Windows.
+
 ## Instalador dc5655c
 
 El [flujo de Windows Server 2025](https://github.com/joseteee05/SIMS5/actions/runs/51892481328) completó la compilación, instalación, comparación de los archivos instalados, revisión del acceso Compatibilidad y ejecución sin ventana de los seis mundos, recetario, adopción, cámara y editor. Al desinstalar se retiró el acceso y se conservó el marcador en partidas. Se verificaron la [huella del instalador](prueba-dc5655c/SHA256-Windows.txt) y la [guía de instalación](prueba-dc5655c/Guia.txt).

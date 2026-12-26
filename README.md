@@ -6,6 +6,8 @@ El programa usa Godot 4.7.2 con Forward+. En Windows se solicita Direct3D 12 con
 
 En una partida, abre el recetario con **R** o selecciona **Hogar → Mascotas → Refugio** para adoptar. Consulta las [capturas recientes](docs/CAPTURAS.md) y la [guía de controles](docs/CONTROLES.md).
 
+El [registro del instalador 9e9aeab](docs/PRUEBAS.md#instalador-9e9aeab) incluye los resultados de la instalación en Windows y del recorrido gráfico bajo Wine. El ejecutable de prueba permanece en un borrador de acceso restringido.
+
 ## Documentación
 
 - [Galería de capturas del motor](docs/CAPTURAS.md)

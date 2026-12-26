@@ -1,6 +1,14 @@
 # Galería de desarrollo interno
 
-Imágenes reales de desarrollo tomadas durante las pruebas. Las de Godot en Linux miden 1440 × 810. La serie de Windows de la revisión `dc5655c` mide 1280 × 720.
+Imágenes reales de desarrollo tomadas durante las pruebas. Las de Godot en Linux miden 1440 × 810. Las series de Windows de las revisiones `dc5655c` y `9e9aeab` miden 1280 × 720.
+
+## Ejecutable de Windows 9e9aeab
+
+El instalador de esta revisión pasó la [prueba de Windows Server 2025](https://github.com/joseteee05/SIMS5/actions/runs/51893551876) sin ventana. Los tres fotogramas siguientes proceden del ejecutable x64 y su paquete de datos extraídos del mismo instalador, bajo Wine con OpenGL por software a 1280 × 720. La cámara se desplaza por el café y el personaje llega a la cocina a velocidad máxima. Pulsa una imagen para verla a tamaño completo.
+
+| Entrada en Greenvale | Cámara en movimiento | Cocina a 12× |
+| --- | --- | --- |
+| [![Inicio](capturas/74-Inicio-Windows.png)](capturas/74-Inicio-Windows.png) | [![Café](capturas/75-Cafe-Windows.png)](capturas/75-Cafe-Windows.png) | [![Fogones](capturas/76-Cocina-Windows.png)](capturas/76-Cocina-Windows.png) |
 
 ## Portada y preparación de recetas
 
