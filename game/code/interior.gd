@@ -1,16 +1,19 @@
 extends Node3D
 const Studio=preload("studio.gd")
 const Atlas=preload("atlas.gd")
-const HEARTH=Vector3(2.87,.18,-3.69)
 const WOOD="996749"
 const C="e3dac6"
 const IRON="393939"
+const Use=preload("domestic.gd")
+const HEARTH=Use.HEARTH
 const Catalog=preload("catalog.gd")
 const Apt=preload("apartment.gd")
 const ITEMS=Catalog.ITEMS
 const COLORS=["347a76","bb6335","e1ceac","3f5264","a56e6b"]
 static var finishes={}
 var places=[]
+var linen={}
+var screens={}
 var canopy
 var full_height=false
 func camera_changed(eye):
@@ -48,10 +51,14 @@ func build(world,i,entries):
 		fill.light_energy=1.38
 		fill.light_specular=.22
 		for center in [Vector3(1.88,1.864,-.79),Vector3(-3.18,1.864,-1.62)]:
-			var lamp=add_light(center,1.4,4.35)
+			var lamp=add_light(center,1.4 if center.x>0 else .69,4.35)
 			lamp.reparent(canopy,false)
 			lamp.light_color=Color("ffe2b7")
 			lamp.light_specular=.2
+			lamp.shadow_enabled=true
+			lamp.shadow_bias=.046
+			lamp.shadow_normal_bias=.39
+			lamp.shadow_blur=1.8
 		var window_light=add_light(Vector3(2.16,2.51,-3.04),1.86,3.9)
 		window_light.reparent(canopy,false)
 		window_light.light_color=Color("e6f4ff")
@@ -59,13 +66,7 @@ func build(world,i,entries):
 		window_light.shadow_enabled=true
 		window_light.shadow_blur=1.8
 		d.prop("hanging_picture_frame_01",Vector3(-1.708,1.337,-2.76),PI/2,1.11)
-		places.append([12,Vector3(-1.78,.18,-3.39),0.,false])
-		places.append([12,Vector3(-1.78,.18,-1.84),0.,false])
-		places.append([12,Vector3(-3.43,.18,-.21),PI/2,false])
-		places.append([32,Vector3(-1.278,.18,-1.318),.41,false])
-		places.append([33,Vector3(3.77,.18,-1.74),-.97,false])
-		places.append([25,Vector3(1.88,1.71,-.79),0.,false])
-		places.append([25,Vector3(-3.18,1.71,-1.62),0.,false])
+		places.append_array(Use.FIXED)
 		d.prop("potted_plant_01",Vector3(-1.278,.18,-1.318),.41,1.08)
 		d.prop("potted_plant_02",Vector3(3.77,.18,-1.74),-.97,1.14)
 		d.prop("binder_notebook",Vector3(1.997,.618,.838),-.182,.78)
@@ -73,13 +74,8 @@ func build(world,i,entries):
 		d.prop("throw_pillows_01",Vector3(2.93,.64,-.317),-.2,.91)
 		d.prop("brass_vase_03",Vector3(2.486,.618,.88),.34,.9)
 		d.prop("desk_lamp_arm_01",Vector3(-2.35,.88,-3.718),.82,.38)
-	var base={
-		"home":[[1,-3.26,-2.73],[17,-2.18,-3.83],[0,2.3,-0.41],[15,2.18,0.82],[16,2.16,0.83],[6,HEARTH.x,HEARTH.z],[19,-0.93,-3.77],[8,-3.62,1.54],[9,-2.57,1.79],[7,0.31,-3.49],[12,-1.91,1.43],[5,3.88,-0.43],[18,0.43,0.99],[19,3.72,1.74]],
-		"music":[[10,2,-3.8],[10,-2,-3.8],[15,0,-0.45],[0,2.63,-1.7],[0,-2.67,-1.7],[5,-3.8,-3.2],[5,3.8,-3.2]],
-		"food":[[6,2.67,-3.6],[6,0.66,-3.6],[2,-2.66,-1.7],[2,2.29,0.44],[2,-2.6,1.1],[4,-0.2,-2.8],[11,-2.65,-4]],
-		"work":[[7,2.75,-1.22],[7,0,-1.22],[7,-2.75,-1.22],[11,0,-3.85],[4,3.5,-3.7],[4,-3.5,-3.7]],
-		"study":[[11,-2.58,-3.87],[11,0,-3.87],[11,2.58,-3.87],[7,-2,-1],[7,2,-1],[0,1,1.5]]}
-	for row in base.get(Atlas.kind(world,i),[]):
+
+	for row in Use.BASE.get(Atlas.kind(world,i),[]):
 		add_item(d,row[0],Vector3(row[1],0.18,row[2]),0,i%5)
 	for entry in entries: add_item(d,entry.kind,entry.pos,entry.turn,entry.color,true)
 	d.flush()
@@ -97,7 +93,7 @@ func add_item(d,k,v,turn,color,user_piece=false):
 	match k:
 		0:
 			d.prop("sofa_03",Vector3.ZERO,0,0.98)
-		1: Apt.bedroom(d,c if user_piece else "93babc")
+		1: linen[v]=Apt.bedroom(d,c if user_piece else "93babc")
 		2: d.prop("outdoor_table_chair_set_01",Vector3.ZERO,PI/2,1.2)
 		3: d.prop("painted_wooden_chair_01",Vector3.ZERO)
 		4:
@@ -115,7 +111,9 @@ func add_item(d,k,v,turn,color,user_piece=false):
 		7:
 			d.prop("painted_wooden_table",Vector3.ZERO,0,0.77)
 			d.prop("modern_arm_chair_01",Vector3(0,0,0.82),PI,0.87)
-			d.prop("classic_laptop",Vector3(0,0.75,0),0,0.75)
+			var laptop=d.prop("classic_laptop",Vector3(0,.75,.112),0,.75)
+			screens[v]=preload("coursework.gd").new()
+			laptop.add_child(screens[v])
 			d.prop("desk_lamp_arm_01",Vector3(-0.67,0.78,-0.23),0.7,0.64)
 		8:
 			d.b(0,0.08,0,0.95,0.16,0.95,C)
@@ -172,3 +170,14 @@ func tint_model(item,color):
 				mat.albedo_color=mat.albedo_color.lerp(Color(color),.41)
 				finishes[key]=mat
 			part.set_surface_override_material(n,finishes[key])
+
+func activity(occupied,studying):
+	for point in screens: screens[point].study(studying.get(point,-1.))
+	for point in linen:
+		var state=linen[point]
+		var mask=occupied.get(point,0)
+		if mask==state.mask: continue
+		state.mask=mask
+		state.quilt.mesh=Apt.Cloth.mesh(["quilt","left","right","both"][mask])
+		state.decor.visible=mask==0
+		for pillow in state.pillows: pillow.visible=mask!=0

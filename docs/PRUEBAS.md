@@ -1,5 +1,11 @@
 # Comprobaciones de la compilación interna
 
+## Pruebas de interior
+
+- `tests/domestic.gd` ejercita diez tipos de mueble en las seis ciudades, selección de piezas giradas, reserva simultánea, rechazo de una plaza ya ocupada, corte de paso, rodeo de un tabique, protección durante la construcción y recuperación desde una partida a mitad del recorrido. Revisa las articulaciones de cuatro modelos a dos escalas de edad.
+- El modo `--qa` hace clic en el suelo, una cama y un escritorio. Comprueba los dos lados ocupados y después vacíos, la separación de cuerpos, el encendido del portátil y su apagado al cancelar. Emite `FURNITURE_INTERACTION_OK` tras superar esas comprobaciones.
+- El modo `--living` captura la escena en tiempo real para revisar las siluetas y la posición de las manos. Una imagen estática no permite medir la fluidez de las transiciones ni el rendimiento de Direct3D 12.
+
 ## Alcance
 
 La simulación, los archivos y los escenarios se comprobaron con Godot 4.7.2. Se ejecutó `bash tools/test.sh` tanto en el directorio de trabajo como en una copia de los archivos de Git con los recursos importados localmente. Las dos ejecuciones terminaron con `SIM OK`, `NEEDS_OK` y `QA_OK` sin mensajes de error del motor. El detalle de lo que comprueba cada prueba figura en las [notas técnicas](TECNICA.md).

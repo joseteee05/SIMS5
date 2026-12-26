@@ -7,7 +7,7 @@ Cada fila resume un apartado del encargo. El criterio pendiente es una condició
 | 1 | Objetivo | Proyecto nativo 3D y exportación para Windows x64 | Una partida completa con los sistemas integrados y probados |
 | 2 | Condiciones | Sin tienda ni conexión obligatoria durante el juego | Verificar todo el contenido de lanzamiento y que cada control sea funcional |
 | 3 | Motor | Forward+, materiales con normales, sombras, reflejos, cristales, vegetación, clima, agua, cámara con profundidad de campo y fotos | Luz global, mayor naturalidad facial, nubes, efectos volumétricos y validación de resoluciones en GPU |
-| 4 | Mundo abierto | Rutas peatonales y simulación común entre ciudades | Transporte, acceso continuo y navegación interior real |
+| 4 | Mundo abierto | Rutas peatonales, simulación común y recorridos interiores por clic con obstáculos fijos | Transporte, acceso continuo y esquiva entre peatones |
 | 5 | Seis mundos | 6 escenas generadas con 30 agrupaciones y 120 solares | Trazado, servicios y equipamientos distintivos de cada barrio |
 | 6 | Personajes | Editor con cinco controles faciales, parpadeo, cejas, sonrisa y habla, giro, altura, complexión, colores y 4 modelos articulados | Esculpido facial y corporal, genética, preferencias, voces y vestuario separado |
 | 7 | Etapas | Edad, cumpleaños y jubilación configurables mediante el envejecimiento | Ocho etapas con modelos, actividades, maternidad, adopción, muerte y sucesión |
@@ -16,10 +16,10 @@ Cada fila resume un apartado del encargo. El criterio pendiente es una condició
 | 10 | Personalidad y recuerdos | Rasgos, estados de ánimo y diario | Aspiraciones, temores, memoria de eventos y efectos sobre las decisiones |
 | 11 | Relaciones y familias | Hogares, contactos, relación, matrimonio y divorcio | Parentesco multigeneracional y árbol familiar, visitas y reuniones |
 | 12 | Construcción | Cuadrícula, ajuste fino, rotación, previsualización, ocupación básica, deshacer y rehacer | Parcelas, plantas, estancias, escaleras, tejados, terreno, planos y validación de tránsito |
-| 13 | Compra y decoración | 48 entradas con descripciones, precios, búsqueda y filtros | Catálogo de 1.000 objetos con acabados, categorías, funciones y animaciones |
+| 13 | Compra y decoración | 48 entradas con descripciones, precios, búsqueda y filtros. Diez con poses y reserva de plazas | Catálogo de 1.000 objetos con acabados, categorías, funciones y animaciones |
 | 14 | Negocios | 20 tipos comparten una simulación de caja, stock, plantilla y demanda | Actividad y atención al cliente diferenciadas por negocio |
 | 15 | Vida nocturna | Salas, baile e instrumental propio | Programación, espectáculos, aforos y actividades diferenciadas |
-| 16 | Educación | Escolarización básica, 13 titulaciones y créditos | Clases, campus, exámenes, becas y vida estudiantil |
+| 16 | Educación | Escolarización básica, 13 titulaciones, estudio en casa y créditos | Clases, campus, exámenes, becas y vida estudiantil |
 | 17 | Vacaciones | Viaje individual y de grupo con gastos y regreso | Alojamientos, excursiones y gestión de propiedades vacacionales |
 | 18 | Profesiones | 30 turnos configurados y cálculo de salarios y ascensos | Jornadas activas, entrevistas, vacaciones y objetivos específicos |
 | 19 | Habilidades | 23 habilidades con niveles hasta 10 | Recompensas e interacciones por nivel en cada actividad |

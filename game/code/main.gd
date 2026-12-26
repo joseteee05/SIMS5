@@ -75,6 +75,8 @@ func _ready():
 	if "--audio-check" in OS.get_cmdline_user_args():
 		await audio_check()
 	elif "--qa" in OS.get_cmdline_user_args(): run_qa()
+	if "--living" in OS.get_cmdline_user_args() and OS.get_environment("BRISA_CAPTURE")!="":
+		await living_photos()
 	if "--daily" in OS.get_cmdline_user_args() and OS.get_environment("BRISA_CAPTURE")!="":
 		await daily_photos()
 	if "--shot" in OS.get_cmdline_user_args(): screenshots()
@@ -91,6 +93,7 @@ func _ready():
 		frozen=true
 		await city_photos()
 
+const Use=preload("domestic.gd")
 const Interior=preload("interior.gd")
 const D=preload("data.gd")
 const Save=preload("archive.gd")
@@ -212,6 +215,7 @@ func reload_world():
 	refresh_pets()
 	var tasks=sim.player().tasks
 	if tasks and tasks.front().has("cook_lot"): tasks.front().resume=true
+	if tasks and tasks.front().has("furn"): tasks.front().reveal=true
 	old_hour=-1
 	go_to_person()
 	update_sky()
@@ -315,6 +319,11 @@ func see_pet(index):
 	view()
 func go_to_person():
 	pet_camera=-1
+	var person=sim.player()
+	if Use.ready(person):
+		person.tasks[0].reveal=true
+		Use.frame(self,person)
+		return
 	if room:
 		outside()
 		screen("")
@@ -390,9 +399,16 @@ func undo(redone=false):
 	if redone:
 		if redo_stack.is_empty(): return
 		var e=redo_stack.back()
+		if Use.blocks_route(sim,city.open_lot,e):
+			sim.tell("La colocación bloquearía un recorrido en curso")
+			return
 		if not sim.spend(Interior.ITEMS[e.kind][1]): return
 		list.append(redo_stack.pop_back())
 	elif not list.is_empty():
+		var last=list.back()
+		if Use.reserved(sim,sim.player(),city.open_lot,last.pos,last.kind):
+			sim.tell("Termina o cancela la acción antes de retirar este mueble")
+			return
 		var e=list.pop_back()
 		redo_stack.append(e)
 		sim.household().money+=Interior.ITEMS[e.kind][1]
@@ -403,7 +419,9 @@ func plan_placement(pos):
 	if not room or build_item<0: return {}
 	var local_origin=room.to_local(cam.project_ray_origin(pos))
 	var local_ray=room.global_basis.inverse()*cam.project_ray_normal(pos)
-	return Placement.project(build_item,build_angle,local_origin,local_ray,room.places,Input.is_key_pressed(KEY_SHIFT))
+	var result=Placement.project(build_item,build_angle,local_origin,local_ray,room.places,Input.is_key_pressed(KEY_SHIFT))
+	if result and result.error=="" and Use.blocks_route(sim,city.open_lot,result): result.error="Deja libre el paso del personaje"
+	return result
 func preview_item(pos):
 	if not room or build_item<0 or ui.page!="":
 		if is_instance_valid(ghost): ghost.hide()
@@ -473,33 +491,33 @@ func click(pos):
 			ui.pet_id=index
 			screen("Mascotas")
 			return
+	if room:
+		var ray=room.global_basis.inverse()*cam.project_ray_normal(pos)
+		var origin=room.to_local(cam.project_ray_origin(pos))
+		var selection=Use.hit(room.places,origin,ray)
+		if selection:
+			var entry=selection.entry
+			var verb=Interior.ITEMS[entry[0]][2]
+			if verb=="Cocinar":
+				ui.recipes(kitchen_station(city.open_lot,entry[1],entry[2]))
+			elif entry[0] in Use.PROFILES:
+				var station=Use.locate(sim,sim.player(),city.open_lot,entry,selection.x)
+				Use.order(sim,sim.player(),station)
+			elif sim.queue(sim.player(),verb,Atlas.doorstep(city.open_lot),25):
+				var t=sim.player().tasks.back()
+				t.indoors=room.to_global(entry[1]+Vector3(0,.01,.49).rotated(Vector3.UP,entry[2]))
+				t.facing=room.rotation.y+entry[2]+PI
+				t.item_lot=city.open_lot
+				sim.tell(Interior.ITEMS[entry[0]][0]+" · "+verb)
+			else: sim.tell("La cola de acciones está llena")
+		else:
+			var hit=Placement.plane_hit(origin,ray,Placement.FLOOR)
+			if hit!=null:
+				if not Placement.AREA.has_point(Vector2(hit.x,hit.z)): ui.exit_room()
+				else: Use.go(sim,sim.player(),city.open_lot,room.to_global(hit))
+		return
 	var point=ground(pos)
 	if point==null: return
-	if room:
-		var v=room.to_local(point).snapped(Vector3(0.25,0.01,0.25))
-		v.y=0.18
-		if absf(v.x)>4 or v.z>2.21 or v.z< -4.25:
-			if build_item<0: ui.exit_room()
-			return
-		var nearest=1.09
-		var choice=-1
-		for e in room.places:
-			if (e[1]-v).length()<nearest:
-				nearest=(e[1]-v).length()
-				choice=e[0]
-		if choice>=0 and Interior.ITEMS[choice][2]!="":
-			if Interior.ITEMS[choice][2]=="Cocinar":
-				var slot=room.places.filter(func(item): return item[0]==choice)
-				slot.sort_custom(func(a,b): return a[1].distance_squared_to(v)<b[1].distance_squared_to(v))
-				var entry=slot.front()
-				ui.recipes(kitchen_station(city.open_lot,entry[1],entry[2]))
-				return
-			if not sim.queue(sim.player(),Interior.ITEMS[choice][2],Atlas.doorstep(city.open_lot),25):
-				sim.tell("La cola de acciones está llena")
-				return
-			sim.player().tasks.back().indoors=room.to_global(v+Vector3(0,0.04,0.53))
-			sim.tell(Interior.ITEMS[choice][0]+" · "+Interior.ITEMS[choice][2])
-		return
 
 	for id in people:
 		var body=people[id]
@@ -691,35 +709,108 @@ func _process(dt):
 			ui.refresh()
 		city.motion(time)
 		reveal_kitchen(sim.player())
+		Use.frame(self,sim.player())
+	var beds={}
+	var studying={}
 	for id in people:
 		var p=sim.s.people[id]
 		var node=people[id]
 		var target=p.pos
-		if room and id==sim.s.active and p.pos.distance_to(Atlas.doorstep(city.open_lot))<1.6:
+		var seat={}
+		var stepping=false
+		var task=p.tasks.front() if p.tasks else {}
+		var at_home=room and p.family==sim.player().family
+		if room and Use.ready(p) and p.tasks.front().furn.lot==city.open_lot and p.family==sim.player().family:
+			seat=p.tasks.front().furn
+			target=seat.position
+			node.position=target
+			node.rotation.y=seat.facing
+			if seat.kind==7: studying[seat.origin]=1.-float(p.tasks.front().left)/Use.SPANS.study
+			if seat.kind==1: beds[seat.origin]=beds.get(seat.origin,0)|(1<<seat.slot)
+		elif at_home and task.get("walk_lot",-1)==city.open_lot and task.path.is_empty() and (task.approach>0 or task.verb=="Caminar"):
+			target=Use.Walk.sample(task,accum)
+			var direction=target-node.position
+			stepping=task.approach>0 and direction.length_squared()>.000001
+			if stepping: node.rotation.y=lerp_angle(node.rotation.y,atan2(direction.x,direction.z),minf(1,dt*13))
+			node.position=target
+		elif at_home and p.get("rest_lot",-1)==city.open_lot and p.pos.distance_to(Atlas.doorstep(city.open_lot))<1.6 and not task.has("indoors"):
+			target=p.rest_point
+		elif room and id==sim.s.active and p.pos.distance_to(Atlas.doorstep(city.open_lot))<1.6:
 			target=room.to_global(Vector3(0,0.19,1.65))
-			if p.tasks and p.tasks[0].has("indoors") and p.tasks[0].get("cook_lot",city.open_lot)==city.open_lot: target=p.tasks[0].indoors
+			if p.tasks and p.tasks[0].has("indoors"):
+				var destination=p.tasks[0]
+				var lot=destination.get("cook_lot",destination.get("item_lot",destination.get("furn",{}).get("lot",-1)))
+				if lot==city.open_lot: target=destination.indoors
 		var delta=target-node.position
 		var walking=delta.length()>0.05
 		if walking and time>0:
 			node.position=node.position.move_toward(target,time*3.35)
 			node.rotation.y=lerp_angle(node.rotation.y,atan2(delta.x,delta.z),minf(1,dt*11))
-		elif room and p.tasks and p.tasks[0].has("facing") and time>0:
+		elif not stepping and room and p.tasks and p.tasks[0].has("facing") and time>0:
 			node.rotation.y=lerp_angle(node.rotation.y,p.tasks[0].facing,minf(1,dt*7))
 		elif p.tasks and p.tasks[0].other in people and time>0:
 			var partner=people[p.tasks[0].other]
 			var offset=partner.position-node.position
 			if offset.length_squared()>0.02 and offset.length_squared()<9:
 				node.rotation.y=lerp_angle(node.rotation.y,atan2(offset.x,offset.z),minf(1,dt*7))
-		if node.position.distance_squared_to(cam.position)<1100:
+		if seat or node.seated>0 or node.position.distance_squared_to(cam.position)<1100:
+			node.glance=move_toward(node.glance,Use.companion(sim,p,seat) if seat else 0.,dt*2.9)
 			node.feeling=sim.mood(p)
 			if p.tasks and p.tasks[0].has("recipe"): node.course=sim.Kitchen.recipes()[p.tasks[0].recipe].category
 			var verb=p.tasks[0].verb if p.tasks else ""
 			if verb=="Cocinar" and (room==null or p.id!=sim.s.active or p.tasks[0].get("cook_lot",-1)!=city.open_lot or not p.tasks[0].path.is_empty()): verb=""
-			node.animate(minf(time,dt*2),walking,verb)
+			if verb=="Dormir" and not seat: verb=""
+			node.animate(minf(time,dt*2),walking or stepping,verb,seat,p.tasks[0].left if seat else 0)
+	if room: room.activity(beds,studying)
 	update_pets(minf(time,dt*2))
 	if follow: focus=people[sim.s.active].position+Vector3.UP*1.19
 	view()
 	preview_item(get_viewport().get_mouse_position())
+func check_home_interactions():
+	var lot=city.open_lot
+	var person=sim.player()
+	var peer=sim.s.people[sim.household().members[1]]
+	var auto=sim.s.autonomy
+	var rate=sim.s.speed
+	sim.s.autonomy=false
+	sim.s.speed=4
+	person.tasks.clear()
+	peer.tasks.clear()
+	var local_floor=Vector3(-.84,.18,.39)
+	click(cam.unproject_position(room.to_global(local_floor)))
+	if not person.tasks or person.tasks.front().verb!="Caminar": return false
+	for k in [1,7]:
+		if k==1:
+			for j in 100:
+				if not person.tasks: break
+				sim.tick()
+			if person.get("rest_lot",-1)!=lot or person.rest_point.distance_to(room.to_global(local_floor))>.09: return false
+		var entry=room.places.filter(func(item):return item[0]==k)[0]
+		var point=room.to_global(entry[1]+Vector3(0,.61,0))
+		click(cam.unproject_position(point))
+		if person.tasks.is_empty() or person.tasks[0].get("furn",{}).get("kind",-1)!=k: return false
+		if k==1 and not Use.home(sim,peer,"Dormir",false): return false
+		frozen=false
+		for j in 160:
+			_process(.10)
+			if Use.ready(person) and people[person.id].seated>=.99 and (k==7 or Use.ready(peer)): break
+		frozen=true
+		if not Use.ready(person) or people[person.id].seated<.99: return false
+		if k==1:
+			if room.linen[entry[1]].mask!=3 or people[person.id].position.distance_to(people[peer.id].position)<.65: return false
+			peer.tasks.clear()
+		elif not room.screens[entry[1]].visible: return false
+		person.tasks.clear()
+		frozen=false
+		_process(.1)
+		frozen=true
+		if k==1 and room.linen[entry[1]].mask!=0: return false
+		if k==7 and room.screens[entry[1]].visible: return false
+		inside(lot)
+	sim.s.speed=rate
+	sim.s.autonomy=auto
+	return true
+
 func run_qa():
 	frozen=true
 	for i in 6:
@@ -748,6 +839,14 @@ func run_qa():
 				get_tree().quit(14)
 				return
 			chef.tasks.clear()
+			inside(sim.household().lot)
+			if not check_home_interactions():
+				push_error("Error al compartir cama o estudiar en el escritorio")
+				get_tree().quit(16)
+				return
+			sim.player().erase("rest_lot")
+			sim.s.people[sim.household().members[1]].erase("rest_lot")
+			print("FURNITURE_INTERACTION_OK")
 			outside()
 			screen("")
 			if not sim.adopt(0,"Sol"):
@@ -945,6 +1044,42 @@ func snap(label):
 	for j in 2: await RenderingServer.frame_post_draw
 	var out=OS.get_environment("BRISA_CAPTURE")
 	if out!="": get_viewport().get_texture().get_image().save_png(out+"/"+label+".png")
+
+func living_photos():
+	screen("")
+	sim.s.autonomy=false
+	sim.s.time=16*60+17
+	update_sky()
+	sim.s.speed=4
+	inside(sim.household().lot)
+	var lot=city.open_lot
+	var person=sim.player()
+	var peer=sim.s.people[sim.household().members[1]]
+	peer.pos=Atlas.doorstep(lot)
+	for k in [0,7,18,1]:
+		person.tasks.clear()
+		peer.tasks.clear()
+		var entry=room.places.filter(func(item):return item[0]==k)[0]
+		var station=Use.locate(sim,person,lot,entry)
+		var pair=k in [0,1]
+		if k==7: Use.go(sim,peer,lot,room.to_global(Vector3(2.42,.18,-1.82)))
+		if not Use.order(sim,person,station) or (pair and not Use.home(sim,peer,"Dormir" if k==1 else "Descansar",false)):
+			push_error("No se pudo iniciar la actividad")
+			get_tree().quit(17)
+			return
+		frozen=false
+		for j in 160:
+			_process(.1)
+			if Use.ready(person) and people[person.id].seated>=.99 and (not pair or people[peer.id].seated>=.99): break
+		if not Use.ready(person) or (pair and not Use.ready(peer)):
+			push_error("No se ha completado el recorrido")
+			get_tree().quit(18)
+			return
+		for step in (32 if k==7 else 5): _process(.1)
+		frozen=true
+		await snap({0:"77-Sofa",7:"78-Estudio",18:"79-Sillon",1:"80-Dormir"}[k])
+		print("HOME_PHOTO_OK ",k)
+	await close_game()
 
 func home_photos():
 	screen("")

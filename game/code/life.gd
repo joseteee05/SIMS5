@@ -1,4 +1,5 @@
 extends RefCounted
+const Use=preload("domestic.gd")
 const Pets=preload("pets.gd")
 const Kitchen=preload("kitchen.gd")
 const Mobile=preload("mobile.gd")
@@ -86,6 +87,10 @@ func queue(p,verb,to=null,duration=15,target=-1,skill=-1):
 	return true
 func action(verb,other=-1):
 	var p=player()
+	if verb in ["Dormir","Descansar"] and s.homes[p.family].world==p.world:
+		if Use.home(self,p,verb): return true
+		tell("No hay plazas disponibles")
+		return false
 	if other>=0 and s.people[other].world==world() and verb!="Llamar":
 		var q=s.people[other]
 		if q.tasks.is_empty() and queue(p,verb,q.pos+Vector3(0.85,0,0),12,other,8):
@@ -216,9 +221,11 @@ func plan(p):
 	var low=p.needs.min()
 	var n=p.needs.find(low)
 	if low<34:
+		if n in [1,6] and p.family==player().family and Use.home(self,p,D.REMEDY[n],false): return
 		var where=Atlas.doorstep(h.lot) if h.world==p.world else null
 		queue(p,D.REMEDY[n],where,200 if n==1 else 18)
 	elif hour()<6:
+		if p.family==player().family and Use.home(self,p,"Dormir",false): return
 		queue(p,"Dormir",null,120)
 	elif p.last_shift!=day() and p.job>=0 and hour()==D.JOBS[p.job][2] and day()%7<5:
 		work(p)
@@ -267,6 +274,7 @@ func tick():
 			if (s.time+p.id)%13==0: plan(p)
 			continue
 		var t=p.tasks[0]
+		if t.path or t.has("cook_lot") or t.has("item_lot"): p.erase("rest_lot")
 		var budget=2.1
 		while t.path.size()>0 and budget>0:
 			var dest=t.path[0]
@@ -276,9 +284,12 @@ func tick():
 			if budget>=0: t.path.remove_at(0)
 			else: break
 		if not t.path.is_empty(): continue
-		# Entering the kitchen is travel time, not preparation time.
+		# Allow time to reach the furniture before starting the activity.
 		if t.get("approach",0)>0:
 			t.approach-=1
+			if t.has("walk"):
+				p.rest_lot=t.walk_lot
+				p.rest_point=Use.Walk.sample(t,0.)
 			continue
 		t.left-=1
 		if t.left<=0:
@@ -330,6 +341,7 @@ func travel(w,days,group):
 		p.world=w
 		p.pos=Atlas.doorstep(7)+Vector3((i%3)*0.7,0.14,0)
 		p.tasks.clear()
+		p.erase("rest_lot")
 		memory(p,"Vacaciones en "+Atlas.WORLDS[w])
 	relocated.emit()
 func return_trip():
@@ -338,6 +350,7 @@ func return_trip():
 		p.world=s.holiday.back[i][0]
 		p.pos=s.holiday.back[i][1]
 		p.tasks.clear()
+		p.erase("rest_lot")
 	s.holiday={}
 	relocated.emit()
 func switch_to(i):

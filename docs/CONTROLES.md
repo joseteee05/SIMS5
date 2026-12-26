@@ -57,3 +57,11 @@ Pulsa el retrato de la esquina inferior izquierda para ver las ocho necesidades,
 - **T** abre el móvil. Mensajes y Plaza funcionan dentro de la partida. Los contactos responden cuando avanza el reloj. El banco mueve dinero entre la cuenta familiar y el ahorro del hogar. Solo el saldo disponible se usa para compras.
 - **P** o la cámara del teléfono abre Fotografía. La partida queda en pausa y puedes mover la cámara con sus controles habituales. Ajusta la perspectiva, el enfoque en metros, el desenfoque y la exposición. El botón de enfoque centra la distancia en el punto alrededor del que gira la cámara.
 - **H** oculta o muestra el panel y sus guías. **F12** guarda un PNG sin interfaz en la carpeta de datos del juego. **Esc** o **P** recupera el encuadre anterior.
+
+## Caminar y descansar en casa
+
+1. En **Hogar**, pulsa **Ver vivienda**. Un clic en una zona libre del suelo añade el desplazamiento a la cola. Si el paso está cerrado, el juego avisa y conserva la cola.
+2. Pulsa el asiento del sofá o un lado de la cama. Si está ocupado, el personaje intenta usar otra plaza del mismo mueble. Las órdenes **Dormir** y **Descansar** también buscan sitio en la vivienda. Pulsa **F** durante la actividad para volver al encuadre del personaje.
+3. Para compartir el sofá o la cama, cambia de personaje desde **Hogar** y da la misma orden al segundo miembro. La cancelación en la cola libera su plaza.
+4. Selecciona **Hogar → Estudiar en el escritorio** o pulsa sobre el escritorio de la habitación. La pantalla se enciende al empezar y muestra el progreso. Al terminar la sesión de una hora de juego se obtienen 26 puntos de lógica y un crédito si hay una matrícula activa.
+5. Para retirar un mueble que alguien ha reservado, cancela la acción en su cola o deja que termine.

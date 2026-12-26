@@ -6,17 +6,35 @@ static var materials={}
 
 static func surface(shape,u,v):
 	var side=2.*u-1.
+	if shape=="pillow":
+		var across=2.*v-1.
+		var puff=pow(maxf(0.,(1.-pow(side,4.))*(1.-pow(across,4.))),.4)
+		var wrinkle=.006*cos(u*63.+across*4.)*absf(across)+.004*sin(v*52.-side*5.)
+		return Vector3(side*(.326+.016*across*across),puff*(.087+wrinkle)-.018*across,.272*across)
 	if shape=="curtain":
 		var fold=u*TAU*5.25+.29*sin(v*PI*1.23+u*5.)
 		var drape=.037*sin(fold)+.013*sin(fold*2.08+.82)
 		return Vector3(side*(.157+.084*v*v),-v*2.47+.012*sin(2.*fold)*pow(v,5.),drape*(1.+.44*v))
 	var x=side*1.08
-	var z=v*1.96-.59
+	var raised=shape in ["left","right","both"]
+	var z=v*1.76-.39 if raised else v*1.96-.59
 	var over=maxf(absf(x)-.749,0.)
 	var hem=maxf(z-1.046,0.)
 	var fold=.026*sin(10.*x+5.*z)+.018*cos(19.*z+3.*x)+.014*sin(22.*x-11.*z)
 	var crease=.029*cos(42.*(z+.224+.047*sin(4.*x)))*exp(-63.*pow(z+.22,2.))
 	var top=.694+fold*(1.-2.*over)+crease+.063*exp(-130.*pow(z+.5,2.))
+	if raised:
+		var span=.323+.055*exp(-pow((z+.07)/.373,2.))
+		var left=exp(-pow((x+.343)/span,4.)) if shape!="right" else 0.
+		var right=exp(-pow((x-.343)/span,4.)) if shape!="left" else 0.
+		var bulk=maxf(left,right)
+		if shape=="both": bulk=maxf(bulk,.84*exp(-pow(x/.481,6.)))
+		var feet=.104*exp(-pow((z-.87)/.149,2.))
+		top=lerpf(top,.697,.42*bulk)
+		top+=bulk*(.218+.036*cos(4.6*z+.43)+feet)
+		top+=.013*sin(x*40.+z*4.)*bulk
+		top+=.029*exp(-pow((z+.332)/.043,2.))
+		top-=.046*exp(-v*140.)
 	var drop=pow(pow(over,2.)+pow(hem,2.),.5)
 	var lip=1.-exp(-drop*15.)
 	var edge=signf(x)*(over-.09*(1.-exp(-over*11.)))
@@ -60,3 +78,4 @@ static func place(d,shape,point,tint):
 	item.material_override=materials[tint]
 	item.transform=d.origin*Transform3D(Basis.IDENTITY,point)
 	d.parent.add_child(item)
+	return item

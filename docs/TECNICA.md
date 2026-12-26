@@ -104,3 +104,18 @@ Las identificaciones de animales son locales al hogar. `pets.gd` inicializa los 
 ## Recorrido de cámara y fogones
 
 Con la variable de entorno `BRISA_CAPTURE` apuntando a una carpeta de pruebas existente, ejecuta `godot --path game --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy -- --daily`. El juego guarda dos vistas de Greenvale y una de la cocina a velocidad máxima. La prueba espera que el actor llegue al punto correcto, muestre el utensilio y deje raciones. Emite `COOKING_SCENE_OK` y solicita el cierre. Los ensayos de integración y velocidad se pueden ejecutar sin pantalla con `bash tools/test.sh`.
+
+## Recorridos e interacciones en interiores
+
+El simulador conserva la posición del mundo exterior y calcula los pasos de la habitación en una segunda malla de 10 cm. La orientación del solar transforma los puntos del recorrido. El planificador bloquea el contorno del mobiliario de suelo con 15 cm de margen y descarta diagonales que atraviesen una esquina. Cada acción conserva su recorrido, el tiempo de aproximación y la plaza. Los guardados antiguos que carecen de esos campos mantienen la ruta exterior.
+
+Las reservas se leen de las colas del hogar. El índice de plaza, el tipo, la posición y el solar identifican un asiento o lado de cama. Las reservas se liberan al cancelar o terminar la orden, sin otro registro persistente. El cálculo de pose adapta las piernas y los brazos a la longitud de los huesos. La pantalla del portátil refleja el porcentaje de la tarea de estudio. El edredón selecciona una de cuatro superficies según la ocupación.
+
+Para reproducir la serie de cuatro capturas, ejecuta desde la raíz en una sesión gráfica de Linux con Godot 4.7.2 y un directorio de salida vacío.
+
+```bash
+mkdir -p capturas-hogar
+BRISA_CAPTURE="$PWD/capturas-hogar" godot --path game --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy -- --living
+```
+
+El recorrido desactiva la autonomía y usa un hogar de prueba con dos personas. Coloca al segundo miembro en la entrada, da órdenes mediante el simulador, avanza el reloj y captura la imagen del juego con la interfaz visible. No utiliza partidas guardadas.

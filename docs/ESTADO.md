@@ -8,6 +8,12 @@ Se ha trabajado sobre la escena 3D en tiempo real. Hay materiales con textura de
 
 Quedan por mejorar la variedad arquitectónica, la luz indirecta, los interiores visibles a través del cristal, las superficies transparentes, los reflejos fuera del encuadre y los cambios de distancia de los modelos. La cámara puede atravesar edificios y vegetación. Los personajes requieren más detalle facial, pelo, ropa, expresiones, poses y animaciones de contacto. La calidad visual actual aún está lejos del objetivo de realismo.
 
+## Vida dentro de la vivienda
+
+Los clics en el suelo permiten caminar por las habitaciones. Las rutas evitan obstáculos fijos. Diez tipos de mueble tienen plazas y posturas de uso. El sofá dispone de tres plazas y la cama de dos. Al compartir sofá los ocupantes pueden mirarse. El estudio en el portátil concede experiencia y, si hay matrícula, un crédito.
+
+Las transiciones finales para sentarse o tumbarse todavía pueden dar saltos. El edredón usa cuatro formas prediseñadas y puede atravesar prendas según la talla. Faltan rutas de salida continuas, esquiva entre personas, interacción detallada con objetos pequeños y poses específicas por edad. La prueba de mesa todavía comparte la lógica general de comida.
+
 ## Mundos y contenidos
 
 | Área | Implementación interna | Pendiente para la versión definitiva |

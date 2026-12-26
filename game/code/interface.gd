@@ -304,6 +304,10 @@ func show_screen(id):
 			cmd("Ver vivienda",g.inside.bind(h.lot))
 			for i in h.members: cmd(l.s.people[i].name+"   ·   "+str(l.s.people[i].age)+" años",l.switch_to.bind(i))
 			cmd("Recetario y despensa",recipes)
+			if h.world==p.world:
+				cmd("Estudiar en el escritorio",func():
+					if l.Use.home(l,p,"Estudiar"): g.screen("")
+					else: l.tell("El escritorio no está disponible"))
 			for entry in ["Personaje","Diario","Mascotas","Otros hogares"]: go(entry)
 		"Otros hogares":
 			for family in l.s.homes: cmd("%s  /  %s  ·  %d"%( [family.surname,Atlas.WORLDS[family.world],family.id+1]),l.switch_to.bind(family.members[0]))

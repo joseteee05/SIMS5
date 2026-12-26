@@ -28,6 +28,7 @@ check mobile "MOBILE_OK" --script ../tests/mobile.gd
 check inventory "INVENTORY_OK" --script ../tests/content.gd
 check faces "EXPRESSION_OK" --script ../tests/faces.gd
 check furniture "PLACEMENT_OK" --script ../tests/furniture.gd
+check domestic "POSTURES_OK" --script ../tests/domestic.gd
 check audio "CLICK_OK" -- --audio-check
 check integration "QA_OK" -- --qa
 BRISA_TEST_PROFILE=isolated check controls "SETTINGS_RELOAD_OK" --script ../tests/controls.gd

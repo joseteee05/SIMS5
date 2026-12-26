@@ -31,3 +31,5 @@
 - La mano sigue la cuchara al remover la comida en los fogones. La calidad gráfica, la pantalla completa y los volúmenes se conservan al reiniciar.
 - Se acortó el recorrido de la cámara de inicio en Greenvale. El seguimiento del personaje limita la distancia al encontrar fachadas y oculta los árboles interpuestos.
 - El tiempo de entrada en la cocina se contabiliza aparte de la preparación. Se verifican recetas de cinco minutos a las tres velocidades.
+- Se añadieron desplazamientos dentro de las habitaciones, reservas de plazas por miembro del hogar y poses de uso para diez tipos de mueble. El sofá y la cama admiten varias personas. El portátil muestra el progreso de estudio y el edredón cambia según los lados ocupados.
+- Se incorporaron la selección del mueble girado con el ratón, la protección de rutas al construir y la recuperación de una acción de interior tras guardar. La cámara sigue el uso del mobiliario y F recupera su encuadre.

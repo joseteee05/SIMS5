@@ -201,6 +201,13 @@ static func order(sim,id,station={}):
 	if cost(sim.household(),r)>maxi(0,sim.household().money):
 		sim.tell("Falta dinero para los ingredientes")
 		return false
+	var steps=PackedVector3Array()
+	if station.has("spot") and station.has("lot"):
+		var nav=sim.Use.navigation(sim,p,station.lot)
+		steps=nav.route(sim.Use.start_cell(nav,p,station.lot),nav.cell(station.spot))
+		if steps.is_empty():
+			sim.tell("Deja libre el acceso a la cocina")
+			return false
 	if not sim.queue(p,"Cocinar",station.get("door"),r.minutes):
 		sim.tell("La cola de acciones está llena")
 		return false
@@ -211,7 +218,7 @@ static func order(sim,id,station={}):
 		task.facing=station.facing
 		if station.has("lot"):
 			task.cook_lot=station.lot
-			task.approach=maxi(1,ceili(station.door.distance_to(station.spot)/2.1))
+			sim.Use.Walk.assign(task,steps,station.lot)
 	return true
 static func cook(sim,p,id):
 	var h=sim.s.homes[p.family]

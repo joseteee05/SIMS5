@@ -6,6 +6,10 @@ const WEAR=["e9f4f4","ffb2b1","fff4d0","b2d8ff","e6bdf6","fffdfa","838da1","ffc6
 const MODELS=["male1","female1","male2","female2"]
 static var materials={}
 static var templates={}
+const Posture=preload("posture.gd")
+var figure
+var seated=0.
+var glance=0.
 var rig:Skeleton3D
 var phase=0.0
 var person_id
@@ -49,6 +53,7 @@ func dress(who,allow_scatter=true):
 	if not templates.has(who.style): templates[who.style]=load("res://art/people/"+MODELS[who.style]+".gltf")
 	var model=templates[who.style].instantiate()
 	add_child(model)
+	figure=model
 	rig=model.find_children("*","Skeleton3D",true,false)[0]
 	model.scale=Vector3(who.width,who.height,who.width)*(0.72 if who.age<13 else 1.0)
 	var colors={"locks":HAIR[who.hair],"face":SKINS[who.skin],"hair":HAIR[who.hair],"garment":WEAR[who.shirt],"eyes":"ffffff","brows":HAIR[who.hair],"lashes":"26151a","cornea":"ffffff"}
@@ -109,7 +114,16 @@ func dress(who,allow_scatter=true):
 func rotate_joint(bone,x,y,z):
 	var j=rig.find_bone(bone)
 	if j>=0: rig.set_bone_pose_rotation(j,Quaternion.from_euler(Vector3(x,y,z)))
-func animate(dt,walking,activity):
+func animate(dt,walking,activity,seat={},remaining=0):
+	if seated>0:
+		figure.position=Vector3.ZERO
+		figure.rotation=Vector3.ZERO
+		if seat.is_empty():
+			for signum in [-1,1]:
+				var side="_l" if signum==1 else "_r"
+				for digit in ["index","middle","ring","pinky"]:
+					rotate_joint(digit+"_02"+side,.11,0,signum*-.14)
+			seated=0.
 	express(dt,activity)
 	phase+=dt*(8.1 if walking else 2.4)
 	var wave=sin(phase)
@@ -151,6 +165,12 @@ func animate(dt,walking,activity):
 			for digit in ["index","middle","ring","pinky"]:
 				rotate_joint(digit+"_02"+suffix,.11,0,signum*-.14)
 				rotate_joint(digit+"_03"+suffix,.12,0,signum*-.08)
+	if seat and not walking:
+		seated=move_toward(seated,0. if remaining==1 else 1.,dt*2.35)
+		var amount=smoothstep(0.,1.,seated)
+		if seat.pose in ["sleep","nap"]: Posture.sleep(self,seat,amount)
+		else: Posture.sit(self,seat,amount)
+
 var utensils
 var course=0
 # Aim a bone in skeleton space. Using the current child pivot keeps the original bone length.

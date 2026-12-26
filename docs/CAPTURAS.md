@@ -2,6 +2,16 @@
 
 Imágenes reales de desarrollo tomadas durante las pruebas. Las de Godot en Linux miden 1440 × 810. Las series de Windows de las revisiones `dc5655c` y `9e9aeab` miden 1280 × 720.
 
+## Convivencia en casa
+
+Cuatro fotogramas de la escena 3D en Linux con Godot 4.7.2 y OpenGL por software. El recorrido de prueba usa dos miembros del hogar, la cámara de actividad y el reloj a 4×. La [guía técnica](TECNICA.md) incluye el comando para repetirlo.
+
+| Sofá compartido | Sesión de estudio |
+| --- | --- |
+| [![Dos ocupantes del sofá](capturas/77-Sofa.png)](capturas/77-Sofa.png) | [![La pantalla muestra el progreso de la sesión](capturas/78-Estudio.png)](capturas/78-Estudio.png) |
+| **Descanso en la butaca** | **Cama de dos plazas** |
+| [![Postura de descanso](capturas/79-Sillon.png)](capturas/79-Sillon.png) | [![Cama con los dos lados ocupados](capturas/80-Dormir.png)](capturas/80-Dormir.png) |
+
 ## Ejecutable de Windows 9e9aeab
 
 El instalador de esta revisión pasó la [prueba de Windows Server 2025](https://github.com/joseteee05/SIMS5/actions/runs/51893551876) sin ventana. Los tres fotogramas siguientes proceden del ejecutable x64 y su paquete de datos extraídos del mismo instalador, bajo Wine con OpenGL por software a 1280 × 720. La cámara se desplaza por el café y el personaje llega a la cocina a velocidad máxima. Pulsa una imagen para verla a tamaño completo.

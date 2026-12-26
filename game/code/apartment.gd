@@ -46,10 +46,17 @@ static func bedroom(d,color):
 	for j in 17:
 		d.put("oak",Vector3((j-8)*.094,.777,-1.072),Vector3(.079,.856,.027),"d2ae86")
 	d.put("linen",Vector3(0,.461,0),Vector3(1.52,.243,2.18),"fff8f1")
-	Cloth.place(d,"quilt",Vector3.ZERO,color)
-	d.prop("throw_pillows_01",Vector3(-.053,.57,-.809),0,1.16)
+	var quilt=Cloth.place(d,"quilt",Vector3.ZERO,color)
+	var decor=d.prop("throw_pillows_01",Vector3(-.053,.57,-.809),0,1.16)
+	var pillows=[]
+	for x in [-.343,.343]:
+		var pillow=Cloth.place(d,"pillow",Vector3(x,.649,-.76),"fff1db")
+		pillow.hide()
+		pillows.append(pillow)
 	for a in [-1,1]:
 		for z in [-.88,.88]: d.pole(a*.655,.076,z,.11,.152,METAL)
+
+	return {"quilt":quilt,"decor":decor,"pillows":pillows,"mask":0}
 
 static func kitchen(d):
 	d.prop("electric_stove",Vector3.ZERO,0,1.09)
