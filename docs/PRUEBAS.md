@@ -1,5 +1,13 @@
 # Comprobaciones de la compilación interna
 
+## Revisión 0bfea17 en Windows
+
+El [ensayo de Windows Server 2025 x64](https://github.com/joseteee05/SIMS5/actions/runs/51982229913) compiló el [código de esta revisión](https://github.com/joseteee05/SIMS5/tree/0bfea17fd111c8a44caed7d3422d5d7302fa7f70). Ejecutó el instalador en modo silencioso, comparó los archivos instalados, comprobó el acceso de compatibilidad y arrancó el juego sin ventana. Se exigieron los marcadores de las seis ciudades, mobiliario, cámara, editor, mascotas y cocina. Al desinstalar se conservaron los datos de prueba del perfil.
+
+El instalador interno `SIMS5_Setup_Windows_0bfea17.exe` pesa 384 788 703 bytes y su SHA-256 es `685d5f94392f9a23ff9a60e47cf35171696057b1b964bb7e81ea7535ceeda910`. La copia descargada coincide con la huella registrada en GitHub. Permanece en un borrador de acceso restringido, sin firma digital. Falta validar Direct3D 12 en un equipo Windows con GPU física.
+
+Se contrastaron la [huella del instalador](prueba-0bfea17/SHA256-Windows.txt) y el archivo incluido en el ZIP junto con la [guía](prueba-0bfea17/Guia.txt). El ejecutable y los datos extraídos del instalador produjeron [cuatro imágenes](CAPTURAS.md#ejecutable-de-windows-0bfea17) con Wine, Mesa y OpenGL por software. El controlador de la pantalla virtual no pudo consultar el nivel de blanco SDR. El recorrido terminó con las cuatro confirmaciones de captura y `SYNC_OK`. Se utilizó un controlador de audio sin salida.
+
 ## Pruebas de interior
 
 - `tests/domestic.gd` ejercita diez tipos de mueble en las seis ciudades, selección de piezas giradas, reserva simultánea, rechazo de una plaza ya ocupada, corte de paso, rodeo de un tabique, protección durante la construcción y recuperación desde una partida a mitad del recorrido. Revisa las articulaciones de cuatro modelos a dos escalas de edad.

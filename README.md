@@ -4,9 +4,9 @@ Simulador independiente de vida en 3D para Windows x64, en desarrollo interno. E
 
 El programa usa Godot 4.7.2 con Forward+. En Windows se solicita Direct3D 12 con Vulkan como alternativa. El menú Inicio ofrece también **Compatibilidad** con OpenGL.
 
-En una partida, abre el recetario con **R** o selecciona **Hogar → Mascotas → Refugio** para adoptar. Consulta las [capturas recientes](docs/CAPTURAS.md) y la [guía de controles](docs/CONTROLES.md).
+En **Hogar → Ver vivienda**, pulsa sobre el suelo para caminar o elige una plaza en el sofá, una cama o el escritorio. Abre el recetario con **R** o selecciona **Hogar → Mascotas → Refugio** para adoptar. Consulta las [capturas recientes](docs/CAPTURAS.md) y la [guía de controles](docs/CONTROLES.md).
 
-El [registro del instalador 9e9aeab](docs/PRUEBAS.md#instalador-9e9aeab) incluye los resultados de la instalación en Windows y del recorrido gráfico bajo Wine. El ejecutable de prueba permanece en un borrador de acceso restringido.
+El [registro del instalador 0bfea17](docs/PRUEBAS.md#revisión-0bfea17-en-windows) incluye los resultados de la instalación en Windows y del recorrido gráfico bajo Wine. El ejecutable de prueba permanece en un borrador de acceso restringido.
 
 ## Documentación
 

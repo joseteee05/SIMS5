@@ -1,6 +1,16 @@
 # Galería de desarrollo interno
 
-Imágenes reales de desarrollo tomadas durante las pruebas. Las de Godot en Linux miden 1440 × 810. Las series de Windows de las revisiones `dc5655c` y `9e9aeab` miden 1280 × 720.
+Imágenes reales de desarrollo tomadas durante las pruebas. Las de Godot en Linux miden 1440 × 810. Las series de Windows de las revisiones `dc5655c`, `9e9aeab` y `0bfea17` miden 1280 × 720.
+
+## Ejecutable de Windows 0bfea17
+
+Estas imágenes proceden del recorrido `--living` del ejecutable x64 y los datos del instalador [verificado en Windows](PRUEBAS.md#revisión-0bfea17-en-windows). Se capturaron en Wine con OpenGL por software a 1280 × 720.
+
+| Sofá compartido | Escritorio |
+| --- | --- |
+| [![Sofá del salón](capturas/81-Sofa-Windows.png)](capturas/81-Sofa-Windows.png) | [![Estudio en el portátil](capturas/82-Estudio-Windows.png)](capturas/82-Estudio-Windows.png) |
+| **Butaca** | **Dormitorio** |
+| [![Butaca](capturas/83-Sillon-Windows.png)](capturas/83-Sillon-Windows.png) | [![Cama con dos ocupantes](capturas/84-Dormir-Windows.png)](capturas/84-Dormir-Windows.png) |
 
 ## Convivencia en casa
 
