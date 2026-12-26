@@ -6,7 +6,7 @@ on:
     paths: ['.github/workflows/prueba-windows.yml']
 
 permissions: {}
-concurrency: instalador-interno-dc5655c
+concurrency: instalador-interno-9e9aeab
 jobs:
   windows:
     if: github.repository == 'joseteee05/SIMS5' && github.ref == 'refs/heads/main'
@@ -18,7 +18,7 @@ jobs:
       - name: Obtener la revisión del borrador
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
-          ref: dc5655c6b7c32f8c9d246c225958eccba4c096ed
+          ref: 9e9aeab52738a08730c8d8030a73518d4675f311
           persist-credentials: false
       - name: Verificar Godot y preparar las herramientas
         shell: pwsh
@@ -81,9 +81,9 @@ jobs:
           Test-ProcessExit "$dir\Uninstall.exe" '/S'
           if ((Test-Path "$dir\SIMS5.exe") -or (Test-Path "$dir\SIMS5.pck") -or ((Get-Content "$profileDir\partidas\test.txt") -ne 'SAVE_OK')) { throw 'Error al desinstalar' }
           if (Test-Path $link) { throw 'No se retiró el acceso Compatibilidad' }
-          Rename-Item build\SIMS5_Setup.exe SIMS5_Setup_Windows_dc5655c.exe
-          $hash = (Get-FileHash 'build\SIMS5_Setup_Windows_dc5655c.exe').Hash.ToLowerInvariant()
-          "$hash  SIMS5_Setup_Windows_dc5655c.exe" | Set-Content build\SHA256-Windows.txt -Encoding ascii
+          Rename-Item build\SIMS5_Setup.exe SIMS5_Setup_Windows_9e9aeab.exe
+          $hash = (Get-FileHash 'build\SIMS5_Setup_Windows_9e9aeab.exe').Hash.ToLowerInvariant()
+          "$hash  SIMS5_Setup_Windows_9e9aeab.exe" | Set-Content build\SHA256-Windows.txt -Encoding ascii
           Write-Host "WINDOWS_INSTALL_QA_UNINSTALL_OK $hash"
       - name: Adjuntar únicamente al borrador interno
         shell: pwsh
@@ -91,7 +91,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $repo = 'joseteee05/SIMS5'
-          $draft = gh api "repos/$repo/releases/498011519" | ConvertFrom-Json
-          if (!$draft.draft -or $draft.tag_name -ne 'prueba-dc5655c' -or $draft.target_commitish -ne 'dc5655c6b7c32f8c9d246c225958eccba4c096ed') { throw 'El borrador no coincide' }
-          gh release upload prueba-dc5655c build/SIMS5_Setup_Windows_dc5655c.exe build/SHA256-Windows.txt --repo $repo
+          $draft = gh api "repos/$repo/releases/498018464" | ConvertFrom-Json
+          if (!$draft.draft -or $draft.tag_name -ne 'prueba-9e9aeab' -or $draft.target_commitish -ne '9e9aeab52738a08730c8d8030a73518d4675f311') { throw 'El borrador no coincide' }
+          gh release upload prueba-9e9aeab build/SIMS5_Setup_Windows_9e9aeab.exe build/SHA256-Windows.txt --repo $repo
           if ($LASTEXITCODE) { throw 'No se pudieron adjuntar los archivos al borrador' }
