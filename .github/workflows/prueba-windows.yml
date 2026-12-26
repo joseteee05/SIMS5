@@ -6,7 +6,7 @@ on:
     paths: ['.github/workflows/prueba-windows.yml']
 
 permissions: {}
-concurrency: instalador-interno-9e9aeab
+concurrency: instalador-interno-0bfea17
 jobs:
   windows:
     if: github.repository == 'joseteee05/SIMS5' && github.ref == 'refs/heads/main'
@@ -18,7 +18,7 @@ jobs:
       - name: Obtener la revisión del borrador
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
-          ref: 9e9aeab52738a08730c8d8030a73518d4675f311
+          ref: 0bfea17fd111c8a44caed7d3422d5d7302fa7f70
           persist-credentials: false
       - name: Verificar Godot y preparar las herramientas
         shell: pwsh
@@ -74,6 +74,7 @@ jobs:
           $profileDir = "$env:APPDATA\BrisaStudio\SIMS5"
           $qa = Get-Content "$profileDir\qa.log"
           if (($qa -match '^CITY_OK ').Count -ne 6 -or $qa -notcontains 'QA_OK') { throw 'Pruebas de ciudades incompletas' }
+          if ($qa -notcontains 'FURNITURE_INTERACTION_OK') { throw 'Faltan pruebas de movilidad, cama compartida y escritorio' }
           if ($qa -notcontains 'KITCHEN_UI_OK PET_UI_OK' -or $qa -notcontains 'CAMERA_OK EDITOR_OK') { throw 'Faltan pruebas del recetario, las mascotas o la cámara' }
           if ($qa -match 'SCRIPT ERROR:|^ERROR:') { throw 'Errores en el juego instalado' }
           New-Item "$profileDir\partidas" -ItemType Directory -Force | Out-Null
@@ -81,9 +82,9 @@ jobs:
           Test-ProcessExit "$dir\Uninstall.exe" '/S'
           if ((Test-Path "$dir\SIMS5.exe") -or (Test-Path "$dir\SIMS5.pck") -or ((Get-Content "$profileDir\partidas\test.txt") -ne 'SAVE_OK')) { throw 'Error al desinstalar' }
           if (Test-Path $link) { throw 'No se retiró el acceso Compatibilidad' }
-          Rename-Item build\SIMS5_Setup.exe SIMS5_Setup_Windows_9e9aeab.exe
-          $hash = (Get-FileHash 'build\SIMS5_Setup_Windows_9e9aeab.exe').Hash.ToLowerInvariant()
-          "$hash  SIMS5_Setup_Windows_9e9aeab.exe" | Set-Content build\SHA256-Windows.txt -Encoding ascii
+          Rename-Item build\SIMS5_Setup.exe SIMS5_Setup_Windows_0bfea17.exe
+          $hash = (Get-FileHash 'build\SIMS5_Setup_Windows_0bfea17.exe').Hash.ToLowerInvariant()
+          "$hash  SIMS5_Setup_Windows_0bfea17.exe" | Set-Content build\SHA256-Windows.txt -Encoding ascii
           Write-Host "WINDOWS_INSTALL_QA_UNINSTALL_OK $hash"
       - name: Adjuntar únicamente al borrador interno
         shell: pwsh
@@ -91,7 +92,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $repo = 'joseteee05/SIMS5'
-          $draft = gh api "repos/$repo/releases/498018464" | ConvertFrom-Json
-          if (!$draft.draft -or $draft.tag_name -ne 'prueba-9e9aeab' -or $draft.target_commitish -ne '9e9aeab52738a08730c8d8030a73518d4675f311') { throw 'El borrador no coincide' }
-          gh release upload prueba-9e9aeab build/SIMS5_Setup_Windows_9e9aeab.exe build/SHA256-Windows.txt --repo $repo
+          $draft = gh api "repos/$repo/releases/498669955" | ConvertFrom-Json
+          if (!$draft.draft -or $draft.tag_name -ne 'prueba-0bfea17' -or $draft.target_commitish -ne '0bfea17fd111c8a44caed7d3422d5d7302fa7f70') { throw 'El borrador no coincide' }
+          gh release upload prueba-0bfea17 build/SIMS5_Setup_Windows_0bfea17.exe build/SHA256-Windows.txt --repo $repo
           if ($LASTEXITCODE) { throw 'No se pudieron adjuntar los archivos al borrador' }
