@@ -5,7 +5,7 @@ const Archive=preload("archive.gd")
 const THEMES=["Casas con jardín entre cafés, huertos y pequeños comercios.","Un paseo por el muelle, la playa y los cafés de la costa.","Oficinas, terrazas y música entre las luces de la ciudad.","Un campus universitario con bibliotecas y residencias.","Cabañas al pie de las montañas y senderos entre los pinos.","Playas, mercados y restaurantes junto al mar."]
 # Punto de giro, azimut, elevación y distancia para cada paisaje.
 const VIEWS=[
-	[Vector3(-3.2,2.1,-6),-.6,.184,15.1],
+	[Vector3(-2.2,2.18,-6),-.43,.176,12.05],
 	[Vector3(-6,1.3,42),2.21,.41,28.0],
 	[Vector3(-3,4,0),1.11,.15,18.0],
 	[Vector3(-14,2,-9),.55,.37,34.0],
@@ -63,9 +63,9 @@ func animate(g,dt):
 	timer+=dt
 	var view=VIEWS[world]
 	g.focus=view[0]
-	g.yaw=view[1]+.14*sin(timer*.15)
+	g.yaw=view[1]+(.068 if world==0 else .14)*sin(timer*.15)
 	g.pitch=view[2]+.025*sin(timer*.2)
-	g.distance=view[3]+1.6*sin(timer*.12)
+	g.distance=view[3]+(.67 if world==0 else 1.6)*sin(timer*.12)
 	scene.motion(dt)
 	g.view()
 func build(ui,choose):

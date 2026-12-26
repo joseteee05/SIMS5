@@ -5,6 +5,9 @@ const C="fff4da"
 const INK="283b4c"
 const BRICK="b55839"
 var shells=[]
+var sight_boxes=[]
+var camera_trees=[]
+var obscured=[]
 var interiors={}
 var world=0
 var cars=[]
@@ -94,6 +97,8 @@ func paint(w,season_id=0):
 	if w==2: skyline(d)
 	d.flush()
 	ocean()
+	for obj in get_children():
+		if obj.has_meta("canopy"): camera_trees.append(obj)
 func skyline(d):
 	# Two rings of scenery beyond the accessible streets.
 	for ring in 2:
@@ -170,6 +175,8 @@ func building(d,i,type):
 	if world==2: floors=3+i%6
 	if world==4: floors=1
 	var top=0.16+floors*3.06
+	var center=Atlas.center(i)+Vector3(0,0,-1.05*Atlas.face(i))
+	sight_boxes.append(AABB(center-Vector3(4.54,.1,3.54),Vector3(9.08,top+1.85,7.08)))
 	for f in floors:
 		var y=0.16+3.06*f
 		d.put("tower" if world==2 and f>0 else ("brick" if (shop and not sea) or i%3==0 else "plaster"),Vector3(0,y+1.53,-1.05),Vector3(8.5,3.06,6.65),"fff9ef" if shop else Color(wall).lerp(Color.WHITE,0.53))
@@ -293,7 +300,39 @@ func motion(delta):
 		vehicle[0].position.x=wrapf(vehicle[0].position.x+delta*vehicle[1],-46,46)
 
 
+func follow_distance(target,axis,desired):
+	var length=desired
+	for box in sight_boxes:
+		var hit=box.intersects_segment(target,target+axis*length)
+		if hit!=null: length=minf(length,maxf(.32,target.distance_to(hit)-.11))
+	return length
+func place_camera(eye,target,tracking):
+	# A tree between the camera and its subject must not mask the player's next step.
+	if not tracking:
+		for tree in obscured: tree.show()
+		obscured.clear()
+		return
+	var between=eye-target
+	var span=between.length_squared()
+	if span<.01: return
+	for tree in camera_trees:
+		var trunk=tree.position
+		var point=Vector3(trunk.x,clampf(target.y,.1,5.6*tree.scale.x),trunk.z)
+		var u=(point-target).dot(between)/span
+		var hide_tree=false
+		if u>0. and u<1.38:
+			var along=target+between*minf(u,1.)
+			var margin=(.64 if along.y<2.1 else 1.84)*clampf(tree.scale.x*.72,.85,1.52)
+			if tree in obscured: margin+=.34
+			hide_tree=Vector2(along.x-trunk.x,along.z-trunk.z).length()<margin and along.y<tree.scale.x*5.6
+		if hide_tree and tree.visible:
+			tree.hide()
+			obscured.append(tree)
+		elif not hide_tree and tree in obscured:
+			tree.show()
+			obscured.erase(tree)
 func trim_trees(i):
+	place_camera(Vector3.ZERO,Vector3.ZERO,false)
 	for child in get_children():
 		if child.has_meta("canopy"):
 			child.visible=i<0 or child.position.distance_to(Atlas.center(i))>9.2

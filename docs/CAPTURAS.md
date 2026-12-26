@@ -1,6 +1,24 @@
 # Galería de desarrollo interno
 
-Las imágenes se han capturado directamente en Godot a 1440 × 810. El recorrido de prueba fija las cámaras y las horas para poder comparar los cambios. Representan trabajo en curso.
+Imágenes reales de desarrollo tomadas durante las pruebas. Las de Godot en Linux miden 1440 × 810. La serie de Windows de la revisión `dc5655c` mide 1280 × 720.
+
+## Portada y preparación de recetas
+
+Recorrido `--daily` en Linux con OpenGL por software. El segundo fotograma muestra cómo cambia la vista del café al desplazar la cámara. Se comprueba la preparación de una sopa a velocidad 12×.
+
+| Inicio | Cámara en movimiento |
+| --- | --- |
+| [![Inicio](capturas/71-Portada.png)](capturas/71-Portada.png) | [![Portada en movimiento](capturas/72-Portada.png)](capturas/72-Portada.png) |
+
+[Ver la preparación en los fogones](capturas/73-Fogones.png)
+
+## Prueba interactiva de Windows de la revisión dc5655c
+
+Capturas de la ventana del ejecutable x64 extraído del instalador. Se abrió bajo Wine con OpenGL por software y se controló con eventos de ratón y teclado. El ensayo mostró dos problemas de cámara que se han abordado después.
+
+| [Personaje](capturas/68-Windows.png) | [Barrio](capturas/69-Windows-Barrio.png) | [Recetario](capturas/70-Windows-Recetario.png) |
+| --- | --- | --- |
+| ![Editor](capturas/68-Windows.png) | ![Escena exterior](capturas/69-Windows-Barrio.png) | ![Recetario](capturas/70-Windows-Recetario.png) |
 
 ## Vida cotidiana
 

@@ -29,3 +29,5 @@
 - Se ajustaron los reflejos de los ojos, la piel y la luz de día. El menú Inicio incluye un acceso adicional de compatibilidad OpenGL.
 - La tecla R conserva el giro de los objetos durante la construcción y permite abrir el recetario durante la partida.
 - La mano sigue la cuchara al remover la comida en los fogones. La calidad gráfica, la pantalla completa y los volúmenes se conservan al reiniciar.
+- Se acortó el recorrido de la cámara de inicio en Greenvale. El seguimiento del personaje limita la distancia al encontrar fachadas y oculta los árboles interpuestos.
+- El tiempo de entrada en la cocina se contabiliza aparte de la preparación. Se verifican recetas de cinco minutos a las tres velocidades.

@@ -75,6 +75,8 @@ func _ready():
 	if "--audio-check" in OS.get_cmdline_user_args():
 		await audio_check()
 	elif "--qa" in OS.get_cmdline_user_args(): run_qa()
+	if "--daily" in OS.get_cmdline_user_args() and OS.get_environment("BRISA_CAPTURE")!="":
+		await daily_photos()
 	if "--shot" in OS.get_cmdline_user_args(): screenshots()
 	if "--faces" in OS.get_cmdline_user_args():
 		frozen=true
@@ -208,6 +210,8 @@ func reload_world():
 	for p in sim.s.people:
 		if p.world==sim.world() and p.alive: spawn(p)
 	refresh_pets()
+	var tasks=sim.player().tasks
+	if tasks and tasks.front().has("cook_lot"): tasks.front().resume=true
 	old_hour=-1
 	go_to_person()
 	update_sky()
@@ -323,7 +327,11 @@ func go_to_person():
 func view():
 	pitch=clampf(pitch,-0.16,1.565)
 	distance=clampf(distance,1.25,93)
-	cam.position=focus+Vector3(sin(yaw)*cos(pitch),sin(pitch),cos(yaw)*cos(pitch))*distance
+	var axis=Vector3(sin(yaw)*cos(pitch),sin(pitch),cos(yaw)*cos(pitch))
+	var tracking=city and not room and (follow or pet_camera>=0) and cover.world<0
+	var radius=city.follow_distance(focus,axis,distance) if tracking else distance
+	cam.position=focus+axis*radius
+	if city: city.place_camera(cam.position,focus,tracking)
 	cam.position.y=maxf(cam.position.y,0.43)
 	cam.look_at(focus)
 	if room: room.camera_changed(cam.position)
@@ -436,11 +444,17 @@ func default_station():
 func reveal_kitchen(p):
 	if p.tasks.is_empty(): return
 	var t=p.tasks[0]
-	if not t.has("cook_lot") or t.get("shown",false) or not t.path.is_empty(): return
+	if not t.has("cook_lot") or not t.path.is_empty() or t.get("approach",0)>0: return
+	if t.get("shown",false) and room and city.open_lot==t.cook_lot: return
+	if t.get("shown",false) and not t.get("resume",false): return
+	t.resume=false
 	t.shown=true
 	if room==null or city.open_lot!=t.cook_lot: inside(t.cook_lot)
 	pet_camera=-1
 	follow=false
+	var chef=people[p.id]
+	chef.position=t.indoors
+	chef.rotation.y=t.facing
 	focus=t.indoors+Vector3.UP*1.04
 	yaw=t.facing-PI-.91
 	pitch=.29
@@ -727,7 +741,7 @@ func run_qa():
 				get_tree().quit(13)
 				return
 			for step in 120:
-				if not chef.tasks.front().path: break
+				if not chef.tasks.front().path and chef.tasks.front().get("approach",0)==0: break
 				sim.tick()
 			reveal_kitchen(chef)
 			if not room or city.open_lot!=sim.household().lot or not chef.tasks.front().get("shown",false):
@@ -1031,4 +1045,36 @@ func faces_photos():
 	focus_lens()
 	ui.overlay.hide()
 	await snap("54-Enfoque")
+	await close_game()
+
+func daily_photos():
+	frozen=true
+	await snap("71-Portada")
+	cover.timer=12.
+	cover.animate(self,0.)
+	await snap("72-Portada")
+	screen("")
+	sim.s.autonomy=false
+	sim.s.speed=12
+	ui.recipes()
+	ui.kitchen_panel.order(30)
+	var person=sim.player()
+	for step in 90:
+		frozen=false
+		_process(.145)
+		frozen=true
+		if person.tasks.is_empty(): break
+		if room and person.tasks.front().get("shown",false):
+			await snap("73-Fogones")
+			break
+	if not room or person.tasks.is_empty() or not people[person.id].utensils or not people[person.id].utensils.visible:
+		await close_game(19)
+		return
+	for step in 20:
+		if not person.tasks: break
+		sim.tick()
+	if not sim.household().get("fridge",[]):
+		await close_game(20)
+		return
+	print("COOKING_SCENE_OK")
 	await close_game()

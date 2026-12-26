@@ -276,6 +276,10 @@ func tick():
 			if budget>=0: t.path.remove_at(0)
 			else: break
 		if not t.path.is_empty(): continue
+		# Entering the kitchen is travel time, not preparation time.
+		if t.get("approach",0)>0:
+			t.approach-=1
+			continue
 		t.left-=1
 		if t.left<=0:
 			p.tasks.pop_front()

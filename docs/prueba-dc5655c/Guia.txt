@@ -1,0 +1,34 @@
+SIMS 5  ·  PRUEBA PRIVADA PARA WINDOWS X64
+
+Este simulador de vida independiente está en desarrollo. Su nombre es provisional. No es un producto de Electronic Arts ni Maxis. La prueba contiene sistemas parciales. No es la versión 1.0.
+
+Instalación
+1. Descarga SIMS5_Setup_Windows_dc5655c.exe. Este único archivo contiene el juego, los datos, los accesos directos y el desinstalador.
+2. El instalador no tiene firma digital. Windows puede mostrar una advertencia. Comprueba el origen del archivo y su huella en SHA256-Windows.txt. No desactives la protección de Windows.
+3. Ejecuta el instalador, selecciona el idioma y elige una carpeta propia para el juego. La ruta propuesta es %LOCALAPPDATA%\Programs\Brisa\SIMS5.
+4. Abre SIMS 5 desde el menú Inicio. Si el juego no arranca, busca SIMS 5 en Inicio y usa Compatibilidad. También puedes probar Vulkan. Mantén al día los controladores de tu tarjeta gráfica.
+
+Primera partida
+Elige Nueva partida, selecciona un mundo y pulsa Jugar en este mundo. Edita el personaje y confirma los cambios. Haz clic en el suelo para caminar o en un vecino para conversar. Pulsa el retrato para abrir la ficha.
+- W, A, S, D mueven la cámara. Usa la rueda para acercarla y el botón derecho para girar. F vuelve al personaje.
+- Espacio pausa o reanuda. 1, 2 y 3 cambian la velocidad.
+- Tab abre Hogar. M abre el mapa. B abre Construir. T abre el teléfono.
+- P abre la cámara de fotos. H oculta las guías y el panel. F12 guarda un PNG. Esc vuelve al juego.
+- F5 guarda la partida en la ranura manual activa. También puedes usar Menú y Guardar para elegir otra ranura.
+- Guarda antes de probar el modo foto. Sal de la cámara con Esc y usa Menú y Guardar y salir.
+
+Vida cotidiana
+- Pulsa R o haz clic en la cocina. Escoge un plato, revisa su coste y pulsa Cocinar. El personaje se dirige a los fogones y guarda las raciones sobrantes en la nevera. Para comerlas abre Recetario y Despensa.
+- Pulsa Tab y elige Mascotas y Refugio para adoptar. Elige un nombre, especie, personalidad y color. Pulsa Ver a para seguir a la mascota, y F para volver a tu personaje.
+- Durante la colocación de muebles, R sigue girando el objeto. En Ajustes puedes guardar la calidad gráfica y los volúmenes del juego.
+
+Datos y desinstalación
+Las partidas se guardan en %APPDATA%\BrisaStudio\SIMS5\partidas. Haz una copia de seguridad antes de instalar otra compilación. El formato puede cambiar durante el desarrollo. Puedes retirar el juego desde Aplicaciones instaladas de Windows o mediante Uninstall.exe de la carpeta de instalación. Se conservan las partidas.
+
+Comprobaciones y límites
+La compilación dc5655c contiene la cocina con 150 recetas, los animales, la luz de día y los ajustes persistentes. GitHub Actions verificó en Windows Server 2025 la instalación, los archivos, la carga de las seis ciudades sin ventana y la desinstalación conservando el marcador de partidas. Falta comprobar la imagen, el sonido y el rendimiento en un equipo Windows con tarjeta gráfica. Las capturas de desarrollo se han realizado con Godot y OpenGL por software en Linux. El modo de compatibilidad usa OpenGL y desactiva el desenfoque de lente y los reflejos en pantalla. Guarda con F5 antes de cerrar.
+
+Fuentes de esta compilación
+https://github.com/joseteee05/SIMS5/tree/dc5655c6b7c32f8c9d246c225958eccba4c096ed
+Informe de Windows
+https://github.com/joseteee05/SIMS5/actions/runs/51892481328

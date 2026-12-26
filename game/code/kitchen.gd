@@ -209,7 +209,9 @@ static func order(sim,id,station={}):
 	if station.has("spot"):
 		task.indoors=station.spot
 		task.facing=station.facing
-		if station.has("lot"): task.cook_lot=station.lot
+		if station.has("lot"):
+			task.cook_lot=station.lot
+			task.approach=maxi(1,ceili(station.door.distance_to(station.spot)/2.1))
 	return true
 static func cook(sim,p,id):
 	var h=sim.s.homes[p.family]

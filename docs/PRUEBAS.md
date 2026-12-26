@@ -6,6 +6,16 @@ La simulación, los archivos y los escenarios se comprobaron con Godot 4.7.2. Se
 
 La primera importación de la copia detectó dos campos de metadatos HDR que Godot ignora. Se conservaron como comentarios. Se verificó que los bytes de la textura procesada por el motor coincidieran con los de la compilación ya probada.
 
+## Instalador dc5655c
+
+El [flujo de Windows Server 2025](https://github.com/joseteee05/SIMS5/actions/runs/51892481328) completó la compilación, instalación, comparación de los archivos instalados, revisión del acceso Compatibilidad y ejecución sin ventana de los seis mundos, recetario, adopción, cámara y editor. Al desinstalar se retiró el acceso y se conservó el marcador en partidas. Se verificaron la [huella del instalador](prueba-dc5655c/SHA256-Windows.txt) y la [guía de instalación](prueba-dc5655c/Guia.txt).
+
+Bajo Wine el ejecutable arrancó en el menú normal al intentar utilizar un guion externo. Se probaron con ratón y teclado la partida nueva, la confirmación del personaje, el recetario y el viaje a la cocina. Se observó una advertencia de Wine sobre el nivel de blanco SDR. La prueba terminó por límite de tiempo y no acredita el cierre del juego. A 12× el tiempo de cocina incluía la entrada en casa y la cámara atravesaba ramas y paredes.
+
+## Regresión de cámara y cocina
+
+La prueba `tests/controls.gd` utiliza un perfil aislado. Comprueba el giro de objetos, el recetario, la cámara situada entre una pared y su objetivo, el ocultamiento y la recuperación de árboles, el regreso desde el modo foto y los ajustes de volumen y calidad. Para cada velocidad de juego, la receta de cinco minutos debe mantener toda su duración durante la entrada en casa, mostrar utensilios en la posición de uso y terminar con una ración en la nevera.
+
 ## Instalador 5f786fd
 
 El archivo de prueba `SIMS5_Setup.exe` ocupa 384 619 795 bytes. Hay una [guía de instalación](prueba-5f786fd/Guia.txt) y una [huella SHA-256](prueba-5f786fd/SHA256.txt). El instalador carece de firma digital.

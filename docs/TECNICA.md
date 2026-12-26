@@ -100,3 +100,7 @@ El acceso Compatibilidad de Windows inicia el ejecutable con `--rendering-method
 El recetario de `kitchen.gd` usa índices persistentes. Para conservar partidas hay que añadir las recetas al final de la lista o migrar sus identificadores. Los ingredientes, la nevera y las recetas aprendidas pertenecen al hogar. Las tareas de cocina registran la ubicación, la orientación y el solar de los fogones cuando se seleccionan desde la interfaz.
 
 Las identificaciones de animales son locales al hogar. `pets.gd` inicializa los campos ausentes en partidas antiguas. Las necesidades se actualizan por hora. La escena genera las mallas en `companion.gd`, con patrones de pelaje en coordenadas locales, seguimiento del personaje, parpadeos y movimiento de extremidades. Los animales se recolocan cuando la distancia al propietario supera siete metros. Pueden atravesar obstáculos.
+
+## Recorrido de cámara y fogones
+
+Con la variable de entorno `BRISA_CAPTURE` apuntando a una carpeta de pruebas existente, ejecuta `godot --path game --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy -- --daily`. El juego guarda dos vistas de Greenvale y una de la cocina a velocidad máxima. La prueba espera que el actor llegue al punto correcto, muestre el utensilio y deje raciones. Emite `COOKING_SCENE_OK` y solicita el cierre. Los ensayos de integración y velocidad se pueden ejecutar sin pantalla con `bash tools/test.sh`.
