@@ -24,12 +24,16 @@ void fragment(){
 	paint*=mix(vec3(1.),vec3(.49,.31,.31),eyelid*blush);
 	paint*=1.-.16*socket;
 	paint+=tone*vec3(.043,.029,.022)*(forehead+.42*cheeks);
+	// Reduce the direct highlight in the sRGB compatibility pipeline.
+	if (OUTPUT_IS_SRGB) {
+		paint *= vec3(.91,.888,.875);
+	}
 	ALBEDO=paint;
 	ROUGHNESS=.63-.19*lips-.093*nose-.043*forehead;
-	SPECULAR=.24+.055*lips;
+	SPECULAR=.19+.055*lips;
 #ifdef SKIN_SCATTER
 	SSS_STRENGTH=.075;
 #endif
-	RIM=.13;
+	RIM=.067;
 	RIM_TINT=.64;
 }

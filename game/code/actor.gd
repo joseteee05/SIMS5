@@ -43,6 +43,7 @@ func express(dt,activity):
 
 func dress(who,allow_scatter=true):
 	person_id=who.id
+	allow_scatter=allow_scatter and RenderingServer.get_current_rendering_method()!="gl_compatibility"
 	feeling=who.get("mood","")
 	phase=who.id*2.39
 	if not templates.has(who.style): templates[who.style]=load("res://art/people/"+MODELS[who.style]+".gltf")
@@ -121,14 +122,72 @@ func animate(dt,walking,activity):
 		rotate_joint("thigh"+suffix,step*stride-0.037,0,-0.047*signum)
 		rotate_joint("calf"+suffix,maxf(0,cos(phase)*signum)*stride*1.35,0,0)
 		rotate_joint("foot"+suffix,-step*stride*0.49,0,0)
+		var cooking=activity=="Cocinar" and not walking
+		var eating=activity in ["Comer","Comer de casa"] and signum<0 and not walking
 		var gesture=signum==1 and talk
 		rotate_joint("upperarm"+suffix,-step*stride+0.015,0,signum*(-0.65+(0.85+step*0.46 if dance else 0.0)))
 		var elbow=.51-(.96+wave*.18 if gesture or dance else (.18 if walking else 0.))
 		rotate_joint("lowerarm"+suffix,elbow,signum*.04,signum*.064)
 		rotate_joint("hand"+suffix,.14,signum*.065,signum*.02)
+		if cooking or eating:
+			var reach=.5+.5*cos(phase*1.6)
+			var stir=.21*signum*sin(phase*2.)
+			rotate_joint("upperarm"+suffix,-.43+stir*.32,.13*signum,signum*-.59)
+			rotate_joint("lowerarm"+suffix,-.68-reach*(.98 if eating else .31),signum*.31+stir,signum*.11)
+			rotate_joint("hand"+suffix,-reach*.23,stir,signum*-.18)
 		if dt==0:
 			for digit in ["index","middle","ring","pinky"]:
 				rotate_joint(digit+"_02"+suffix,.11,0,signum*-.14)
 				rotate_joint(digit+"_03"+suffix,.12,0,signum*-.08)
 	rotate_joint("spine_02",0.018*cos(phase),wave*stride*0.29,0.02*wave)
 	rotate_joint("head",0.026*wave,sin(phase*0.38)*0.165,0.035*wave)
+
+	if not walking and activity=="Cocinar":
+		tend_stove()
+	elif utensils and utensils.visible:
+		utensils.hide()
+		for signum in [-1,1]:
+			var suffix="_l" if signum==1 else "_r"
+			for digit in ["index","middle","ring","pinky"]:
+				rotate_joint(digit+"_02"+suffix,.11,0,signum*-.14)
+				rotate_joint(digit+"_03"+suffix,.12,0,signum*-.08)
+var utensils
+var course=0
+# Aim a bone in skeleton space. Using the current child pivot keeps the original bone length.
+func reach_for(joint,child,goal):
+	var id=rig.find_bone(joint)
+	var tip=rig.find_bone(child)
+	if id<0 or tip<0: return
+	var from=rig.get_bone_global_pose(id)
+	var axis=rig.get_bone_global_pose(tip).origin-from.origin
+	var target=rig.to_local(to_global(goal))-from.origin
+	if axis.length_squared()<.000001 or target.length_squared()<.000001: return
+	var spin=Quaternion(axis.normalized(),target.normalized())
+	var parent=rig.get_bone_global_pose(rig.get_bone_parent(id)).basis.orthonormalized()
+	rig.set_bone_pose_rotation(id,(parent.inverse()*Basis(spin)*from.basis.orthonormalized()).get_rotation_quaternion())
+func hand_point(side):
+	var bone=rig.find_bone("middle_01"+side)
+	if bone<0: bone=rig.find_bone("hand"+side)
+	return to_local(rig.to_global(rig.get_bone_global_pose(bone).origin))
+func tend_stove():
+	if not utensils:
+		utensils=preload("cookware.gd").new()
+		add_child(utensils)
+		utensils.setup()
+	utensils.show()
+	rotate_joint("spine_02",.135,.045*sin(phase),.01)
+	rotate_joint("head",.31+.041*sin(phase*1.5),-.11,-.04)
+	var cycle=phase*1.8
+	for side in ["_l","_r"]:
+		var left=side=="_l"
+		var signum=1 if left else -1
+		var sway=Vector3(.051*sin(cycle),.016*sin(cycle+.4),.037*cos(cycle)) if left else Vector3(.012*cos(phase),.015*sin(phase),0)
+		var elbow=Vector3(.226,1.073,.161) if left else Vector3(-.25,1.067,.14)
+		var wrist=Vector3(.143,1.171,.317) if left else Vector3(-.222,1.045,.305)
+		reach_for("upperarm"+side,"lowerarm"+side,elbow+sway*.61)
+		reach_for("lowerarm"+side,"hand"+side,wrist+sway)
+		reach_for("hand"+side,"middle_01"+side,wrist+sway+Vector3(-.035*signum,-.021,.096))
+		for digit in ["index","middle","ring","pinky"]:
+			rotate_joint(digit+"_02"+side,.12,0,signum*(-.85 if left else -.34))
+			rotate_joint(digit+"_03"+side,.1,0,signum*(-.63 if left else -.25))
+	utensils.stir(hand_point("_l"),phase,course)

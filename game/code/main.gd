@@ -10,6 +10,7 @@ var yaw=-0.412
 var pitch=-0.074
 var distance=10.05
 
+var preferences=preload("preferences.gd").new()
 var quitting=false
 var audio_enabled=false
 func _ready():
@@ -28,14 +29,15 @@ func _ready():
 	env.ambient_light_color=Color("c1d9ff")
 	env.ambient_light_energy=0.62
 	env.tonemap_mode=Environment.TONE_MAPPER_FILMIC
-	env.tonemap_exposure=0.91
+	env.tonemap_exposure=.91 if RenderingServer.get_current_rendering_method()=="forward_plus" else .79
 	env.tonemap_white=4
 	env.fog_enabled=true
 	env.fog_light_color=Color("c1e1f2")
 	env.fog_density=0.0007
 	env.fog_sky_affect=0.08
-	env.ssao_enabled=true
-	env.ssr_enabled=true
+	var high=RenderingServer.get_current_rendering_method()=="forward_plus"
+	env.ssao_enabled=high
+	env.ssr_enabled=high
 	env.ssr_max_steps=52
 	env.ssao_radius=.62
 	env.ssao_intensity=2.28
@@ -47,16 +49,20 @@ func _ready():
 	sun.directional_shadow_max_distance=96
 	sun.shadow_blur=2.0
 	sun.light_angular_distance=2.0
-	get_viewport().screen_space_aa=Viewport.SCREEN_SPACE_AA_FXAA
+	if high: get_viewport().screen_space_aa=Viewport.SCREEN_SPACE_AA_FXAA
 	env.adjustment_enabled=true
 	env.adjustment_contrast=1.055
-	env.adjustment_saturation=1.09
+	env.adjustment_saturation=1.045
 	add_child(cam)
 	cam.fov=41
 	add_child(music)
 	add_child(chime)
 	chime.stream=preload("res://audio/click.ogg")
-	music.volume_db=-12
+	preferences.load_file()
+	preferences.apply_image(self)
+	preferences.apply_audio(self)
+	if preferences.fullscreen and DisplayServer.get_name()!="headless":
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 	music.finished.connect(func():
 		if not quitting and is_inside_tree() and not music.playing: music.play())
 	sim.relocated.connect(reload_world)
@@ -91,6 +97,8 @@ var ui=preload("interface.gd").new()
 var music=AudioStreamPlayer.new()
 var chime=AudioStreamPlayer.new()
 var people={}
+var companions=[]
+var pet_camera=-1
 var room
 var follow=false
 var rotation_drag=false
@@ -147,7 +155,11 @@ func precipitation():
 	city.add_child(effect)
 	storms=effect
 	effect.emitting=false
+func save_preferences():
+	if preferences.dirty and not preferences.save():
+		sim.tell("No se pudieron guardar los ajustes del equipo")
 func screen(id):
+	if ui.page=="Ajustes": save_preferences()
 	cover.restore(self)
 	if ui.page=="Foto": stop_photo()
 	if id=="Foto": start_photo()
@@ -174,6 +186,7 @@ func reload_world():
 		remove_child(city)
 		city.queue_free()
 	room=null
+	companions.clear()
 	people.clear()
 	build_item=-1
 	redo_stack.clear()
@@ -194,6 +207,7 @@ func reload_world():
 		streetlights.append(light)
 	for p in sim.s.people:
 		if p.world==sim.world() and p.alive: spawn(p)
+	refresh_pets()
 	old_hour=-1
 	go_to_person()
 	update_sky()
@@ -207,7 +221,96 @@ func spawn(p):
 	actor.dress(p)
 	actor.position=p.pos
 	actor.rotation.y=1.07 if p.id==0 else (-1.22 if p.id==1 else p.id*2.7)
+func refresh_pets():
+	pet_camera=-1
+	for model in companions:
+		if is_instance_valid(model): model.queue_free()
+	companions.clear()
+	var h=sim.household()
+	sim.Pets.ensure(h)
+	for pet in h.pets:
+		var actor=preload("companion.gd").new()
+		city.add_child(actor)
+		actor.setup(pet,sim.s.time)
+		actor.position=people[sim.s.active].position+Vector3(.58,0.,.39)
+		companions.append(actor)
+	update_pets(0.,true)
+func update_pets(dt,snap_to_owner=false):
+	var h=sim.household()
+	if h.pets.size()!=companions.size():
+		refresh_pets()
+		return
+	var p=sim.player()
+	var owner=people[sim.s.active]
+	var tanks=0
+	var walkers=0
+	for i in companions.size():
+		var model=companions[i]
+		var pet=h.pets[i]
+		var playing=not p.tasks.is_empty() and p.tasks[0].get("pet_tag",-1)==pet.tag
+		model.visible=not model.home_only or (room!=null and city.open_lot==h.lot and h.world==sim.world())
+		if not model.visible: continue
+		model.grow(pet,sim.s.time)
+		var place=Vector3((.76+.23*(walkers/2))*(1 if walkers%2==0 else -1),0,.46-(walkers/2)*.86)
+		var goal=owner.position+place.rotated(Vector3.UP,owner.rotation.y-.7)
+		if model.home_only:
+			goal=room.to_global(Vector3(1.34+.91*(tanks%3),.207,1.98-.56*(tanks/3)))
+			tanks+=1
+			model.rotation.y=room.rotation.y+PI
+		else:
+			walkers+=1
+		if snap_to_owner or model.position.distance_to(goal)>7.:
+			model.position=goal
+			if not model.home_only:
+				var aim=owner.position-goal
+				model.rotation.y=atan2(aim.x,aim.z)
+		model.move_pet(dt,pet,goal,owner.position,playing)
+		if i==pet_camera: focus=pet_focus(model)
+func pet_focus(model):
+	var center=.41 if model.kind=="Pez" else (.27 if model.kind=="Ave" else .318)
+	return model.position+Vector3.UP*(center*model.scale.y)
+func pet_yaw(model):
+	# Keep the owner and other pets out of the foreground, even in a paused game.
+	if model.home_only: return room.rotation.y+PI-.15
+	var preferred=model.rotation.y
+	var result=preferred
+	var best=INF
+	for offset in [.43,-.43,.79,-.79,1.14,-1.14,1.61,-1.61]:
+		var angle=preferred+offset
+		var forward=Vector3(sin(angle),0.,cos(angle))
+		var cost=absf(offset)*.12
+		for other in companions+people.values():
+			if other==model or not other.visible: continue
+			var delta=other.position-model.position
+			var depth=delta.dot(forward)
+			if depth<=.01 or depth>distance+.21: continue
+			var clearance=absf(forward.cross(delta).y)
+			cost+=maxf(0.,.61-clearance)*2.1
+		if cost<best:
+			result=angle
+			best=cost
+	return result
+func see_pet(index):
+	var h=sim.household()
+	if index<0 or index>=h.pets.size(): return
+	if h.pets.size()!=companions.size(): refresh_pets()
+	if companions[index].home_only:
+		if sim.world()!=h.world:
+			sim.tell("La mascota está en casa")
+			return
+		if room==null or city.open_lot!=h.lot: inside(h.lot)
+		update_pets(0.,true)
+	screen("")
+	follow=false
+	pet_camera=index
+	var model=companions[index]
+	focus=pet_focus(model)
+	pitch=.285 if not model.home_only else .17
+	distance=maxf(1.26,model.scale.y*1.83)
+	yaw=pet_yaw(model)
+	view()
 func go_to_person():
+	pet_camera=-1
 	if room:
 		outside()
 		screen("")
@@ -225,6 +328,7 @@ func view():
 	cam.look_at(focus)
 	if room: room.camera_changed(cam.position)
 func map_view():
+	pet_camera=-1
 	if room: outside()
 	focus=Vector3.ZERO
 	follow=false
@@ -233,6 +337,7 @@ func map_view():
 	distance=92
 	view()
 func visit(i):
+	pet_camera=-1
 	if room: outside()
 	follow=false
 	focus=Atlas.center(i)+Vector3.UP*1.18
@@ -265,6 +370,7 @@ func remodel():
 	room.build(sim.world(),city.open_lot,sim.s.furniture[room_key()])
 	room.camera_changed(cam.position)
 func outside():
+	pet_camera=-1
 	room.queue_free()
 	room=null
 	city.shells[city.open_lot].show()
@@ -314,6 +420,32 @@ func purchase_item(pos):
 	remodel()
 	ui.refresh()
 	return true
+func kitchen_station(lot,local_spot,turn):
+	var angle=PI if Atlas.face(lot)<0 else 0.
+	var at=local_spot+Vector3(0,0,.62).rotated(Vector3.UP,turn)
+	at.y=.19
+	return {"door":Atlas.doorstep(lot),"spot":Atlas.center(lot)+at.rotated(Vector3.UP,angle),"facing":angle+turn+PI,"lot":lot}
+func default_station():
+	if room:
+		for entry in room.places:
+			if entry[0] in [6,21]:
+				return kitchen_station(city.open_lot,entry[1],entry[2])
+	var h=sim.household()
+	if sim.world()!=h.world: return {}
+	return kitchen_station(h.lot,Interior.HEARTH,0.)
+func reveal_kitchen(p):
+	if p.tasks.is_empty(): return
+	var t=p.tasks[0]
+	if not t.has("cook_lot") or t.get("shown",false) or not t.path.is_empty(): return
+	t.shown=true
+	if room==null or city.open_lot!=t.cook_lot: inside(t.cook_lot)
+	pet_camera=-1
+	follow=false
+	focus=t.indoors+Vector3.UP*1.04
+	yaw=t.facing-PI-.91
+	pitch=.29
+	distance=2.86
+	view()
 func ground(pos):
 	var ray=cam.project_ray_normal(pos)
 	return Plane(Vector3.UP,0.14).intersects_ray(cam.project_ray_origin(pos),ray)
@@ -321,6 +453,12 @@ func click(pos):
 	if room and build_item>=0:
 		purchase_item(pos)
 		return
+	for index in companions.size():
+		var animal=companions[index]
+		if animal.visible and not cam.is_position_behind(animal.position) and cam.unproject_position(pet_focus(animal)).distance_to(pos)<32:
+			ui.pet_id=index
+			screen("Mascotas")
+			return
 	var point=ground(pos)
 	if point==null: return
 	if room:
@@ -336,12 +474,19 @@ func click(pos):
 				nearest=(e[1]-v).length()
 				choice=e[0]
 		if choice>=0 and Interior.ITEMS[choice][2]!="":
+			if Interior.ITEMS[choice][2]=="Cocinar":
+				var slot=room.places.filter(func(item): return item[0]==choice)
+				slot.sort_custom(func(a,b): return a[1].distance_squared_to(v)<b[1].distance_squared_to(v))
+				var entry=slot.front()
+				ui.recipes(kitchen_station(city.open_lot,entry[1],entry[2]))
+				return
 			if not sim.queue(sim.player(),Interior.ITEMS[choice][2],Atlas.doorstep(city.open_lot),25):
 				sim.tell("La cola de acciones está llena")
 				return
 			sim.player().tasks.back().indoors=room.to_global(v+Vector3(0,0.04,0.53))
 			sim.tell(Interior.ITEMS[choice][0]+" · "+Interior.ITEMS[choice][2])
 		return
+
 	for id in people:
 		var body=people[id]
 		if not body.visible or cam.is_position_behind(body.position): continue
@@ -374,7 +519,8 @@ func update_sky():
 	var day=clampf(sin((sim.hour()-5.0)*PI/15.0)*1.3,0,1)
 	var cloud=0.54 if sim.s.weather in [1,2,3,4] else 1.0
 	sun.rotation_degrees=Vector3(-maxf(5,day*47),103-sim.hour()*8,0)
-	sun.light_energy=(0.12+day*2.12)*cloud
+	var direct=2.12 if RenderingServer.get_current_rendering_method()=="forward_plus" else 1.56
+	sun.light_energy=(0.12+day*direct)*cloud
 	sun.light_color=Color("ffac73").lerp(Color("fff1e0"),day)
 	env.background_energy_multiplier=0.04+day*0.62*cloud
 	env.ambient_light_energy=0.18+day*0.52
@@ -404,6 +550,9 @@ func _unhandled_input(event):
 		match event.keycode:
 			KEY_P: screen("Foto")
 			KEY_T: screen("Teléfono")
+			KEY_R:
+				if build_item>=0: build_angle+=PI/2
+				else: ui.recipes()
 			KEY_SPACE: sim.s.speed=1 if not sim.s.speed else 0
 			KEY_1: sim.s.speed=1
 			KEY_2: sim.s.speed=4
@@ -413,7 +562,6 @@ func _unhandled_input(event):
 			KEY_B: screen("Construir")
 			KEY_C: map_view()
 			KEY_M: screen("Mapa")
-			KEY_R: build_angle+=PI/2
 			KEY_Z:
 				if event.ctrl_pressed and room: undo()
 			KEY_Y:
@@ -439,13 +587,17 @@ func _unhandled_input(event):
 func fullscreen():
 	var full=DisplayServer.window_get_mode()==DisplayServer.WINDOW_MODE_FULLSCREEN
 	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if full else DisplayServer.WINDOW_MODE_FULLSCREEN)
+	preferences.fullscreen=not full
+	preferences.dirty=true
+	save_preferences()
 var previous_view={}
 var exposing=false
 var lens_distance=4.
 var bokeh=.03
 func start_photo():
-	previous_view={"focus":focus,"yaw":yaw,"pitch":pitch,"distance":distance,"follow":follow,
+	previous_view={"pet":pet_camera,"focus":focus,"yaw":yaw,"pitch":pitch,"distance":distance,"follow":follow,
 		"attributes":cam.attributes,"fov":cam.fov,"precipitation":storms.speed_scale}
+	pet_camera=-1
 	follow=false
 	storms.speed_scale=0
 	cam.attributes=CameraAttributesPractical.new()
@@ -454,7 +606,7 @@ func start_photo():
 	focus_lens()
 func focus_lens():
 	var attr=cam.attributes
-	if attr==null: return
+	if attr==null or RenderingServer.get_current_rendering_method()=="gl_compatibility": return
 	var depth=maxf(.3,lens_distance*.20)
 	attr.dof_blur_far_enabled=bokeh>0
 	attr.dof_blur_far_distance=lens_distance+depth
@@ -470,6 +622,7 @@ func stop_photo():
 	yaw=previous_view.yaw
 	distance=previous_view.distance
 	follow=previous_view.follow
+	pet_camera=previous_view.pet
 	cam.attributes=previous_view.attributes
 	cam.fov=previous_view.fov
 	storms.speed_scale=previous_view.precipitation
@@ -506,6 +659,7 @@ func _process(dt):
 	storms.global_position=focus+Vector3.UP*9
 	var dir=Vector3(float(Input.is_key_pressed(KEY_D))-float(Input.is_key_pressed(KEY_A)),float(Input.is_key_pressed(KEY_E))-float(Input.is_key_pressed(KEY_Q)),float(Input.is_key_pressed(KEY_S))-float(Input.is_key_pressed(KEY_W)))
 	if dir.length_squared()>0:
+		pet_camera=-1
 		follow=false
 		focus+=dir.rotated(Vector3.UP,yaw)*dt*maxf(3,distance*0.71)
 		focus=focus.clamp(Vector3(-48,0.23,-39),Vector3(48,48,48 if city.sea else 39))
@@ -522,18 +676,21 @@ func _process(dt):
 			update_sky()
 			ui.refresh()
 		city.motion(time)
+		reveal_kitchen(sim.player())
 	for id in people:
 		var p=sim.s.people[id]
 		var node=people[id]
 		var target=p.pos
 		if room and id==sim.s.active and p.pos.distance_to(Atlas.doorstep(city.open_lot))<1.6:
 			target=room.to_global(Vector3(0,0.19,1.65))
-			if p.tasks and p.tasks[0].has("indoors"): target=p.tasks[0].indoors
+			if p.tasks and p.tasks[0].has("indoors") and p.tasks[0].get("cook_lot",city.open_lot)==city.open_lot: target=p.tasks[0].indoors
 		var delta=target-node.position
 		var walking=delta.length()>0.05
 		if walking and time>0:
 			node.position=node.position.move_toward(target,time*3.35)
 			node.rotation.y=lerp_angle(node.rotation.y,atan2(delta.x,delta.z),minf(1,dt*11))
+		elif room and p.tasks and p.tasks[0].has("facing") and time>0:
+			node.rotation.y=lerp_angle(node.rotation.y,p.tasks[0].facing,minf(1,dt*7))
 		elif p.tasks and p.tasks[0].other in people and time>0:
 			var partner=people[p.tasks[0].other]
 			var offset=partner.position-node.position
@@ -541,7 +698,11 @@ func _process(dt):
 				node.rotation.y=lerp_angle(node.rotation.y,atan2(offset.x,offset.z),minf(1,dt*7))
 		if node.position.distance_squared_to(cam.position)<1100:
 			node.feeling=sim.mood(p)
-			node.animate(minf(time,dt*2),walking,p.tasks[0].verb if p.tasks else "")
+			if p.tasks and p.tasks[0].has("recipe"): node.course=sim.Kitchen.recipes()[p.tasks[0].recipe].category
+			var verb=p.tasks[0].verb if p.tasks else ""
+			if verb=="Cocinar" and (room==null or p.id!=sim.s.active or p.tasks[0].get("cook_lot",-1)!=city.open_lot or not p.tasks[0].path.is_empty()): verb=""
+			node.animate(minf(time,dt*2),walking,verb)
+	update_pets(minf(time,dt*2))
 	if follow: focus=people[sim.s.active].position+Vector3.UP*1.19
 	view()
 	preview_item(get_viewport().get_mouse_position())
@@ -557,6 +718,34 @@ func run_qa():
 		for tab in ui.sections: screen(tab)
 		if i==0:
 			screen("")
+			ui.recipes()
+			ui.kitchen_panel.show_recipe(149)
+			ui.kitchen_panel.storage()
+			ui.kitchen_panel.order(0)
+			var chef=sim.player()
+			if not chef.tasks or not chef.tasks.front().has("cook_lot"):
+				get_tree().quit(13)
+				return
+			for step in 120:
+				if not chef.tasks.front().path: break
+				sim.tick()
+			reveal_kitchen(chef)
+			if not room or city.open_lot!=sim.household().lot or not chef.tasks.front().get("shown",false):
+				get_tree().quit(14)
+				return
+			chef.tasks.clear()
+			outside()
+			screen("")
+			if not sim.adopt(0,"Sol"):
+				get_tree().quit(11)
+				return
+			refresh_pets()
+			screen("Mascotas")
+			screen("")
+			if companions.size()!=1 or not companions[0].visible:
+				get_tree().quit(12)
+				return
+			print("KITCHEN_UI_OK PET_UI_OK")
 			var pos=cam.position
 			var fov=cam.fov
 			var moment=sim.s.time
@@ -675,6 +864,7 @@ func _notification(what):
 func close_game(status=0):
 	if quitting: return
 	quitting=true
+	save_preferences()
 	frozen=true
 	if ui.page=="Foto": stop_photo()
 	if OS.get_environment("BRISA_CAPTURE")!="": print("CLOSE_REQUEST")

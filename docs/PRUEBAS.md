@@ -39,8 +39,16 @@ Tras liberar cachés de materiales y sincronizar el renderizado al salir, las do
 
 En Linux con el renderizador Vulkan por software se capturaron las cuatro vistas de `--faces` con `--disable-vsync`. En una ejecución se registraron `CLOSE_REQUEST`, `CLOSE_READY` y `SYNC_OK` y el proceso siguió esperando tras la sincronización. Se terminó el proceso de prueba y se abrió una investigación independiente de los dos arranques breves del ejecutable instalado. La existencia de los PNG solo acredita los fotogramas capturados.
 
+## Recetario, animales y ajustes
+
+La batería de `tools/test.sh` incluye 150 preparaciones con comprobación del coste, compra, cancelación, calidad, caducidad y carga de una partida en curso. También simula cuidados y consultas para las seis especies y el nacimiento de una cría con una plaza reservada. Se comprueba que las preferencias admiten valores válidos y descartan niveles fuera de rango. El ensayo de integración abre los paneles de cocina, dirige al personaje hasta los fogones y adopta una mascota.
+
+Las pruebas de capturas con OpenGL por software en Linux terminaron con cierre normal. Durante estas pruebas se corrigieron el encuadre de la mascota y la posición del brazo al cocinar. El modo Compatibilidad desactiva el desenfoque de lente.
+
+En el [ensayo de Windows de la revisión 4f90392](https://github.com/joseteee05/SIMS5/actions/runs/51444766809), el instalador se ejecutó en Windows Server 2025 y se verificaron los archivos, las seis ciudades sin ventana y la desinstalación con un marcador en partidas.
+
 ## Pendiente
 
-El equipo de pruebas es Linux con Wine y Mesa llvmpipe. Direct3D 12 rechazó la inicialización al no encontrar un modelo de sombreado compatible entre 6.0 y 6.6. Se activó Vulkan por software. Las imágenes de la [galería](CAPTURAS.md) permiten revisar la escena con ese renderizador. Queda por comprobar Direct3D 12 en Windows con aceleración por hardware.
+El equipo de pruebas gráficas es Linux con Wine y Mesa llvmpipe. Direct3D 12 rechazó la inicialización al no encontrar un modelo de sombreado compatible entre 6.0 y 6.6. Se activó Vulkan por software. Las imágenes de la [galería](CAPTURAS.md) permiten revisar la escena con ese renderizador. Queda por comprobar Direct3D 12 en Windows con aceleración por hardware.
 
 Falta probar el cierre desde la interfaz, el movimiento manual, el audio por altavoces y el rendimiento en Windows nativo. Ninguna de estas comprobaciones certifica la versión 1.0.

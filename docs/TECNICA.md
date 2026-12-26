@@ -92,3 +92,11 @@ timeout 240 godot --main-pack build/SIMS5.pck --script "$PWD/tests/menu_exit.gd"
 ```
 
 La prueba busca el botón visible y habilitado, emite su señal y espera un cierre normal con código 0. No inyecta un clic de ratón en Windows.
+
+## Compatibilidad gráfica y simulación del hogar
+
+El acceso Compatibilidad de Windows inicia el ejecutable con `--rendering-method gl_compatibility --rendering-driver opengl3`. Este modo reduce la intensidad de la luz solar y prescinde de dispersión subsuperficial, oclusión ambiental en pantalla, reflejos en pantalla y desenfoque de lente. En equipos compatibles se conserva Forward+ como opción predeterminada.
+
+El recetario de `kitchen.gd` usa índices persistentes. Para conservar partidas hay que añadir las recetas al final de la lista o migrar sus identificadores. Los ingredientes, la nevera y las recetas aprendidas pertenecen al hogar. Las tareas de cocina registran la ubicación, la orientación y el solar de los fogones cuando se seleccionan desde la interfaz.
+
+Las identificaciones de animales son locales al hogar. `pets.gd` inicializa los campos ausentes en partidas antiguas. Las necesidades se actualizan por hora. La escena genera las mallas en `companion.gd`, con patrones de pelaje en coordenadas locales, seguimiento del personaje, parpadeos y movimiento de extremidades. Los animales se recolocan cuando la distancia al propietario supera siete metros. Pueden atravesar obstáculos.

@@ -1,4 +1,6 @@
 extends RefCounted
+const Pets=preload("pets.gd")
+const Kitchen=preload("kitchen.gd")
 const Mobile=preload("mobile.gd")
 const Atlas=preload("atlas.gd")
 const D=preload("data.gd")
@@ -135,6 +137,16 @@ func emotion(p,feeling,hours):
 func finish(p,t):
 	var h=s.homes[p.family]
 	var verb=t.verb
+	if t.has("pet_tag"):
+		Pets.finish(self,p,t)
+		return
+	if t.has("recipe"):
+		Kitchen.cook(self,p,t.recipe)
+		return
+	if verb=="Comer de casa":
+		if not Kitchen.eat(self,p) and p.id==s.active: tell("Ya no quedan raciones")
+		return
+	if verb=="Comer" and Kitchen.eat(self,p): return
 	if t.skill>=0: gain(p,t.skill,26)
 	var need=D.REMEDY.find(verb)
 	if need>=0:
@@ -225,7 +237,6 @@ func tick():
 		for h in s.homes:
 			h.money-=16+h.members.size()*3+h.pets.size()*4
 			h.money+=h.rentals.size()*65
-			for pet in h.pets: pet.food=maxi(0,pet.food-24)
 		for p in s.people:
 			if p.alive and s.aging and p.birthday==day()%28:
 				p.age+=1
@@ -236,6 +247,8 @@ func tick():
 		new_day.emit()
 	if s.time%60==0:
 		for h in s.homes:
+			Kitchen.expire(h,s.time)
+			Pets.hour(self,h)
 			for firm in h.firms: trade(firm,h)
 		for e in s.events.duplicate():
 			if s.time>=e.time:
@@ -326,15 +339,12 @@ func return_trip():
 func switch_to(i):
 	s.active=i
 	relocated.emit()
-func adopt(species,pet_name):
-	var title=pet_name.strip_edges()
-	if title.is_empty() or species<0 or species>=D.PETS.size() or not spend(85): return false
-	household().pets.append({"species":D.PETS[species],"name":title,"food":100,"link":10})
-	memory(player(),"Adopción de "+title)
-	return true
+func adopt(species,pet_name,temper=0,coat=0):
+	return Pets.add(self,species,pet_name,temper,coat)
 func feed(pet):
 	if pet not in household().pets or not spend(6): return false
 	pet.food=100
-	pet.link=mini(100,pet.link+8)
+	Pets.ensure(household())
+	Pets.bond(pet,player(),8)
 	soothe(player(),4,23)
 	return true

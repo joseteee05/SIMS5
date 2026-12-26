@@ -49,6 +49,13 @@ func test():
 		assert(character.face.get_blend_shape_value(blink)>.9)
 		character.animate(.3,false,"Conversar")
 		assert(character.face.get_blend_shape_value(blink)<.1)
+		character.animate(.12,false,"Cocinar")
+		assert(character.utensils.visible and character.utensils.handle.transform.is_finite())
+		var hand=character.hand_point("_l")
+		var spoon=character.utensils.handle.transform
+		assert((spoon.origin+spoon.basis.y*.5).distance_to(hand)<.087)
+		character.animate(.15,true,"Cocinar")
+		assert(not character.utensils.visible)
 		character.free()
 		print("FACE_OK ",i)
 	Actor.materials.clear()

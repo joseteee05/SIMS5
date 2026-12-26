@@ -21,6 +21,9 @@ check() {
 check assets "Godot Engine" --import
 check simulation "SIM OK" --script ../tests/life.gd
 check systems "NEEDS_OK" --script ../tests/systems.gd
+check kitchen "KITCHEN_OK" --script ../tests/kitchen.gd
+check preferences "PREFERENCES_OK" --script ../tests/preferences.gd
+check pets "PET_CARE_OK" --script ../tests/pets.gd
 check mobile "MOBILE_OK" --script ../tests/mobile.gd
 check inventory "INVENTORY_OK" --script ../tests/content.gd
 check faces "EXPRESSION_OK" --script ../tests/faces.gd

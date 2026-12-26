@@ -3,6 +3,10 @@ const Atlas=preload("atlas.gd")
 const D=preload("data.gd")
 const Archive=preload("archive.gd")
 const Decor=preload("interior.gd")
+const Kitchen=preload("kitchen.gd")
+var cook_station={}
+var pet_id=0
+var kitchen_panel
 const sections=["Foto","Ficha","Teléfono","Mensajes","Banco","Redes","Guardar","Cargar","Mundos","Portada","Menú","Hogar","Acciones","Mapa","Solar","Personaje","Profesión","Universidad","Habilidades","Contactos","Contacto","Negocios","Mascotas","Viajes","Agenda","Diario","Construir","Ajustes","Créditos"]
 var page=""
 var hud
@@ -134,7 +138,7 @@ func refresh():
 	widgets.sky.texture=Icons.get_icon("Nubes" if l.s.weather else ("Sol" if l.hour() in range(6,20) else "Luna"))
 	widgets.clock.text=weekday.left(3)+"  "+l.now()
 	widgets.head.tooltip_text=p.name+"   ·   "+l.mood(p)+"   ·   Ver ficha"
-	widgets.task.text=p.tasks[0].verb+"  ·  "+str(p.tasks[0].left)+" min" if p.tasks else "Acciones"
+	widgets.task.text=("Cocinar" if p.tasks[0].has("recipe") else p.tasks[0].verb)+"  ·  "+str(p.tasks[0].left)+" min" if p.tasks else "Acciones"
 	widgets.task.tooltip_text=widgets.task.text+"   ·   Ver cola"
 	for n in widgets.bars:
 		var pair=widgets.bars[n]
@@ -204,7 +208,13 @@ func cmd(title,cb):
 	btn.alignment=HORIZONTAL_ALIGNMENT_LEFT
 	return btn
 func go(title): cmd(title,g.screen.bind(title))
+func recipes(station={}):
+	cook_station=g.default_station() if station.is_empty() else station
+	g.screen("Recetario")
 func executed(verb,target=-1):
+	if verb=="Cocinar":
+		recipes()
+		return
 	l.action(verb,target)
 	g.screen("")
 func hint(title):
@@ -221,6 +231,7 @@ func show_screen(id):
 		overlay.queue_free()
 		overlay=null
 	page=id
+	kitchen_panel=null
 	if page=="":
 		hud_init()
 		return
@@ -242,6 +253,12 @@ func show_screen(id):
 	if id=="Foto":
 		bg.hide()
 		camera_controls()
+		return
+	if id=="Recetario":
+		bg.material=ShaderMaterial.new()
+		bg.material.shader=preload("mobile_blur.gdshader")
+		kitchen_panel=preload("recipe_panel.gd").new()
+		kitchen_panel.build(self)
 		return
 	if id=="Teléfono":
 		bg.material=ShaderMaterial.new()
@@ -275,7 +292,10 @@ func show_screen(id):
 			cmd("Guardar y salir",quit_game)
 		"Acciones":
 			hint(p.name+"   ·   "+l.mood(p))
-			for j in p.tasks.size(): cmd("Cancelar   ·   "+p.tasks[j].verb,cancel.bind(j))
+			for j in p.tasks.size():
+				var t=p.tasks[j]
+				var title=Kitchen.recipes()[t.recipe].name if t.has("recipe") else t.verb
+				cmd("Cancelar   ·   "+title,cancel.bind(j))
 			for item in ["Comer","Dormir","Ducharse","Usar el baño","Bailar","Descansar","Meditar","Cocinar","Estudiar","Trabajar"]: cmd(item,executed.bind(item))
 			go("Profesión")
 			go("Habilidades")
@@ -283,6 +303,7 @@ func show_screen(id):
 			hint("Familia "+h.surname+"   ·   "+str(h.money)+" €")
 			cmd("Ver vivienda",g.inside.bind(h.lot))
 			for i in h.members: cmd(l.s.people[i].name+"   ·   "+str(l.s.people[i].age)+" años",l.switch_to.bind(i))
+			cmd("Recetario y despensa",recipes)
 			for entry in ["Personaje","Diario","Mascotas","Otros hogares"]: go(entry)
 		"Otros hogares":
 			for family in l.s.homes: cmd("%s  /  %s  ·  %d"%( [family.surname,Atlas.WORLDS[family.world],family.id+1]),l.switch_to.bind(family.members[0]))
@@ -508,14 +529,9 @@ func extra(id,h,p):
 				g.screen(page))
 			hint("Contratación 100 €. Reposición 80 €. Publicidad 70 €. Cada turno dura nueve horas.")
 		"Mascotas":
-			for pet in h.pets:
-				hint("%s  ·  %s  ·  Comida %d  ·  Vínculo %d"%[pet.name,pet.species,pet.food,pet.link])
-				cmd("Alimentar y jugar  ·  6 €",feed.bind(pet))
-			var name_field=input_field("","Nombre de la mascota")
-			var species=select(pane,D.PETS)
-			cmd("Adoptar  ·  85 €",func():
-				if l.adopt(species.selected,name_field.text):
-					g.screen(page))
+			pets_page(h,p)
+		"Refugio":
+			shelter(h)
 		"Construir":
 			if not g.room:
 				if h.world==l.world(): cmd("Entrar en mi vivienda",prepare_build.bind(h.lot))
@@ -546,16 +562,15 @@ func extra(id,h,p):
 		"Ajustes":
 			cmd("Pantalla completa / ventana",g.fullscreen)
 			hint("Calidad gráfica")
-			var quality=select(pane,["Baja","Media","Alta"],2 if g.env.ssao_enabled else (1 if g.sun.shadow_enabled else 0))
-			quality.item_selected.connect(func(i):
-				g.env.ssao_enabled=i==2
-				g.env.ssr_enabled=i==2
-				g.sun.shadow_enabled=i>0
-				g.get_viewport().scaling_3d_scale=[0.6,0.82,1.0][i])
+			var prefs=g.preferences
+			var quality=select(pane,["Baja","Media","Alta"],prefs.quality)
+			quality.item_selected.connect(prefs.change_quality.bind(g))
+			if RenderingServer.get_current_rendering_method()=="gl_compatibility":
+				hint("Compatibilidad · OpenGL sin reflejos en pantalla ni desenfoque de lente.")
 			hint("Música")
-			slider(0,1,db_to_linear(g.music.volume_db),0.01).value_changed.connect(func(v): g.music.volume_db=linear_to_db(v))
+			slider(0,1,prefs.music,0.01).value_changed.connect(prefs.change_volume.bind("music",g))
 			hint("Sonidos de interfaz")
-			slider(0,1,db_to_linear(g.chime.volume_db),0.01).value_changed.connect(func(v): g.chime.volume_db=linear_to_db(v))
+			slider(0,1,prefs.effects,0.01).value_changed.connect(prefs.change_volume.bind("effects",g))
 			cmd("Autonomía   ·   "+("Sí" if l.s.autonomy else "No"),toggle.bind("autonomy"))
 			cmd("Envejecimiento   ·   "+("Sí" if l.s.aging else "No"),toggle.bind("aging"))
 			hint("Duración de la estación")
@@ -747,13 +762,16 @@ func camera_controls():
 	icon_button(head,"",g.screen.bind(""),"Cerrar").tooltip_text="Volver a la partida"
 	separator(layout)
 	adjust(layout,"Campo de visión","°",22,86,g.cam.fov,1,func(v): g.cam.fov=v)
-	var focus=adjust(layout,"Enfoque"," m",.5,100,g.lens_distance,.05,func(v):
-		g.lens_distance=v
-		g.focus_lens())
-	icon_button(layout,"Enfocar el centro de giro",func(): focus.value=g.distance,"Personaje")
-	adjust(layout,"Desenfoque"," %",0,100,g.bokeh*500,1,func(v):
-		g.bokeh=v*.002
-		g.focus_lens())
+	if RenderingServer.get_current_rendering_method()=="gl_compatibility":
+		text_in(layout,"Desenfoque desactivado en Compatibilidad",14,MID)
+	else:
+		var focus=adjust(layout,"Enfoque"," m",.5,100,g.lens_distance,.05,func(v):
+			g.lens_distance=v
+			g.focus_lens())
+		icon_button(layout,"Enfocar el centro de giro",func(): focus.value=g.distance,"Personaje")
+		adjust(layout,"Desenfoque"," %",0,100,g.bokeh*500,1,func(v):
+			g.bokeh=v*.002
+			g.focus_lens())
 	adjust(layout,"Exposición"," EV",-2.,2.,0.,.1,func(v): g.cam.attributes.exposure_multiplier=pow(2,v))
 	separator(layout)
 	icon_button(layout,"Mostrar u ocultar guías",func(): grid.visible=not grid.visible,"Mapa")
@@ -771,3 +789,67 @@ func adjust(parent,title,units,lo,hi,value,step,callback):
 		amount.text=str(snappedf(v,.01))+units
 		callback.call(v))
 	return input
+
+func pets_page(h,p):
+	l.Pets.ensure(h)
+	if h.pets:
+		pet_id=clampi(pet_id,0,h.pets.size()-1)
+		var names=h.pets.map(func(a): return a.name+"  ·  "+a.species)
+		var selector=select(pane,names,pet_id)
+		selector.item_selected.connect(func(i):
+			pet_id=i
+			g.screen(page))
+		var pet=h.pets[pet_id]
+		var badge=l.Pets.TRAITS[pet.trait]+"  ·  "+l.Pets.COATS[pet.coat]
+		hint(badge+"  ·  Vínculo contigo "+str(pet.bonds.get(p.id,0)))
+		for entry in [["Comida",pet.food],["Salud",pet.health],["Energía",pet.energy],["Diversión",pet.fun],["Aprendizaje",pet.training]]:
+			var row=container(pane,true,9)
+			text_in(row,entry[0],15,INK,122)
+			var bar=meter(row,174,10)
+			bar.value=entry[1]
+			bar.add_theme_stylebox_override("fill",style("ec9163" if entry[1]<25 else MINT,6,0))
+			text_in(row,str(entry[1]),14,MID)
+		if pet.health<35: hint("Está enfermo. Pide una consulta veterinaria.")
+		if pet.training>=30:
+			hint("Trucos · "+", ".join(l.Pets.TRICKS[D.PETS.find(pet.species)].slice(0,pet.training/30)))
+		if pet.due>=0: hint("Se espera una cría en %d horas"%ceili((pet.due-l.s.time)/60.))
+		icon_button(pane,"Ver a "+pet.name,g.see_pet.bind(pet_id),"Foto",true)
+		var care=container(pane,true,7)
+		button(care,"Alimentar · 6 €",feed.bind(pet),SOFT,INK,181)
+		button(care,"Jugar",pet_activity.bind(pet,0),SOFT,INK,181).disabled=not l.Pets.authorize(pet,0)
+		var pair=container(pane,true,7)
+		button(pair,"Entrenar",pet_activity.bind(pet,1),SOFT,INK,181).disabled=not l.Pets.authorize(pet,1)
+		button(pair,"Descansar",pet_activity.bind(pet,4),SOFT,INK,181)
+		if pet.species in ["Perro","Gato","Conejo"]:
+			cmd("Pasear por el parque",pet_activity.bind(pet,2)).disabled=not l.Pets.authorize(pet,2)
+		cmd("Consulta veterinaria  ·  45 €",pet_activity.bind(pet,3))
+		for other_pet in h.pets:
+			if l.Pets.available(h)>0 and l.Pets.can_pair(pet,other_pet,l.s.time): cmd("Tener una cría con "+other_pet.name,breed.bind(pet,other_pet))
+		separator(pane)
+	else:
+		hint("Adopta un compañero en el refugio. Los peces y hámsteres se pueden ver en la vivienda.")
+	icon_button(pane,"Refugio  ·  %d de 8"%(8-l.Pets.available(h)),g.screen.bind("Refugio"),"Hogar",true)
+func shelter(h):
+	hint("Adopción  ·  85 €   /   Presupuesto "+str(h.money)+" €")
+	var name_field=input_field("","Nombre de la mascota")
+	name_field.max_length=24
+	var species=select(pane,D.PETS)
+	hint("Personalidad")
+	var temper=select(pane,l.Pets.TRAITS)
+	hint("Color")
+	var coat=select(pane,l.Pets.COATS)
+	hint("El carácter determina cómo aprende, juega y se relaciona. Los peces y hámsteres viven en casa.")
+	icon_button(pane,"Adoptar",func():
+		if name_field.text.strip_edges().is_empty(): l.tell("Elige un nombre")
+		elif l.adopt(species.selected,name_field.text,temper.selected,coat.selected):
+			pet_id=h.pets.size()-1
+			g.refresh_pets()
+			g.screen("Mascotas"),"Hogar",true)
+	cmd("Volver",g.screen.bind("Mascotas"))
+func pet_activity(pet,k):
+	if l.Pets.schedule(l,pet,k):
+		if k==2 and g.room: g.outside()
+		g.screen("")
+func breed(pet,mate):
+	if l.Pets.pair(l,pet,mate): g.screen(page)
+	else: l.tell("Falta espacio en el hogar")

@@ -23,7 +23,7 @@ Cada fila resume un apartado del encargo. El criterio pendiente es una condició
 | 17 | Vacaciones | Viaje individual y de grupo con gastos y regreso | Alojamientos, excursiones y gestión de propiedades vacacionales |
 | 18 | Profesiones | 30 turnos configurados y cálculo de salarios y ascensos | Jornadas activas, entrevistas, vacaciones y objetivos específicos |
 | 19 | Habilidades | 23 habilidades con niveles hasta 10 | Recompensas e interacciones por nivel en cada actividad |
-| 20 | Mascotas | 6 especies con adopción, comida y vínculo | Modelos, desplazamientos, comportamiento, cuidados y animaciones |
+| 20 | Mascotas | 6 especies con modelos, cuidados y vínculos individuales | Navegación autónoma, clínica visitable, interacciones y animaciones específicas de cada truco |
 | 21 | Estaciones | Estaciones configurables, clima, lluvia, nieve y niebla | Efectos locales, entorno y reacciones de personajes y vegetación |
 | 22 | Calendario | Agenda, paso de días y eventos | Celebraciones con reglas y contenido específico |
 | 23 | Transporte | Una berlina propia y circulación ambiental | 50 modelos, propiedad, conducción, transporte público y rutas |
@@ -40,12 +40,12 @@ Cada fila resume un apartado del encargo. El criterio pendiente es una condició
 | 34 | Carga | Cambio de ciudad y apertura de partidas | Progreso real, transiciones, ilustraciones y música por mundo |
 | 35 | Guardado | Validación, migración, ranuras, autoguardado y respaldo | Persistencia de cada sistema añadido y pruebas de actualización e interrupción |
 | 36 | Idiomas | Juego en español e instalador con siete idiomas para páginas estándar | Catálogo completo de cadenas y control de calidad en siete idiomas |
-| 37 | Contenido | Recuento detallado en [Estado](ESTADO.md) | Cubrir todos los mínimos, incluidas 100 familias diseñadas, 300 NPC, 500 prendas y 150 recetas |
+| 37 | Contenido | Recuento detallado en [Estado](ESTADO.md) | Cubrir todos los mínimos, incluidas 100 familias diseñadas, 300 NPC, 500 prendas y animaciones de cocina |
 | 38 | Mods | Recursos y lógica separados por módulos | Carga, compatibilidad, gestor y guía para autores |
 | 39 | Arquitectura | Separación de escena, simulación, catálogo, guardado, cámara y navegación | Interfaces estables y cobertura de cada módulo |
 | 40 | Rendimiento | Instancias, LOD, cachés y tres perfiles de calidad | Medir memoria, fluidez, streaming y espacio en equipos objetivo |
-| 41 | Instalador | NSIS por usuario, menú Inicio, escritorio y desinstalación | Verificar dependencias, actualizaciones, idiomas y espacio en Windows real |
-| 42 | Control de calidad | Pruebas automáticas de lógica y escena y comprobaciones en Wine | Sesiones completas, regresiones, rendimiento y estabilidad en Windows |
+| 41 | Instalador | NSIS por usuario, escritorio, menú Inicio con tres modos gráficos y desinstalación | Verificar dependencias, actualizaciones, idiomas y espacio en Windows real |
+| 42 | Control de calidad | Pruebas automáticas en Linux, Wine y Windows Server 2025 sin ventana | Sesiones completas, regresiones, rendimiento y estabilidad en Windows |
 | 43 | Entrega | Código, recursos, documentación y capturas de desarrollo | Entregar solo la versión definitiva comprobada con instalador descargable |
 
 ## Auditoría del contenido inicial
@@ -64,9 +64,9 @@ El comando `godot --headless --path game --script ../tests/content.gd` examina l
 | Profesiones | 30 | 30 definiciones con turnos. Faltan las actividades específicas |
 | Tipos de negocio | 20 | 20 definiciones que comparten lógica |
 | Habilidades | 23 | 23 progresiones de nivel |
-| Recetas | 150 | Sin recetas individualizadas. La acción de cocinar es general |
+| Recetas | 150 | 150 nombres únicos, 10 categorías, niveles, ingredientes, costes, tiempo, calidad y raciones. Las animaciones son compartidas |
 | Vehículos | 50 | Una berlina. Las pinturas comparten geometría |
 | Pistas musicales | 60 | 3 piezas cortas. Ventanas dura 21,57 s, Planos dura 18,64 s y Azotea dura 15,48 s |
 | Emisoras | 10 | Sin emisoras programadas |
-| Mascotas | Varias especies | 6 tipos registrados, con simulación parcial y sin modelos en la escena |
+| Mascotas | Varias especies | 6 especies con modelos animados y simulación parcial. Peces y hámsteres se ven en la vivienda |
 | Animaciones e interacciones | Cientos | Falta el inventario de secuencias diferenciadas y verificadas. Los controles faciales se miden por separado |

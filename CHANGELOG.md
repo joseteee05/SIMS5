@@ -20,3 +20,12 @@
 - Se añadieron superficies de pelo modeladas sobre el esqueleto, una paleta para el tejido de punto, iris con reflejos y un tratamiento de piel específico para el retrato y la escena 3D.
 - La cámara del editor usa luz de contorno y una ligera rotación de cabeza. Los escaparates de los comercios tienen capas de profundidad. Las terrazas de cafetería muestran jardineras, costuras y varillas bajo la sombrilla.
 - Se incorporaron comprobaciones del instalador en Windows Server 2025 y una prueba de la señal de salida del menú con los datos exportados.
+
+## Cocina, animales y luz exterior
+
+- Se añadieron 150 recetas con niveles, ingredientes, despensa, conservación, calidad y raciones compartidas por el hogar.
+- El refugio permite adoptar seis especies, elegir su aspecto y personalidad, cuidarlas, entrenarlas y consultar el vínculo con cada miembro de la familia.
+- Se modelaron los animales con pelaje, animaciones y una cámara que sigue al ejemplar seleccionado.
+- Se ajustaron los reflejos de los ojos, la piel y la luz de día. El menú Inicio incluye un acceso adicional de compatibilidad OpenGL.
+- La tecla R conserva el giro de los objetos durante la construcción y permite abrir el recetario durante la partida.
+- La mano sigue la cuchara al remover la comida en los fogones. La calidad gráfica, la pantalla completa y los volúmenes se conservan al reiniciar.

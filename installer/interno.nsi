@@ -44,6 +44,7 @@ Section "SIMS 5" Game
   CreateDirectory "$SMPROGRAMS\SIMS 5"
   CreateShortcut "$SMPROGRAMS\SIMS 5\SIMS 5.lnk" "$INSTDIR\SIMS5.exe" "" "$INSTDIR\Brisa.ico"
   CreateShortcut "$SMPROGRAMS\SIMS 5\Vulkan.lnk" "$INSTDIR\SIMS5.exe" "--rendering-driver vulkan" "$INSTDIR\Brisa.ico"
+  CreateShortcut "$SMPROGRAMS\SIMS 5\Compatibilidad.lnk" "$INSTDIR\SIMS5.exe" "--rendering-method gl_compatibility --rendering-driver opengl3" "$INSTDIR\Brisa.ico"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\BrisaSIMS5" "DisplayName" "SIMS 5 · Pruebas internas"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\BrisaSIMS5" "UninstallString" '"$INSTDIR\Uninstall.exe"'
 SectionEnd
@@ -54,6 +55,7 @@ Section "Uninstall"
   Delete "$DESKTOP\SIMS 5.lnk"
   Delete "$SMPROGRAMS\SIMS 5\SIMS 5.lnk"
   Delete "$SMPROGRAMS\SIMS 5\Vulkan.lnk"
+  Delete "$SMPROGRAMS\SIMS 5\Compatibilidad.lnk"
   RMDir "$SMPROGRAMS\SIMS 5"
   Delete "$INSTDIR\SIMS5.exe"
   Delete "$INSTDIR\SIMS5.pck"

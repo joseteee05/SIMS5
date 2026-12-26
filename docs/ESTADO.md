@@ -18,10 +18,10 @@ Quedan por mejorar la variedad arquitectónica, la luz indirecta, los interiores
 | Construcción | 48 entradas con descripción, precio, búsqueda, filtros, giro, previsualización, anclaje, deshacer y rehacer | 1.000 objetos, herramientas de parcela, plantas, tejados, validación completa de colisiones, circulación interior y adaptación del mobiliario |
 | Trabajo y estudio | 30 profesiones con turnos y pagos, 23 habilidades y 13 titulaciones con créditos | Profesiones activas, centros especializados, clases, ramas, minijuegos y progresión diferenciada |
 | Comercio | 20 tipos con lógica común de inventario, plantilla, demanda, precio y horario | Locales y servicios gestionables con flujos específicos por tipo, personal individualizado y clientes presenciales |
-| Animales | 6 especies en la interfaz con adopción, alimentación y vínculo | Modelado, desplazamiento, cuidados, comportamiento y animación de los animales |
+| Animales | 6 especies con modelos animados, adopción, alimentación, necesidades, entrenamiento, vínculo individual, paseos, consulta veterinaria y crías | Navegación independiente con obstáculos, más especies, interacción física y visita al veterinario en un edificio propio |
 | Transporte | Un automóvil propio con variantes de pintura y circulación ambiental | 50 modelos distintos, tráfico simulado, transporte público, propiedad y conducción |
 | Móvil | Doce accesos, mensajes diferidos, publicaciones y reacciones, consultas y traspasos de ahorro | Transporte, reservas, compras completas y servicios por dispositivo |
-| Cocina | Acciones de cocinar y comer | 150 recetas, ingredientes, elaboración y resultados diferenciados |
+| Cocina | 150 recetas en 10 categorías con ingredientes, niveles, costes, tiempo, calidad, despensa y raciones con caducidad | Utensilios y platos modelados por receta, elaboración por etapas y comidas familiares |
 | Audio | Tres temas instrumentales propios y sonido de interfaz | 60 pistas, 10 emisoras, voces, ambientes y efectos sincronizados |
 | Idiomas | Juego en español. El instalador ofrece siete idiomas para sus páginas estándar | Localización completa del juego, los textos propios del instalador y los manuales |
 | Extensiones | El código y los recursos están organizados en módulos | Formato de contenido personalizado, carpeta Mods, gestor, validación y documentación externa |
@@ -34,4 +34,4 @@ Se necesitan ciclos vitales completos, genética, nacimiento y fallecimiento, di
 
 ## Condiciones para publicar
 
-El proceso de exportación genera un paquete de pruebas local. Faltan pruebas en Windows real, una matriz de hardware con Direct3D 12 y Vulkan, comprobaciones de accesibilidad y localización, sesiones prolongadas de estabilidad, mediciones de memoria y tiempo por fotograma y pruebas de actualización del instalador. También falta validar las dependencias de ejecución, los requisitos del equipo, el nombre comercial y las licencias para distribución. Los resultados internos no autorizan la publicación de una versión incompleta.
+El proceso de exportación genera un paquete de pruebas local. Se ha probado la instalación silenciosa en Windows Server 2025. Faltan sesiones interactivas en Windows, una matriz de hardware con Direct3D 12 y Vulkan, comprobaciones de accesibilidad y localización, sesiones prolongadas de estabilidad, mediciones de memoria y tiempo por fotograma y pruebas de actualización del instalador. También falta validar las dependencias de ejecución, los requisitos del equipo, el nombre comercial y las licencias para distribución. Los resultados internos no autorizan la publicación de una versión incompleta.

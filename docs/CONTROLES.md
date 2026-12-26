@@ -22,14 +22,21 @@
 | Espacio | Pausar o reanudar a velocidad normal |
 | 1, 2 y 3 | Velocidades de 1×, 4× y 12× |
 | Mayús al colocar | Ajuste fino de la posición en pasos de un centímetro |
-| B y R | Abrir construcción y girar la pieza en pasos de 90 grados |
+| B | Abrir construcción |
+| R | Abrir el recetario o girar 90 grados cuando se está colocando un mueble |
 | Ctrl+Z y Ctrl+Y | Deshacer y rehacer colocaciones dentro de la estancia |
 | F5 | Guardar en la ranura manual activa |
 | F11 | Alternar ventana y pantalla completa |
 | F12 | Guardar una captura PNG sin interfaz |
 | Esc | Cancelar la colocación, cerrar el panel, salir del interior o abrir el menú, según el contexto |
 
-Las ventanas de gestión pausan el avance de la simulación. Para utilizar los atajos de la partida, cierra el panel abierto. El ajuste gráfico **Alta** activa sombras, oclusión ambiental y reflejos en pantalla. **Media** mantiene las sombras y reduce la resolución 3D. **Baja** reduce también las sombras. Los ajustes de imagen y volumen solo duran la sesión actual.
+Las ventanas de gestión pausan el avance de la simulación. Para utilizar los atajos de la partida, cierra el panel abierto. El ajuste gráfico **Alta** activa sombras, oclusión ambiental y reflejos en pantalla. **Media** mantiene las sombras y reduce la resolución 3D. **Baja** reduce también las sombras. El juego recuerda la calidad gráfica, la pantalla completa y los volúmenes de música y efectos en `preferencias.cfg` al cerrar Ajustes o salir del juego. En el modo Compatibilidad se prescinde del desenfoque de lente, la oclusión ambiental y los reflejos en pantalla.
+
+## Cocina y mascotas
+
+Pulsa **R** o usa **Hogar → Recetario y despensa**. Puedes elegir los fogones con el ratón. Filtra por categoría, nombre o ingrediente. Cada receta exige un nivel de Cocina o Repostería. El precio de cocinar cubre los ingredientes que faltan. Se cobra al terminar. Comprar tres tandas sí descuenta el importe al instante. La primera ración se come al cocinar y el resto va a la nevera. Abre **Despensa** para consultar las existencias, la calidad y las horas restantes o comer una ración. Los platos se conservan uno o tres días según la categoría.
+
+En **Hogar → Mascotas → Refugio** introduce un nombre y elige especie, personalidad y color. Adoptar cuesta 85 €. Elige la mascota en el panel para alimentarla, jugar, entrenarla, darle descanso o pedir una consulta. Perros, gatos y conejos también pueden salir a pasear. **Ver a** centra la cámara en el animal y **F** vuelve al personaje. Los peces y los hámsteres se ven en casa. Una cría ocupa una de las ocho plazas desde el comienzo de la espera de dos días. El parentesco, la edad, el vínculo, el estado de salud y la alimentación influyen en la posibilidad de tener crías.
 
 ## Decorar una estancia
 

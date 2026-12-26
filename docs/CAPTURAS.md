@@ -2,6 +2,21 @@
 
 Las imágenes se han capturado directamente en Godot a 1440 × 810. El recorrido de prueba fija las cámaras y las horas para poder comparar los cambios. Representan trabajo en curso.
 
+## Vida cotidiana
+
+Capturas de desarrollo en Linux con el modo Compatibilidad de Godot y Mesa por software. Las dos vistas de los fogones corresponden a una misma acción de cocina desde ángulos distintos. En las fotos de Nilo y Sombra se fijaron las posiciones de los animales para comparar materiales y comprobar el encuadre. Las capturas anteriores de Vulkan se conservan más abajo.
+
+| Personajes y acciones | Detalle |
+| --- | --- |
+| [![Rostro en el editor](capturas/55-Rostro.png)](capturas/55-Rostro.png) | [![Luz del barrio](capturas/57-Calle.png)](capturas/57-Calle.png) |
+| [![Rasgos de perfil](capturas/56-Perfil.png)](capturas/56-Perfil.png) | [![Retrato sin interfaz](capturas/58-Retrato.png)](capturas/58-Retrato.png) |
+| [![Recetario](capturas/59-Recetario.png)](capturas/59-Recetario.png) | [![Postres](capturas/60-Postres.png)](capturas/60-Postres.png) |
+| [![Llegada a la cocina](capturas/66-Fogones.png)](capturas/66-Fogones.png) | [![Preparación del plato](capturas/67-Fogones.png)](capturas/67-Fogones.png) |
+| [![Perro y gato](capturas/61-Compania.png)](capturas/61-Compania.png) | [![Nilo](capturas/62-Nilo.png)](capturas/62-Nilo.png) |
+| [![Cuidados](capturas/63-Mascotas.png)](capturas/63-Mascotas.png) | [![Refugio](capturas/64-Refugio.png)](capturas/64-Refugio.png) |
+
+[Ver el acuario de casa](capturas/65-Acuario.png)
+
 ## Editor y modo vivir
 
 La serie `--faces` muestra el modelo vestido en el editor, la misma persona en Greenvale y el modo de fotografía sin interfaz. La prueba se hizo en Linux con Vulkan por software. El cierre posterior a estas capturas está en investigación.

@@ -2,7 +2,9 @@
 
 Simulador independiente de vida en 3D para Windows x64, en desarrollo interno. El proyecto es original y carece de afiliación con Electronic Arts o Maxis. La versión 1.0 sigue pendiente. Los binarios de prueba y las partidas quedan fuera del repositorio.
 
-El programa usa Godot 4.7.2 con Forward+. En Windows se solicita Direct3D 12 con Vulkan como alternativa. La visualización de desarrollo se comprobó con Vulkan por software.
+El programa usa Godot 4.7.2 con Forward+. En Windows se solicita Direct3D 12 con Vulkan como alternativa. El menú Inicio ofrece también **Compatibilidad** con OpenGL.
+
+En una partida, abre el recetario con **R** o selecciona **Hogar → Mascotas → Refugio** para adoptar. Consulta las [capturas recientes](docs/CAPTURAS.md) y la [guía de controles](docs/CONTROLES.md).
 
 ## Documentación
 
