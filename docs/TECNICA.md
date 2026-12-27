@@ -86,9 +86,13 @@ Las cinco dimensiones de edición son pómulos, nariz, labios, mandíbula y ojos
 
 El generador de modelos añade 26 mechones de sección elíptica con extremos afinados al peinado largo. Su geometría sigue el hueso de la cabeza. No se simulan colisiones de cada mechón. Las caras comparten un atlas de textura para el color de la piel y los matices de mejillas y labios. La escena usa dispersión subsuperficial y el retrato del panel tiene una variante compatible con fondo transparente. El iris se calcula sobre la malla de cada ojo. La camiseta de punto tiene una paleta propia. Las capas de los escaparates simulan profundidad al moverse frente al cristal.
 
+La chaqueta se adapta a los dos esqueletos base mediante `tools/dress.py`. La bufanda de `scarf.gd` se genera con dos vueltas de tejido y se ancla a la parte superior de la columna. Sigue los huesos del torso sin simular la colisión del tejido con el pelo.
+
 ## Ciclo solar, nubes y precipitación
 
 `climate.gd` calcula el tiempo de cada mundo a partir de la fecha y la duración de las estaciones sin alterar el generador de la población. La previsión, los viajes y la simulación comparten ese cálculo. `atmosphere.gd` controla el cielo, la iluminación y las partículas. El cielo combina una panorámica HDR con ruido continuo en otra capa. El movimiento de las nubes sigue el reloj de la simulación. La niebla volumétrica se limita al modo Forward+ en calidad alta durante la bruma o el crepúsculo.
+
+`snow.gd` integra las últimas 48 horas de precipitación, viento, temperatura y luz por intervalos horarios. Calcula un espesor medio por ciudad de hasta 16 cm. El pavimento y las cubiertas inclinadas mezclan las texturas de nieve por posición en el mundo. Las marcas de rueda siguen la geometría de los carriles y no registran cada vehículo.
 
 Con suelo mojado, la calidad alta activa una cámara reflejada respecto a un plano horizontal medio. No se incluyen las capas del suelo, el agua, la lluvia ni la interfaz. El tamaño se limita a media resolución y un máximo de 880 píxeles de ancho. Con cámara inmóvil la actualización se espacia a intervalos de 85 ms. El plano aproxima la diferencia de altura entre aceras y calzada. Los materiales usan humedad y rugosidad en los tres perfiles.
 

@@ -46,6 +46,25 @@ func run():
 		a.set_freckles(0.)
 		assert(a.complexion.get_shader_parameter("freckles")==0.)
 		a.free()
+	var local=sim.s.people[1]
+	var winter=W.for_season(local,0,3)
+	assert(winter.suit==4 and winter.shoe==2 and winter.occasion==7)
+	assert(not local.has("occasion") and is_same(W.for_season(local,1,3),local))
+	assert(is_same(W.for_season(local,0,2),local) and is_same(W.for_season(p,1,3),p))
+	for style in Actor.MODELS.size():
+		var a=Actor.new()
+		root.add_child(a)
+		var d=p.duplicate(true)
+		d.style=style
+		W.wear(d,7)
+		assert(d.suit==4 and d.shoe==2)
+		a.dress(d)
+		var anchor=a.rig.get_node("Scarf")
+		assert(anchor.bone_idx==a.rig.find_bone("spine_03"))
+		assert(anchor.get_child(0).mesh.get_surface_count()==1)
+		assert(a.rig.has_node("Suit4") and a.rig.has_node("Foot2"))
+		a.free()
+	print("SCARF_OK COAT_FIT_OK")
 	for sex in [0,1]:
 		var pieces=Actor.templates["closet_female" if sex else "closet_male"]
 		var shapes={}

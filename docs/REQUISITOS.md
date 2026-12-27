@@ -60,7 +60,7 @@ El comando `godot --headless --path game --script ../tests/content.gd` examina l
 | Familias prediseñadas | 100 | 100 hogares generados que comparten 28 direcciones. Pendiente el diseño individual |
 | Personajes no activos | 300 | 299 residentes al margen del personaje activo |
 | Mobiliario y decoración | 1.000 | 48 entradas del catálogo pendientes de aceptación individual |
-| Prendas y accesorios | 500 | 12 conjuntos completos y 3 modelos de calzado. Los seis acabados de calzado no cuentan como modelos adicionales. Falta separar cada prenda |
+| Prendas y accesorios | 500 | 12 conjuntos completos, 3 modelos de calzado y 1 bufanda. La chaqueta compartida cuenta una sola vez. Los seis acabados de calzado no cuentan como modelos adicionales. Falta separar cada prenda |
 | Profesiones | 30 | 30 definiciones con turnos. Faltan las actividades específicas |
 | Tipos de negocio | 20 | 20 definiciones que comparten lógica |
 | Habilidades | 23 | 23 progresiones de nivel |

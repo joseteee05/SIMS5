@@ -321,7 +321,7 @@ func tick():
 		if t.path:
 			var weather=condition(p.world)
 			budget*=Climate.WALKING[weather]
-			if s.time%10==0: Climate.expose(p,weather)
+			if s.time%10==0: Climate.expose(p,weather,Wardrobe.auto_coat(p,s.active,season()))
 		while t.path.size()>0 and budget>0:
 			var dest=t.path[0]
 			var dist=p.pos.distance_to(dest)

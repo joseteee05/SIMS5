@@ -2,6 +2,16 @@
 
 Imágenes reales de desarrollo tomadas durante las pruebas. Las de Godot en Linux miden 1440 × 810. Las series de Windows de las revisiones `dc5655c`, `9e9aeab` y `0bfea17` miden 1280 × 720.
 
+## Vestuario de invierno en Pinewood
+
+[![Chaqueta y bufanda en la calle](capturas/103-Bufanda.png)](capturas/103-Bufanda.png)
+
+| [Editor de ropa](capturas/102-Abrigo.png) | [Previsión de nieve](capturas/104-Invierno.png) |
+| --- | --- |
+| ![Conjunto de invierno](capturas/102-Abrigo.png) | ![Vecinos de Pinewood](capturas/104-Invierno.png) |
+
+Estas tres capturas de OpenGL en Linux se tomaron durante el ajuste de las prendas, antes del cálculo de espesor.
+
 ## Estaciones, calles y previsión
 
 Imágenes del recorrido `tools/weather.gd` en Godot con OpenGL por software. Las dos primeras usan la misma posición de cámara y distintas horas de la simulación.

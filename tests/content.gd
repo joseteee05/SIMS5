@@ -30,7 +30,12 @@ func _init():
 		if p.alive and p.id!=l.s.active: others+=1
 	print("WORLDS ",distinct(Atlas.WORLDS)," DISTRICTS ",districts," PLOTS ",plots)
 	print("GENERATED_HOUSEHOLDS ",l.s.homes.size()," UNIQUE_ADDRESSES ",housing.size()," NON_ACTIVE ",others)
-	print("CATALOG_ENTRIES ",distinct(Catalog.ITEMS)," BASE_MODELS ",distinct(Actor.MODELS)," OUTFITS ",distinct(Actor.Wardrobe.SUITS[0])+distinct(Actor.Wardrobe.SUITS[1])," CUTS ",distinct(Actor.Wardrobe.CUTS))
+	var outfits={}
+	for fits in Actor.Wardrobe.SUITS:
+		distinct(fits)
+		for name in fits: outfits[name]=true
+	assert(outfits.size()==12)
+	print("CATALOG_ENTRIES ",distinct(Catalog.ITEMS)," BASE_MODELS ",distinct(Actor.MODELS)," OUTFITS ",outfits.size()," CUTS ",distinct(Actor.Wardrobe.CUTS))
 	print("JOB_DEFINITIONS ",distinct(D.JOBS)," BUSINESS_DEFINITIONS ",distinct(D.FIRMS)," SKILLS ",distinct(D.SKILLS)," SPECIES ",distinct(D.PETS))
 	for song in ["ventanas","planos","azotea"]:
 		var music=load("res://audio/"+song+".ogg")

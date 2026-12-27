@@ -14,6 +14,8 @@ El calendario de cada mundo determina sus frentes de cuatro horas. La intensidad
 
 La previsión se puede consultar desde el reloj y el teléfono. Los desplazamientos a pie bajo lluvia, nieve, calor extremo y granizo afectan al bienestar o a la energía. Los personajes autónomos pueden buscar refugio en lugar de pasear. Falta integrar los cultivos, la acumulación gradual de nieve, los pararrayos y el confort térmico de las viviendas.
 
+El espesor de la nieve condiciona el tráfico, las hojas y la cobertura del pavimento, la hierba y los tejados inclinados. Los residentes sin conjuntos propios de las cuatro ciudades frías llevan chaqueta, botas y bufanda en invierno. El personaje activo conserva el control del vestuario. Faltan pisadas, acumulación volumétrica y la regulación del calor en interiores.
+
 ## Vida dentro de la vivienda
 
 Los clics en el suelo permiten caminar por las habitaciones. Las rutas evitan obstáculos fijos. Diez tipos de mueble tienen plazas y posturas de uso. El sofá dispone de tres plazas y la cama de dos. Al compartir sofá los ocupantes pueden mirarse. El estudio en el portátil concede experiencia y, si hay matrícula, un crédito.

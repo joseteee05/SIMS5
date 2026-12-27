@@ -2,6 +2,8 @@
 
 ## Desarrollo interno · sin publicar
 
+- La chaqueta de invierno se adapta a los cuatro modelos y la bufanda sigue al torso. Los vecinos de los climas fríos se abrigan sin modificar los conjuntos personalizados.
+
 - La nieve se deposita en los jardines, las cubiertas inclinadas, el asfalto y las aceras. El espesor afecta al tráfico y se consulta desde el pronóstico.
 
 - Los reflejos del pavimento y la precipitación se actualizan después de mover la cámara. Al cambiar la calidad gráfica, la intensidad de las partículas y los reflejos se ajustan incluso con la simulación en pausa.

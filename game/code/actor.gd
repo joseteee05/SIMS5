@@ -126,6 +126,7 @@ func dress(who,allow_scatter=true):
 					set_freckles(who.get("freckles",0.))
 					body.set_surface_override_material(i,complexion)
 				else: body.set_surface_override_material(i,materials[id])
+	if who.get("occasion",0)==7: preload("scarf.gd").put_on(rig,who,templates)
 	animate(0,false,"")
 func rotate_joint(bone,x,y,z):
 	var j=rig.find_bone(bone)

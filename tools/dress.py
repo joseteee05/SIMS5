@@ -136,6 +136,9 @@ def dress(sex,index=0,eyes=None):
     label=sex+str(index) if index else 'closet_'+sex
     outfits=[sex+'_casualsuit0'+str(i+1) for i in range(2 if sex=='female' else 6)]
     outfits.extend([sex+'_elegantsuit01','female_sportsuit01' if sex=='female' else 'male_worksuit01'])
+    # Use the same CC0 jacket on both rigs. This is a fit, not a second outfit.
+    if sex=='female':
+        outfits.append('male_casualsuit05')
     shoe_mask=hidden('shoes01')
     masks=[np.isin(body[:,:,0],list(hidden(o)|shoe_mask)).all(axis=1) for o in outfits]
     # The head and neck share normals with the garment-specific visible hands and limbs.

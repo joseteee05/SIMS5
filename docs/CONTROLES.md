@@ -14,6 +14,8 @@ En **Cara**, arrastra los ojos, los pómulos, la nariz, los labios o la mandíbu
 
 En **Ropa**, elige una ocasión con **Guardar para** y ajusta el conjunto, calzado y tinte. Repite con las demás ocasiones y pulsa **Confirmar**. En **Hogar → Armario** o en la cómoda, elige otro conjunto guardado. Cambiarse ocupa tres minutos de la cola de acciones. El peinado y la cara se conservan.
 
+Al preparar **Invierno** por primera vez verás una chaqueta, botas negras y una bufanda. El color de la bufanda cambia con el tinte de la ropa. Si ya tenías guardado un conjunto de invierno, se conserva tu elección.
+
 ## El tiempo
 
 Pulsa el icono junto al reloj o la temperatura en el teléfono. El selector superior te deja consultar cualquiera de los seis mundos sin viajar. El panel muestra las próximas horas, el viento, la salida y puesta del sol, y cinco días con mínimas y máximas horarias. El icono de cada día representa las 14:00.

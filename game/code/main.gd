@@ -221,7 +221,7 @@ func spawn(p):
 	var actor=preload("actor.gd").new()
 	city.add_child(actor)
 	people[p.id]=actor
-	actor.dress(p)
+	actor.dress(sim.Wardrobe.for_season(p,sim.s.active,city.season))
 	actor.position=p.pos
 	actor.rotation.y=1.07 if p.id==0 else (-1.22 if p.id==1 else p.id*2.7)
 func refresh_pets():
@@ -940,6 +940,11 @@ func run_qa():
 				push_error("El cambio de ropa perdió un conjunto")
 				get_tree().quit(25)
 				return
+			if owner.suit!=4 or owner.shoe!=2 or not people[owner.id].rig.has_node("Scarf"):
+				push_error("Falta una prenda de invierno en el personaje")
+				get_tree().quit(26)
+				return
+			print("WINTER_MESH_OK")
 			sim.s.time=before_time
 			update_sky()
 			print("CLIMATE_OK WINTER_OK")

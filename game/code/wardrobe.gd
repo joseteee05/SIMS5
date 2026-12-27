@@ -3,8 +3,8 @@ extends RefCounted
 # Indices are serialized. A saved look points to geometry, a shoe finish and a dye.
 const CUTS=["Corto con flequillo","Largo con ondas","Corto clásico","Melena recta","Bob con raya","Trenza","Coleta","Afro","Corto texturizado","Corte al ras"]
 const SUITS=[
-	["Camisa azul y vaqueros","Camisa de rayas","Camiseta y vaqueros","Chaqueta acolchada","Camiseta blanca","Camisa clara","Traje y corbata","Peto de trabajo"],
-	["Camiseta y vaqueros","Conjunto de verano","Blusa y falda","Camiseta deportiva"]]
+	["Camisa azul y vaqueros","Sudadera deportiva","Camisa de rayas","Camiseta azul","Chaqueta y vaqueros","Camiseta blanca","Traje y corbata","Peto de trabajo"],
+	["Camiseta y vaqueros","Conjunto de verano","Blusa y falda","Camiseta deportiva","Chaqueta y vaqueros"]]
 const SHOES=["Marrón · calcetín claro","Senderismo · gris","Bota negra","Negro · calcetín gris","Senderismo · blanco","Senderismo · azul"]
 const IRIS=["809558","3c796c","99603c","5682a3","493628","6c797e","493e31","96774e"]
 const OCCASIONS=["Diario","Formal","Deporte","Pijama","Fiesta","Playa","Trabajo","Invierno","Verano","Ceremonia","Universidad"]
@@ -45,6 +45,12 @@ static func wear(p,occasion):
 		p.suit=look[0] if look[3]==p.style%2 else p.style>>1
 		p.shoe=look[1]
 		p.shirt=look[2]
+	elif occasion==7:
+		p.suit=4
+		p.shoe=2
+	elif occasion==8:
+		p.suit=1 if p.style%2 else 5
+		p.shoe=0
 	elif occasion in [1,9]:
 		p.suit=2 if p.style%2 else 6
 		p.shoe=3
@@ -53,6 +59,18 @@ static func wear(p,occasion):
 		p.suit=3 if p.style%2 else 4
 		p.shoe=4
 		p.shirt=0
+
+# The two body fits share a jacket design. The activity doesn't overwrite a saved look.
+static func auto_coat(p,active,season):
+	return season==3 and p.world not in [1,5] and p.id!=active and p.get("looks",{}).is_empty()
+
+static func for_season(p,active,season):
+	if not auto_coat(p,active,season): return p
+	var dressed=p.duplicate()
+	dressed.occasion=7
+	dressed.suit=4
+	dressed.shoe=2
+	return dressed
 
 # Only the three selected meshes enter the scene. Bind them to the same skeleton as the face.
 static func mount(rig,p,cache):

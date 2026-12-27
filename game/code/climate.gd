@@ -88,8 +88,8 @@ static func frame(world,time,length):
 static func wind_at(world,slot,kind):
 	return float([6,16,42,3,12,32,4,53,11][kind]+draw(world,slot,1)%10)
 
-static func expose(person,kind):
-	var equipped=person.get("occasion",0)==outfit(kind)
+static func expose(person,kind,wrapped=false):
+	var equipped=wrapped or person.get("occasion",0)==outfit(kind)
 	match kind:
 		RAIN: person.needs[6]=maxf(0.,person.needs[6]-.9)
 		STORM,HAIL,SNOW: person.needs[6]=maxf(0.,person.needs[6]-(.35 if equipped else 2.4))
