@@ -27,6 +27,7 @@ check pets "PET_CARE_OK" --script ../tests/pets.gd
 check mobile "MOBILE_OK" --script ../tests/mobile.gd
 check inventory "INVENTORY_OK" --script ../tests/content.gd
 check faces "EXPRESSION_OK" --script ../tests/faces.gd
+check wardrobe "WARDROBE_MESH_OK" --script ../tests/wardrobe.gd
 check furniture "PLACEMENT_OK" --script ../tests/furniture.gd
 check domestic "POSTURES_OK" --script ../tests/domestic.gd
 check audio "CLICK_OK" -- --audio-check

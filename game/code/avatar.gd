@@ -25,7 +25,7 @@ func _ready():
 		light.light_color=Color(info[2])
 		add_child(light)
 func headshot(p):
-	var face=[p.id,p.style,p.skin,p.shirt,p.hair,p.width,p.height,p.age<13]+Actor.FEATURES.map(func(key): return p.get(key,0))
+	var face=[p.id,p.style,p.skin,p.shirt,p.hair,p.width,p.height,p.age<13,Actor.Wardrobe.cut(p),Actor.Wardrobe.iris(p),Actor.Wardrobe.suit(p),p.get("freckles",0.)]+Actor.FEATURES.map(func(key): return p.get(key,0))
 	if identity!=face:
 		identity=face
 		if model: model.queue_free()

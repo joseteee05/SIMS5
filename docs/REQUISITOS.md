@@ -9,7 +9,7 @@ Cada fila resume un apartado del encargo. El criterio pendiente es una condició
 | 3 | Motor | Forward+, materiales con normales, sombras, reflejos, cristales, vegetación, clima, agua, cámara con profundidad de campo y fotos | Luz global, mayor naturalidad facial, nubes, efectos volumétricos y validación de resoluciones en GPU |
 | 4 | Mundo abierto | Rutas peatonales, simulación común y recorridos interiores por clic con obstáculos fijos | Transporte, acceso continuo y esquiva entre peatones |
 | 5 | Seis mundos | 6 escenas generadas con 30 agrupaciones y 120 solares | Trazado, servicios y equipamientos distintivos de cada barrio |
-| 6 | Personajes | Editor con cinco controles faciales, parpadeo, cejas, sonrisa y habla, giro, altura, complexión, colores y 4 modelos articulados | Esculpido facial y corporal, genética, preferencias, voces y vestuario separado |
+| 6 | Personajes | Arrastre de cinco rasgos, cuatro expresiones, altura, complexión, pecas, ocho iris, diez peinados, tres formas de caminar y armario por ocasión | Modelado corporal por zonas, genética, preferencias, voces y combinación por prenda |
 | 7 | Etapas | Edad, cumpleaños y jubilación configurables mediante el envejecimiento | Ocho etapas con modelos, actividades, maternidad, adopción, muerte y sucesión |
 | 8 | Inteligencia artificial | Autonomía, necesidades, horarios y cola | Planificación a largo plazo, decisiones por personalidad y consecuencias |
 | 9 | Necesidades | 8 indicadores y acciones de recuperación probadas | Probar las respuestas por edad, situación y dificultad en sesiones largas |
@@ -60,7 +60,7 @@ El comando `godot --headless --path game --script ../tests/content.gd` examina l
 | Familias prediseñadas | 100 | 100 hogares generados que comparten 28 direcciones. Pendiente el diseño individual |
 | Personajes no activos | 300 | 299 residentes al margen del personaje activo |
 | Mobiliario y decoración | 1.000 | 48 entradas del catálogo pendientes de aceptación individual |
-| Prendas y accesorios | 500 | 4 conjuntos ligados a modelos. Falta el inventario de prendas independientes |
+| Prendas y accesorios | 500 | 12 conjuntos completos y 3 modelos de calzado. Los seis acabados de calzado no cuentan como modelos adicionales. Falta separar cada prenda |
 | Profesiones | 30 | 30 definiciones con turnos. Faltan las actividades específicas |
 | Tipos de negocio | 20 | 20 definiciones que comparten lógica |
 | Habilidades | 23 | 23 progresiones de nivel |

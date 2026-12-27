@@ -7,7 +7,7 @@ const Kitchen=preload("kitchen.gd")
 var cook_station={}
 var pet_id=0
 var kitchen_panel
-const sections=["Foto","Ficha","Teléfono","Mensajes","Banco","Redes","Guardar","Cargar","Mundos","Portada","Menú","Hogar","Acciones","Mapa","Solar","Personaje","Profesión","Universidad","Habilidades","Contactos","Contacto","Negocios","Mascotas","Viajes","Agenda","Diario","Construir","Ajustes","Créditos"]
+const sections=["Foto","Ficha","Teléfono","Mensajes","Banco","Redes","Guardar","Cargar","Mundos","Portada","Menú","Hogar","Armario","Acciones","Mapa","Solar","Personaje","Profesión","Universidad","Habilidades","Contactos","Contacto","Negocios","Mascotas","Viajes","Agenda","Diario","Construir","Ajustes","Créditos"]
 var page=""
 var hud
 var overlay
@@ -208,6 +208,11 @@ func cmd(title,cb):
 	btn.alignment=HORIZONTAL_ALIGNMENT_LEFT
 	return btn
 func go(title): cmd(title,g.screen.bind(title))
+func open_clothes():
+	g.screen("Personaje")
+	dresser.choose(3)
+func dress_for(i):
+	if l.change_outfit(i): g.screen("")
 func recipes(station={}):
 	cook_station=g.default_station() if station.is_empty() else station
 	g.screen("Recetario")
@@ -243,6 +248,8 @@ func show_screen(id):
 	overlay.add_child(bg)
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	if id=="Personaje":
+		overlay.mouse_filter=Control.MOUSE_FILTER_IGNORE
+		bg.mouse_filter=Control.MOUSE_FILTER_IGNORE
 		dresser=preload("dresser.gd").new()
 		dresser.build(self)
 		return
@@ -308,7 +315,16 @@ func show_screen(id):
 				cmd("Estudiar en el escritorio",func():
 					if l.Use.home(l,p,"Estudiar"): g.screen("")
 					else: l.tell("El escritorio no está disponible"))
-			for entry in ["Personaje","Diario","Mascotas","Otros hogares"]: go(entry)
+			for entry in ["Armario","Personaje","Diario","Mascotas","Otros hogares"]: go(entry)
+		"Armario":
+			hint("En uso · "+l.Wardrobe.OCCASIONS[p.get("occasion",0)])
+			cmd("Editar conjuntos",open_clothes)
+			var looks=p.get("looks",{})
+			if looks.is_empty(): hint("Elige una ocasión y confirma tu primer conjunto.")
+			for i in l.Wardrobe.OCCASIONS.size():
+				if not looks.has(i): continue
+				var change=cmd("Cambiarse · "+l.Wardrobe.OCCASIONS[i],dress_for.bind(i))
+				change.disabled=p.get("occasion",0)==i and not p.tasks
 		"Otros hogares":
 			for family in l.s.homes: cmd("%s  /  %s  ·  %d"%( [family.surname,Atlas.WORLDS[family.world],family.id+1]),l.switch_to.bind(family.members[0]))
 		"Mapa":

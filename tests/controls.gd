@@ -27,6 +27,46 @@ func run():
 	g.screen("")
 	g.outside()
 	print("HOTKEY_OK")
+	g.screen("Armario")
+	g.ui.open_clothes()
+	var editor=g.ui.dresser
+	assert(editor.active==3)
+	editor.choose(0)
+	for name in editor.Actor.FEATURES:
+		var at=g.portrait.landmark(name)
+		var prev=editor.draft[name]
+		var press=InputEventMouseButton.new()
+		press.pressed=true
+		press.button_index=MOUSE_BUTTON_LEFT
+		press.position=at
+		g._unhandled_input(press)
+		assert(editor.dragging==name)
+		var move=InputEventMouseMotion.new()
+		move.position=at+Vector2(18,0)
+		move.button_mask=MOUSE_BUTTON_MASK_LEFT
+		g._unhandled_input(move)
+		assert(editor.draft[name]>prev)
+		press.pressed=false
+		g._unhandled_input(press)
+		assert(editor.dragging=="")
+	editor.selected(7,"cut")
+	editor.selected(1,"occasion")
+	editor.controls.freckles.value=.62
+	editor.accept()
+	var owner=g.sim.player()
+	assert(owner.cut==7 and owner.suit==2 and owner.looks.size()==2)
+	g.screen("Armario")
+	g.ui.dress_for(0)
+	assert(owner.tasks.back().outfit==0)
+	for i in 3: g.sim.tick()
+	assert(owner.occasion==0 and owner.suit==0 and owner.cut==7)
+	assert(g.people[owner.id].rig.has_node("Suit0"))
+	g.screen("Personaje")
+	g.ui.dresser.selected(0,"cut")
+	g.ui.dresser.selected(1,"occasion")
+	g.screen("")
+	assert(owner.cut==7 and owner.occasion==0 and owner.looks.size()==2)
+	print("SCULPT_OK CLOSET_OK")
 	var box=g.city.sight_boxes[0]
 	var axis=Vector3.BACK
 	var focal=box.get_center()-axis*(box.size.z*.5+2.)

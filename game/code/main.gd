@@ -66,6 +66,7 @@ func _ready():
 	music.finished.connect(func():
 		if not quitting and is_inside_tree() and not music.playing: music.play())
 	sim.relocated.connect(reload_world)
+	sim.clothes_changed.connect(redress)
 	sim.new_day.connect(dawn)
 	sim.start()
 	add_child(ui)
@@ -220,6 +221,15 @@ func reload_world():
 	go_to_person()
 	update_sky()
 	screen("")
+func redress(id):
+	if not people.has(id): return
+	var old=people[id]
+	var at=old.transform
+	spawn(sim.s.people[id])
+	people[id].transform=at
+	people[id].phase=old.phase
+	people[id].face_time=old.face_time
+
 func spawn(p):
 	if p.id in people:
 		people[p.id].queue_free()
@@ -498,7 +508,8 @@ func click(pos):
 		if selection:
 			var entry=selection.entry
 			var verb=Interior.ITEMS[entry[0]][2]
-			if verb=="Cocinar":
+			if verb=="Armario": screen("Armario")
+			elif verb=="Cocinar":
 				ui.recipes(kitchen_station(city.open_lot,entry[1],entry[2]))
 			elif entry[0] in Use.PROFILES:
 				var station=Use.locate(sim,sim.player(),city.open_lot,entry,selection.x)
@@ -602,8 +613,7 @@ func _unhandled_input(event):
 			KEY_F11: fullscreen()
 			KEY_F12: photograph()
 		ui.refresh()
-	if portrait and event is InputEventMouseMotion and event.button_mask&MOUSE_BUTTON_MASK_LEFT:
-		portrait.turn(event.relative.x*0.012)
+	if portrait and ui.dresser: ui.dresser.gesture(event)
 	if ui.page not in ["","Foto"]: return
 	if event is InputEventMouseButton and event.pressed:
 		match event.button_index:
@@ -717,16 +727,23 @@ func _process(dt):
 		var node=people[id]
 		var target=p.pos
 		var seat={}
+		var progress=-1.
+		var visual_time=minf(time,dt*2.)
 		var stepping=false
 		var task=p.tasks.front() if p.tasks else {}
 		var at_home=room and p.family==sim.player().family
 		if room and Use.ready(p) and p.tasks.front().furn.lot==city.open_lot and p.family==sim.player().family:
 			seat=p.tasks.front().furn
-			target=seat.position
-			node.position=target
-			node.rotation.y=seat.facing
+			var restore=task.left<Use.SPANS[seat.pose]-4 or sim.s.speed==0
+			var approach=task.walk[-1] if task.has("walk") else seat.position
+			progress=node.settling(seat,approach,visual_time,task.left==1,restore)
+			target=node.position
 			if seat.kind==7: studying[seat.origin]=1.-float(p.tasks.front().left)/Use.SPANS.study
 			if seat.kind==1: beds[seat.origin]=beds.get(seat.origin,0)|(1<<seat.slot)
+		elif at_home and node.contact and node.contact.lot==city.open_lot and node.seated>0. and not (task.has("cook_lot") and task.approach==0):
+			seat=node.contact
+			progress=node.settling(seat,node.standing_at,visual_time,true)
+			target=node.position
 		elif at_home and task.get("walk_lot",-1)==city.open_lot and task.path.is_empty() and (task.approach>0 or task.verb=="Caminar"):
 			target=Use.Walk.sample(task,accum)
 			var direction=target-node.position
@@ -746,7 +763,7 @@ func _process(dt):
 		if walking and time>0:
 			node.position=node.position.move_toward(target,time*3.35)
 			node.rotation.y=lerp_angle(node.rotation.y,atan2(delta.x,delta.z),minf(1,dt*11))
-		elif not stepping and room and p.tasks and p.tasks[0].has("facing") and time>0:
+		elif not seat and not stepping and room and p.tasks and p.tasks[0].has("facing") and time>0:
 			node.rotation.y=lerp_angle(node.rotation.y,p.tasks[0].facing,minf(1,dt*7))
 		elif p.tasks and p.tasks[0].other in people and time>0:
 			var partner=people[p.tasks[0].other]
@@ -754,13 +771,14 @@ func _process(dt):
 			if offset.length_squared()>0.02 and offset.length_squared()<9:
 				node.rotation.y=lerp_angle(node.rotation.y,atan2(offset.x,offset.z),minf(1,dt*7))
 		if seat or node.seated>0 or node.position.distance_squared_to(cam.position)<1100:
-			node.glance=move_toward(node.glance,Use.companion(sim,p,seat) if seat else 0.,dt*2.9)
+			node.glance=move_toward(node.glance,Use.companion(sim,p,seat) if seat else 0.,visual_time*1.6)
 			node.feeling=sim.mood(p)
 			if p.tasks and p.tasks[0].has("recipe"): node.course=sim.Kitchen.recipes()[p.tasks[0].recipe].category
 			var verb=p.tasks[0].verb if p.tasks else ""
 			if verb=="Cocinar" and (room==null or p.id!=sim.s.active or p.tasks[0].get("cook_lot",-1)!=city.open_lot or not p.tasks[0].path.is_empty()): verb=""
 			if verb=="Dormir" and not seat: verb=""
-			node.animate(minf(time,dt*2),walking or stepping,verb,seat,p.tasks[0].left if seat else 0)
+			if seat and not Use.ready(p): verb=Interior.ITEMS[seat.kind][2]
+			node.animate(visual_time,walking or stepping,verb,seat,task.get("left",0),progress)
 	if room: room.activity(beds,studying)
 	update_pets(minf(time,dt*2))
 	if follow: focus=people[sim.s.active].position+Vector3.UP*1.19
@@ -880,7 +898,7 @@ func run_qa():
 				get_tree().quit(8)
 				return
 			screen("Personaje")
-			for tab in 4: ui.dresser.choose(tab)
+			for tab in ui.dresser.PAGES.size(): ui.dresser.choose(tab)
 			ui.dresser.pick("hair",2)
 			ui.dresser.controls["Nose"].value=.35
 			ui.dresser.accept()

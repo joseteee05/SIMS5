@@ -2,6 +2,18 @@
 
 Imágenes reales de desarrollo tomadas durante las pruebas. Las de Godot en Linux miden 1440 × 810. Las series de Windows de las revisiones `dc5655c`, `9e9aeab` y `0bfea17` miden 1280 × 720.
 
+## Editor y cambio de ropa en partida
+
+Capturas en Linux con OpenGL por software. El personaje se cambia con la acción de la cola. En la última captura también se ha cambiado el peinado desde el editor.
+
+| [Modelar](capturas/85-Modelar.png) | [Estilo](capturas/86-Estilo.png) | [Formal](capturas/87-Formal.png) |
+| --- | --- | --- |
+| ![Rasgos](capturas/85-Modelar.png) | ![Peinado](capturas/86-Estilo.png) | ![Vestuario](capturas/87-Formal.png) |
+| [Armario](capturas/89-Armario.png) | [Diario](capturas/90-Diario.png) | [Salida](capturas/91-Salida.png) |
+| ![Ocasiones](capturas/89-Armario.png) | ![Ropa de diario](capturas/90-Diario.png) | ![Camisa](capturas/91-Salida.png) |
+
+[Ver también los controles del cuerpo y la forma de caminar](capturas/88-Cuerpo.png).
+
 ## Ejecutable de Windows 0bfea17
 
 Estas imágenes proceden del recorrido `--living` del ejecutable x64 y los datos del instalador [verificado en Windows](PRUEBAS.md#revisión-0bfea17-en-windows). Se capturaron en Wine con OpenGL por software a 1280 × 720.

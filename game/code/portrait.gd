@@ -23,8 +23,24 @@ func setup(actor,camera):
 	floor_node.mesh=PlaneMesh.new()
 	floor_node.mesh.size=Vector2(45,45)
 	floor_node.material_override=fabric
-	floor_node.position.y=-0.08
+	floor_node.position.y=-.027
 	add_child(floor_node)
+	var contact=MeshInstance3D.new()
+	contact.mesh=PlaneMesh.new()
+	contact.mesh.size=Vector2(1.02,.58)
+	var shade=GradientTexture2D.new()
+	shade.fill=GradientTexture2D.FILL_RADIAL
+	shade.fill_from=Vector2(.5,.5)
+	shade.fill_to=Vector2(1.,.5)
+	shade.gradient=Gradient.new()
+	shade.gradient.colors=PackedColorArray([Color(.009,.013,.024,.72),Color(.009,.013,.024,0)])
+	var mat=StandardMaterial3D.new()
+	mat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_texture=shade
+	contact.material_override=mat
+	contact.position=Vector3(0,-.025,.053)
+	add_child(contact)
 	for x in [-2,1.3]:
 		var soft=OmniLight3D.new()
 		soft.position=Vector3(x,2.4 if x>0 else 1.8,1.5)
@@ -56,9 +72,9 @@ func rebuild(actor):
 	reframe()
 func reframe():
 	var height=(1.68 if target.style%2 else 1.82)*target.height*(0.72 if target.age<13 else 1.0)
-	var span=0.59 if close else 1.2*height
+	var span=0.59 if close else 1.32*height
 	lens.fov=28
-	lens.position=Vector3(-0.233*span,height*(0.87 if close else 0.53),span*2.08)
+	lens.position=Vector3(-0.233*span,height*(0.87 if close else 0.482),span*2.08)
 	lens.rotation=Vector3.ZERO
 	model.rotation.y=spin
 func turn(delta):
@@ -74,3 +90,30 @@ func _process(dt):
 		var turn_back=-.17*sin(spin*2.)
 		model.rotate_joint("head",-.02,turn_back+.031*sin(model.phase*.39),-.064+.021*sin(model.phase))
 		model.rotate_joint("spine_02",.01,.028*cos(model.phase*.45),.026)
+
+# Local landmarks sampled from the skin UVs, measured from the head joint in metres.
+const LANDMARKS={
+	"Eyes":Vector3(.03,.036,.088),"Cheek":Vector3(.047,.006,.078),
+	"Nose":Vector3(0,0,.123),"Mouth":Vector3(0,-.029,.11),"Chin":Vector3(0,-.064,.092)}
+func landmark(key,side=1.):
+	var rig=model.rig
+	var transform=rig.get_bone_global_pose(rig.find_bone("head"))
+	var at=LANDMARKS[key]
+	at.x*=side
+	if target.style%2==0:
+		at.z+=.006
+		if key in ["Eyes","Cheek"]: at.y+=.007
+	return lens.unproject_position(rig.to_global(transform*at))
+
+func pick_feature(point):
+	if cos(spin)<.39: return ""
+	var best=INF
+	var found=""
+	var radius=lens.get_viewport().get_visible_rect().size.y*.034*model.figure.scale.y
+	for key in LANDMARKS:
+		for side in [-1,1]:
+			var d=point.distance_to(landmark(key,side))
+			if d<radius and d<best:
+				found=key
+				best=d
+	return found

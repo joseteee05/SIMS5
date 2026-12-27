@@ -1,5 +1,9 @@
 # Comprobaciones de la compilación interna
 
+## Editor y armario en Linux
+
+La batería `bash tools/test.sh` incluye la compatibilidad con los modelos de 53 huesos, las mallas del vestuario, la recuperación de conjuntos, el arrastre de cinco rasgos, la cancelación del editor y las transiciones de asiento y cama. El recorrido `tools/looks.gd` acabó con `WARDROBE_SCENE_OK` y `SYNC_OK` en OpenGL por software. El instalador 0bfea17 es anterior a estos cambios.
+
 ## Revisión 0bfea17 en Windows
 
 El [ensayo de Windows Server 2025 x64](https://github.com/joseteee05/SIMS5/actions/runs/51982229913) compiló el [código de esta revisión](https://github.com/joseteee05/SIMS5/tree/0bfea17fd111c8a44caed7d3422d5d7302fa7f70). Ejecutó el instalador en modo silencioso, comparó los archivos instalados, comprobó el acceso de compatibilidad y arrancó el juego sin ventana. Se exigieron los marcadores de las seis ciudades, mobiliario, cámara, editor, mascotas y cocina. Al desinstalar se conservaron los datos de prueba del perfil.

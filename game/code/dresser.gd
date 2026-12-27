@@ -1,8 +1,9 @@
 extends RefCounted
 const Actor=preload("actor.gd")
 const D=preload("data.gd")
-const PAGES=["Cara","Cuerpo","Ropa","Rasgos"]
-const FIELD_NAMES={"Cheek":"Pómulos","Nose":"Nariz","Chin":"Mandíbula","Mouth":"Labios","Eyes":"Ojos","height":"Altura","width":"Complexión"}
+const Wardrobe=Actor.Wardrobe
+const PAGES=["Cara","Estilo","Cuerpo","Ropa","Rasgos"]
+const FIELD_NAMES={"Cheek":"Pómulos","Nose":"Nariz","Chin":"Mandíbula","Mouth":"Labios","Eyes":"Ojos","height":"Altura","width":"Complexión","freckles":"Pecas"}
 const DARK="102e44"
 var draft
 var ui
@@ -14,12 +15,20 @@ var colors={}
 var controls={}
 var labels={}
 var styles
+var menus={}
+var active=0
+var dragging=""
+var drag_start
+var initial_value
+var tip
+var turn_only=false
 func build(parent):
 	ui=parent
 	var g=ui.g
 	g.pose()
 	lens=g.portrait
 	draft=ui.l.player().duplicate(true)
+	Wardrobe.prepare(draft)
 	var initial=lens.model.traits(draft)
 	for i in Actor.FEATURES.size(): draft[Actor.FEATURES[i]]=initial[i]
 	var panel=ui.card(ui.overlay,"fafdfbfd",23,28)
@@ -40,16 +49,22 @@ func build(parent):
 	ui.place(nav,145,22,.5)
 	var strip=ui.container(nav,true,5)
 	for i in PAGES.size():
-		var tab=ui.icon_button(strip,PAGES[i],choose.bind(i),["Ánimo","Personaje","Ropa","Rasgos"][i],false,125)
+		var tab=ui.icon_button(strip,PAGES[i],choose.bind(i),["Ánimo","Cámara","Personaje","Ropa","Rasgos"][i],false,112)
 		tabs.append(tab)
 		var area=ui.container(frame,false,10)
 		area.custom_minimum_size=Vector2(374,397)
 		panels.append(area)
 	body=panels[0]
 	palette("Tono de piel","skin",Actor.SKINS)
-	palette("Color de pelo","hair",Actor.HAIR)
 	for key in Actor.FEATURES: adjustment(key,-.65,.65)
+	adjustment("freckles",0.,1.)
+	tip=ui.text_in(body,"Arrastra un rasgo en la cara para ajustarlo",15,"386075")
 	body=panels[1]
+	menu("Peinado","cut",Wardrobe.CUTS)
+	palette("Color de pelo","hair",Actor.HAIR)
+	palette("Color de ojos","iris",Wardrobe.IRIS)
+	body=panels[2]
+	styles=menu("Modelo","style",["Bruno","Lía","Álex","Celia"])
 	adjustment("height",.86,1.13)
 	adjustment("width",.86,1.2)
 	ui.text_in(body,"Edad",17,DARK)
@@ -61,15 +76,13 @@ func build(parent):
 		draft.age=int(v)
 		value.text=str(int(v))+" años"
 		if changes_size: lens.rebuild(draft))
-	body=panels[2]
-	ui.text_in(body,"Modelo y conjunto",18,DARK)
-	styles=ui.select(body,["Camisa y pantalón","Camiseta y vaqueros","Conjunto urbano","Conjunto informal"],draft.style)
-	styles.item_selected.connect(func(i):
-		draft.style=i
-		mark("shirt")
-		lens.rebuild(draft))
-	palette("Tinte de la ropa","shirt",Actor.KNIT if draft.style==1 else Actor.WEAR)
+	menu("Forma de caminar","gait",Wardrobe.WALK)
 	body=panels[3]
+	menu("Guardar para","occasion",Wardrobe.OCCASIONS)
+	menu("Conjunto","suit",Wardrobe.SUITS[draft.style%2])
+	menu("Calzado","shoe",Wardrobe.SHOES)
+	palette("Tinte de la ropa","shirt",shirt_colors())
+	body=panels[4]
 	ui.text_in(body,"Identidad de género",17,DARK)
 	var identity=LineEdit.new()
 	body.add_child(identity)
@@ -90,14 +103,40 @@ func build(parent):
 	ui.button(tools,"Rostro / Cuerpo",lens.zoom,ui.MINT)
 	ui.button(tools,"Girar +",lens.turn.bind(.42))
 	choose(0)
+func menu(header,key,items):
+	ui.text_in(body,header,17,DARK)
+	var dropdown=ui.select(body,items,draft[key])
+	dropdown.item_selected.connect(selected.bind(key))
+	menus[key]=dropdown
+	return dropdown
+func shirt_colors():
+	return Actor.KNIT if draft.style%2 and draft.suit==0 else Actor.WEAR
+func update_clothes():
+	menus.suit.clear()
+	for text in Wardrobe.SUITS[draft.style%2]: menus.suit.add_item(text)
+	menus.suit.select(draft.suit)
+	menus.shoe.select(draft.shoe)
+	mark("shirt")
+func selected(index,key):
+	if key=="occasion":
+		Wardrobe.wear(draft,index)
+	elif key=="style":
+		if draft.style%2!=index%2: draft.suit=index>>1
+		draft.style=index
+	else: draft[key]=index
+	if key in ["suit","style","occasion"]: update_clothes()
+	lens.rebuild(draft)
 func choose(index):
+	active=index
+	dragging=""
+	turn_only=false
 	for j in panels.size():
 		panels[j].visible=j==index
 		tabs[j].add_theme_stylebox_override("normal",ui.style(ui.MINT if j==index else ui.SOFT,12,11))
 		var ink=Color(DARK if j==index else ui.INK)
 		tabs[j].add_theme_color_override("font_color",ink)
 		tabs[j].add_theme_color_override("icon_normal_color",ink)
-	lens.close=index==0
+	lens.close=index in [0,1]
 	lens.reframe()
 func palette(header,key,tones):
 	ui.text_in(body,header,17,DARK)
@@ -111,7 +150,7 @@ func palette(header,key,tones):
 	mark(key)
 func mark(key):
 	if key=="shirt":
-		var tones=Actor.KNIT if draft.style==1 else Actor.WEAR
+		var tones=shirt_colors()
 		for i in colors.shirt.size(): colors.shirt[i][1]=tones[i]
 	for i in colors[key].size():
 		var pair=colors[key][i]
@@ -143,6 +182,7 @@ func adjustment(key,lo,hi):
 		draft[key]=v
 		paint_value(key,v)
 		if key in Actor.FEATURES: lens.model.shape(key,v)
+		elif key=="freckles": lens.model.set_freckles(v)
 		else: lens.rebuild(draft))
 func paint_value(key,value):
 	labels[key].text=str(roundi(value*100))
@@ -159,16 +199,41 @@ func shuffle():
 		mark(key)
 	draft.style=rng.randi_range(0,Actor.MODELS.size()-1)
 	styles.select(draft.style)
-	mark("shirt")
+	draft.suit=rng.randi_range(0,Wardrobe.SUITS[draft.style%2].size()-1)
+	for key in ["cut","shoe","gait"]:
+		draft[key]=rng.randi_range(0,menus[key].item_count-1)
+		menus[key].select(draft[key])
+	update_clothes()
 	lens.rebuild(draft)
 func accept():
 	var p=ui.l.player()
 	if draft.name.strip_edges().is_empty(): draft.name=p.name
-	for key in ["name","gender","age","trait","hair","skin","height","width","shirt","style"]+Actor.FEATURES:
+	Wardrobe.save_look(draft)
+	for key in ["name","gender","age","trait","hair","skin","height","width","shirt","style"]+Actor.FEATURES+Wardrobe.KEYS:
 		p[key]=draft[key]
 	p.name=p.name.strip_edges()
 	if p.age<18: p.job=-1
-	var angle=ui.g.people[p.id].rotation.y
-	ui.g.spawn(p)
-	ui.g.people[p.id].rotation.y=angle
+	ui.g.redress(p.id)
 	ui.g.screen("")
+
+func gesture(event):
+	if event is InputEventMouseButton and event.button_index in [MOUSE_BUTTON_LEFT,MOUSE_BUTTON_RIGHT]:
+		dragging=""
+		turn_only=event.pressed
+		if event.pressed and event.button_index==MOUSE_BUTTON_LEFT and lens.close and active==0:
+			dragging=lens.pick_feature(event.position)
+			if dragging!="":
+				drag_start=event.position
+				initial_value=draft[dragging]
+				turn_only=false
+		if not event.pressed: tip.text="Arrastra un rasgo en la cara para ajustarlo"
+	elif event is InputEventMouseMotion:
+		if dragging!="" and event.button_mask&MOUSE_BUTTON_MASK_LEFT:
+			var delta=event.position-drag_start
+			controls[dragging].value=initial_value+(delta.x-delta.y*.58)/155.
+			tip.text=FIELD_NAMES[dragging]+"   ·   "+str(roundi(100*draft[dragging]))
+		elif turn_only and event.button_mask&(MOUSE_BUTTON_MASK_LEFT|MOUSE_BUTTON_MASK_RIGHT):
+			lens.turn(event.relative.x*.012)
+		elif active==0 and lens.close:
+			var key=lens.pick_feature(event.position)
+			tip.text=FIELD_NAMES[key]+"   ·   Arrastra para ajustar" if key!="" else "Arrastra un rasgo en la cara para ajustarlo"

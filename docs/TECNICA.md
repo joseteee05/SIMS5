@@ -73,13 +73,15 @@ El mismo script de Wine admite `--ui` o `--faces` para cambiar la serie de captu
 
 ## Modelos y expresiones
 
-Los datos de referencia de MPFB del generador corresponden a la revisión [30c159e](https://github.com/makehumancommunity/mpfb2/tree/30c159e4632ce72a6c0c6ec9650987cf432608cc/src/mpfb/data). El script `tools/dress.py` lee la geometría y los pesos de esqueleto, los archivos de forma `.target.gz` y los componentes de MakeHuman. Los desplazamientos de cada vértice del rostro se trasladan a las cejas, los párpados y los ojos, según sus pesos de ajuste. El generador calcula también las normales de cada forma. Conserva las prendas, zapatos y pelo en otra malla con el mismo esqueleto. Los cuatro conjuntos están vestidos y preparados para abrir el proyecto directamente.
+Los datos de referencia de MPFB del generador corresponden a la revisión [30c159e](https://github.com/makehumancommunity/mpfb2/tree/30c159e4632ce72a6c0c6ec9650987cf432608cc/src/mpfb/data). El script `tools/dress.py` lee la geometría y los pesos de esqueleto, los archivos de forma `.target.gz` y los componentes de MakeHuman. Los desplazamientos de cada vértice del rostro se trasladan a las cejas, los párpados y los ojos, según sus pesos de ajuste. El generador calcula también las normales de cada forma. Las dos bibliotecas de ropa comparten los 53 huesos de los modelos. El personaje monta las mallas del peinado, conjunto y zapatos por separado. Los índices de cada ocasión se guardan junto al tinte y el tipo de cuerpo. Los guardados anteriores usan el aspecto de partida de su modelo. Las mallas ya vienen preparadas en el repositorio.
+
+Para capturar el editor y el cambio en la calle, usa una carpeta de salida vacía y ejecuta `BRISA_CAPTURE=/ruta/capturas godot --path game --script ../tools/looks.gd`.
 
 Las cinco dimensiones de edición son pómulos, nariz, labios, mandíbula y ojos. Las cuatro formas de animación se combinan con esas dimensiones para sonrisa, parpadeo, cejas y habla. La mirada se actualiza en el material de los ojos. La versión actual carece de sincronización fonética, captura facial y mirada dirigida a un interlocutor.
 
 ## Materiales del personaje y escaparates
 
-El generador de modelos añade ocho mechones de sección elíptica con extremos afinados al peinado largo. Su geometría sigue el hueso de la cabeza. No se simulan colisiones de cada mechón. Las caras comparten un atlas de textura para el color de la piel y los matices de mejillas y labios. La escena usa dispersión subsuperficial y el retrato del panel tiene una variante compatible con fondo transparente. El iris se calcula sobre la malla de cada ojo. La camiseta de punto tiene una paleta propia. Las capas de los escaparates simulan profundidad al moverse frente al cristal.
+El generador de modelos añade 26 mechones de sección elíptica con extremos afinados al peinado largo. Su geometría sigue el hueso de la cabeza. No se simulan colisiones de cada mechón. Las caras comparten un atlas de textura para el color de la piel y los matices de mejillas y labios. La escena usa dispersión subsuperficial y el retrato del panel tiene una variante compatible con fondo transparente. El iris se calcula sobre la malla de cada ojo. La camiseta de punto tiene una paleta propia. Las capas de los escaparates simulan profundidad al moverse frente al cristal.
 
 ## Verificación en Windows
 

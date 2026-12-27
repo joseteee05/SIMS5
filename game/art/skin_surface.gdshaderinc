@@ -1,6 +1,17 @@
 uniform sampler2D skin_map : source_color,filter_linear_mipmap_anisotropic;
 uniform vec3 tone : source_color;
 uniform float blush;
+uniform float freckles = 0.0;
+float dots(vec2 coord) {
+	vec2 cell=floor(coord);
+	vec3 seed=fract(vec3(cell.xyx)*vec3(.1031,.103,.0973));
+	seed+=dot(seed,seed.yzx+33.33);
+	vec3 rnd=fract((seed.xxy+seed.yzz)*seed.zyx);
+	vec2 d=fract(coord)-(.19+.62*rnd.xy);
+	float edge=max(.013,min(.3,fwidth(coord.x)+fwidth(coord.y))*.48);
+	float radius=.079+.117*rnd.z;
+	return smoothstep(.43,.88,rnd.z)*(1.-smoothstep(radius-edge,radius+edge,length(d)));
+}
 float oval(vec2 uv,vec2 c,vec2 w){
 	vec2 p=(uv-c)/w;
 	return exp(-dot(p,p));
@@ -23,6 +34,11 @@ void fragment(){
 	paint*=mix(vec3(1.),vec3(1.,.4,.48),blush*lips);
 	paint*=mix(vec3(1.),vec3(.49,.31,.31),eyelid*blush);
 	paint*=1.-.16*socket;
+	// Model UVs hold the pattern still during expressions and head turns.
+	float freckles_zone=oval(p,vec2(.858,.037),vec2(.014,.028))+.64*oval(p,vec2(.859,.0),vec2(.008,.025));
+	float detail=1.-smoothstep(.0007,.003,length(fwidth(UV)));
+	float marks=(dots(UV*317.)+.68*dots(UV*193.+.33))*freckles_zone;
+	paint*=1.-vec3(.49,.65,.79)*clamp(marks*freckles*detail,0.,1.);
 	paint+=tone*vec3(.043,.029,.022)*(forehead+.42*cheeks);
 	// Reduce the direct highlight in the sRGB compatibility pipeline.
 	if (OUTPUT_IS_SRGB) {

@@ -1,4 +1,5 @@
 extends RefCounted
+const Wardrobe=preload("wardrobe.gd")
 const Use=preload("domestic.gd")
 const Pets=preload("pets.gd")
 const Kitchen=preload("kitchen.gd")
@@ -13,6 +14,7 @@ var notices=[]
 signal changed
 signal new_day
 signal relocated
+signal clothes_changed(id)
 func player(): return s.people[s.active]
 func household(): return s.homes[player().family]
 func day(): return s.time/1440
@@ -53,6 +55,14 @@ func start(w=0):
 			for other in home.members:
 				p.links[other]=65
 				s.people[other].links[id]=65
+			if family>0:
+				# Keep generation deterministic without advancing the simulation RNG.
+				p.cut=(id*7+family*3)%Wardrobe.CUTS.size()
+				p.suit=(id*13+family)%Wardrobe.SUITS[p.style%2].size()
+				p.shoe=(id+family*5)%Wardrobe.SHOES.size()
+				p.iris=(id*3+family*13)%Wardrobe.IRIS.size()
+				p.freckles=.62 if (id+family)%5==0 else .0
+				p.gait=id%3
 			s.people.append(p)
 			home.members.append(id)
 	household().money=12850
@@ -139,9 +149,26 @@ func soothe(p,index,amount):
 func emotion(p,feeling,hours):
 	p.mood=feeling
 	p.emotion_until=s.time+60*hours
+func change_outfit(occasion):
+	var p=player()
+	if not occasion in p.get("looks",{}) or occasion<0 or occasion>=Wardrobe.OCCASIONS.size():
+		tell("Guarda el conjunto desde Personaje")
+		return false
+	if not queue(p,"Cambiarse",null,3):
+		tell("La cola de acciones está llena")
+		return false
+	p.tasks.back().outfit=occasion
+	return true
+
 func finish(p,t):
 	var h=s.homes[p.family]
 	var verb=t.verb
+	if t.has("outfit"):
+		if p.get("looks",{}).has(t.outfit):
+			Wardrobe.wear(p,t.outfit)
+			clothes_changed.emit(p.id)
+			if p.id==s.active: tell("Conjunto · "+Wardrobe.OCCASIONS[p.occasion])
+		return
 	if t.has("pet_tag"):
 		Pets.finish(self,p,t)
 		return

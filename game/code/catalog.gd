@@ -51,7 +51,7 @@ const ITEMS=[
 	["Florero de latón",33,"",9,"Jarrón esbelto de acabado satinado.",.1,.1,0.0,"brass_vase_03","apoyo"],
 	["Botellas de bodega",66,"",5,"Colección de botellas decorativas para el aparador.",.68,.11,0.0,"wine_bottles_01","apoyo"],
 	["Taburete de barra",72,"Descansar",5,"Asiento redondo para una barra alta.",.49,.49,0.0,"bar_chair_round_01","suelo"],
-	["Cómoda vintage",360,"",2,"Cómoda de madera maciza con cajones.",1.72,1.02,1.09,"vintage_wooden_drawer_01","suelo"]]
+	["Cómoda vintage",360,"Armario",2,"Cómoda de madera maciza con cajones.",1.72,1.02,1.09,"vintage_wooden_drawer_01","suelo"]]
 static func normalize(value):
 	var s=value.strip_edges().to_lower()
 	for pair in ["áa","ée","íi","óo","úu","üu"]: s=s.replace(pair[0],pair[1])

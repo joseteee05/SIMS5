@@ -2,6 +2,7 @@
 
 ## Desarrollo interno · sin publicar
 
+- Se separaron el peinado, el conjunto y el calzado de los cuatro modelos. El armario guarda ropa por ocasión. Se añadieron cinco zonas de arrastre facial, pecas, iris y tres formas de caminar. Se suavizó el paso entre andar, sentarse y levantarse.
 - Se creó el proyecto para Windows con Godot, la escena 3D, los datos de seis ciudades y las rutas de peatones.
 - Se incorporaron hogares, necesidades, turnos, estudios, negocios, interacciones, viajes, eventos, guardados y recuperación.
 - Se añadieron editor de personaje, modelos articulados, cámara, mobiliario, interfaz en español, música y empaquetado de pruebas.

@@ -44,7 +44,7 @@ const PATHS={
 	"Rasgos":"M12 21 3 12C-2 4 8 1 12 8c4-7 14-4 9 4z",
 	"Redes":"M16 8 8 12l8 5M8 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM22 6a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM22 18a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z",
 }
-const ALIAS={"Foto":"Cámara","Contacto":"Personaje","Chat":"Mensajes","Contactos":"Vida social","Créditos":"Vida social","Mundos":"Mapa","Portada":"Hogar","Trabajo":"Profesión","Comprar":"Construir","Calendario":"Agenda","Opciones":"Ajustes","Otros hogares":"Vida social"}
+const ALIAS={"Armario":"Ropa","Foto":"Cámara","Contacto":"Personaje","Chat":"Mensajes","Contactos":"Vida social","Créditos":"Vida social","Mundos":"Mapa","Portada":"Hogar","Trabajo":"Profesión","Comprar":"Construir","Calendario":"Agenda","Opciones":"Ajustes","Otros hogares":"Vida social"}
 static var cache={}
 static func get_icon(label):
 	var key=ALIAS.get(label,label)

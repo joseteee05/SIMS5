@@ -92,8 +92,9 @@ def sculpt_locks(keys):
         for layer in range(4):
             q=layer
             knots=[
-                (-13+q*3,1570+q*6,110-q*7,4),
-                (side*(17+q*5),1578+q*2,134-q*6,10+q*2),
+                (-8+side*(4+q),1582+q*5,94-q*23,2),
+                (-4+side*(6+q),1586+q*6,117-q*18,8+q),
+                (side*(18+q*5),1578+q*4,134-q*7,11+q*2),
                 (side*(50+q*5),1553+q,125-q*8,13+q*1.1),
                 (side*(66+q*9),1516-q*3,115-q*16,10+q*2.35),
                 (side*(77+q*9),1464-q*2,106-q*18,11+q*2.3),
@@ -106,12 +107,41 @@ def sculpt_locks(keys):
             else:
                 knots.extend([(side*(76+q*11),1374,42-q*21,14),(side*(102+q*9),1330,8-q*22,12),(side*(80+q*8),1224,8-q*25,5),(side*(90+q*5),1160,2-q*24,.35)])
             sweep(knots)
+        # Fine locks run outward from the parting, covering the crown and tapering at the ear.
+        for j in range(9):
+            z=115-j*12
+            arc=21*np.sin(j*.30)
+            sweep([(-3+side*2,1585+arc,z,2.4),
+                   (side*19,1598+arc,z+5,9.5),
+                   (side*44,1585+arc,z+4,10.8),
+                   (side*78,1545+arc,z-8,11.3),
+                   (side*96,1492+arc,z-22,10),
+                   (side*91,1445,z-34,6),
+                   (side*88,1391,z-32,.55)])
     weights=np.zeros((len(strands),len(keys)))
     weights[:,keys.index('head')]=1.
     return np.array(strands),np.array(texcoords),np.array(triangles),weights
 
-def dress(sex,index,hair,shoe,eyes):
-    label=sex+str(index)
+CUTS=['short02','long01','short01','bob02','bob01','braid01','ponytail01','afro01','short03','short04']
+
+def hidden(asset):
+    path=Path("clothes")/asset/(asset+".mhclo")
+    text=path.read_text().split('delete_verts')[1]
+    result=set()
+    for a,b in re.findall(r'(\d+)(?:\s*-\s*(\d+))?',text):
+        result.update(range(int(a),int(b or a)+1))
+    return result
+
+def dress(sex,index=0,eyes=None):
+    label=sex+str(index) if index else 'closet_'+sex
+    outfits=[sex+'_casualsuit0'+str(i+1) for i in range(2 if sex=='female' else 6)]
+    outfits.extend([sex+'_elegantsuit01','female_sportsuit01' if sex=='female' else 'male_worksuit01'])
+    shoe_mask=hidden('shoes01')
+    masks=[np.isin(body[:,:,0],list(hidden(o)|shoe_mask)).all(axis=1) for o in outfits]
+    # The head and neck share normals with the garment-specific visible hands and limbs.
+    # No hidden skin is exported beneath a garment.
+    head=(weights[body[:,:,0],keys.index('head')]+weights[body[:,:,0],keys.index('neck_01')]).max(axis=1)>.05
+    head &= ~np.logical_or.reduce(masks)
     shape=base.copy()
     delta=np.loadtxt(gzip.open('caucasian-'+sex+'-young.target.gz'))
     shape[delta[:,0].astype(int)]+=delta[:,1:]
@@ -131,8 +161,7 @@ def dress(sex,index,hair,shoe,eyes):
         children=[i for i,b in enumerate(keys) if rig[b]['parent']==k]
         if children:n['children']=children
         nodes.append(n)
-    nodes.append(dict(name='Outfit',mesh=0,skin=0))
-    nodes.append(dict(name='Expressions',mesh=1,skin=0))
+    groups=[]
     data=bytearray()
     acc=[]
     views=[]
@@ -156,7 +185,8 @@ def dress(sex,index,hair,shoe,eyes):
     def primitive(name,v,uv,f,w,tex,mask=False,changes=None):
         if not len(f):raise RuntimeError('Empty mesh')
         ref,idx=np.unique(f.reshape(-1,2),axis=0,return_inverse=True)
-        n=normals(v,f)
+        skin_surface=name in ('face','limbs')
+        n=normals(v,body if skin_surface else f)
         ids=ref[:,0]
         j=np.argsort(-w,axis=1)[:,:4]
         bw=np.take_along_axis(w,j,axis=1).clip(0,1)
@@ -167,24 +197,35 @@ def dress(sex,index,hair,shoe,eyes):
         if changes:
             part['targets']=[]
             for key,delta in changes.items():
-                dn=normals(v+delta,f)-n
+                dn=normals(v+delta,body if skin_surface else f)-n
                 part['targets'].append(dict(POSITION=pack(.1*delta[ids],'VEC3'),NORMAL=pack(dn[ids],'VEC3')))
             facial.append(part)
         else:
             meshes.append(part)
+        # Avoid duplicate materials and textures for repeated skin islands.
+        for i,existing in enumerate(materials):
+            if existing['name']==name:
+                part['material']=i
+                return
         fmt='png' if mask else 'jpg'
         target=dest/(tex.stem+'.'+fmt)
         if not target.exists():
-            subprocess.run(['convert',str(tex),'-resize','2048x2048>' if name in ('face','hair','garment') else '1024x1024>','-quality','95',str(target)],check=True)
+            high_res = name == 'face' or tex.stem in {
+                'bob02_diffuse', 'long01_diffuse', 'short01_diffuse', 'short02_diffuse',
+                'female_casualsuit01_diffuse', 'female_casualsuit02_diffuse',
+                'male_casualsuit01_diffuse', 'male_casualsuit02_diffuse'}
+            subprocess.run(['convert',str(tex),'-resize','2048x2048>' if high_res else '1024x1024>','-quality','95',str(target)],check=True)
         materials.append(dict(name=name,pbrMetallicRoughness=dict(baseColorTexture=dict(index=len(images)),metallicFactor=0,roughnessFactor=.76),doubleSided=True,alphaMode='MASK' if mask else 'OPAQUE',alphaCutoff=0.36))
         images.append(dict(uri=target.name))
-    deleted=set()
-    for folder,asset,name in [('clothes',sex+'_casualsuit0'+str(index),'garment'),('clothes',shoe,'shoe'),('eyes','high-poly','eyes'),('eyelashes','eyelashes01','lashes'),('hair',hair,'hair'),('eyebrows','eyebrow001','brows')]:
+    def group(title):
+        nodes.append(dict(name=title,mesh=len(groups),skin=0))
+        groups.append(dict(name=title,primitives=meshes.copy()))
+        meshes.clear()
+    def fit(folder,asset,name):
         root=Path(folder)/asset
         item=(root/(asset+'.mhclo')).read_text()
+        assert "CC0" in item
         coords=item.split('\nverts ')[1].split('\n',1)[1].split('delete_verts')[0]
-        if 'delete_verts' in item:
-            for a,b in re.findall(r'(\d+)(?:\s*-\s*(\d+))?',item.split('delete_verts')[1]):deleted.update(range(int(a),int(b or a)+1))
         v,uv,f,_=obj(root/(asset+'.obj'))
         arr=np.array([list(map(float,row.split())) for row in coords.strip().splitlines() if row.strip() and row.strip()[0].isdigit()])
         if arr.shape[1]==1:
@@ -208,7 +249,7 @@ def dress(sex,index,hair,shoe,eyes):
                     changes[key]=offset[ids]
                 else:
                     changes[key]=(offset[ids]*arr[:,3:6,None]).sum(axis=1)
-        if name in ('hair','eyes','brows','lashes'):
+        if name.startswith('hair') or name in ('eyes','brows','lashes'):
             w=np.zeros_like(w);w[:,keys.index('head')]=1
         if name=='eyes':
             tex=Path('eyes/materials')/(eyes+'_eye.png')
@@ -224,20 +265,40 @@ def dress(sex,index,hair,shoe,eyes):
                 images.pop()
                 f=f[~shell]
         else: tex=root/re.search(r'diffuseTexture\s+(\S+)',next(root.glob('*.mhmat')).read_text())[1]
-        if name=='hair' and hair=='long01':
+        if asset=='long01' and sex=='female':
             # Allow for denser roots with the original garment and head rig.
             amount=np.clip((v[:,1]-12.)/2.5,0.,1.)
             v[:,0]*=1.+amount*.105
             v[:,1]+=np.clip((v[:,1]-15.)*.105,0.,.145)
             primitive('locks',*sculpt_locks(keys),tex,True)
-        primitive(name,v,uv,f,w,tex,name in ('hair','brows','lashes'),changes)
-    keep=~np.isin(body[:,:,0],list(deleted)).all(axis=1)
-    primitive('face',shape,baseuv,body[keep],weights,next(Path('skins/young_caucasian_'+sex).glob('*diffuse.png')),changes=targets)
-    out=dict(asset={'version':'2.0','generator':'Brisa'},nodes=nodes,meshes=[dict(primitives=meshes),dict(primitives=facial,weights=[0.0]*len(targets),extras=dict(targetNames=list(targets)))],skins=[skin],scene=0,scenes=[dict(nodes=[0,len(keys),len(keys)+1])],images=images,textures=[dict(source=i) for i in range(len(images))],materials=materials,accessors=acc,bufferViews=views,buffers=[dict(uri=label+'.bin',byteLength=len(data))])
+        primitive(name,v,uv,f,w,tex,name.startswith('hair') or name in ('brows','lashes'),changes)
+    skin_tex=next(Path('skins/young_caucasian_'+sex).glob('*diffuse.png'))
+    if index:
+        for folder,asset,name in [('eyes','high-poly','eyes'),('eyelashes','eyelashes01','lashes'),('eyebrows','eyebrow001','brows')]:
+            fit(folder,asset,name)
+        primitive('face',shape,baseuv,body[head],weights,skin_tex,changes=targets)
+        nodes.append(dict(name='Expressions',mesh=0,skin=0))
+        groups.append(dict(primitives=facial,weights=[0.0]*len(targets),extras=dict(targetNames=list(targets))))
+    else:
+        for i,asset in enumerate(outfits):
+            fit('clothes',asset,'cloth'+str(i))
+            primitive('limbs',shape,baseuv,body[~head & ~masks[i]],weights,skin_tex)
+            group('Suit'+str(i))
+        for i,asset in enumerate(CUTS):
+            fit('hair',asset,'hair'+str(i))
+            group('Cut'+str(i))
+        for i in range(6):
+            asset='shoes0'+str(i+1)
+            assert hidden(asset)==shoe_mask
+            fit('clothes',asset,'shoe'+str(i))
+            group('Foot'+str(i))
+    out=dict(asset={'version':'2.0','generator':'Brisa'},nodes=nodes,meshes=groups,skins=[skin],scene=0,scenes=[dict(nodes=[0]+list(range(len(keys),len(nodes))))],images=images,textures=[dict(source=i) for i in range(len(images))],materials=materials,accessors=acc,bufferViews=views,buffers=[dict(uri=label+'.bin',byteLength=len(data))])
     (dest/(label+'.bin')).write_bytes(data)
     (dest/(label+'.gltf')).write_text(json.dumps(out))
     print(label,'OK',len(data),joints[keys.index('head')],flush=True)
-dress('female',1,'long01','shoes01','brown')
-dress('male',1,'short02','shoes03','green')
-dress('female',2,'bob02','shoes04','blue')
-dress('male',2,'short01','shoes05','brown')
+for sex in ['female','male']:
+    dress(sex)
+dress('female',1,'brown')
+dress('male',1,'green')
+dress('female',2,'blue')
+dress('male',2,'brown')

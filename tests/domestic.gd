@@ -103,9 +103,25 @@ func run():
 				else:
 					assert(a.Posture.joint(a,"calf_l").z>.21 and a.hand_point("_l").is_finite())
 				a.animate(.1,true,"Caminar")
-				assert(a.figure.position.is_zero_approx() and a.figure.rotation.is_zero_approx())
+				assert(a.figure.position.length()<.04 and a.figure.rotation.is_zero_approx() and a.seated==0.)
+				a.animate(.25,false,"")
+				assert(a.figure.position.is_zero_approx() and a.pace==0.)
+			var sofa=Use.locate(sim,p,sim.household().lot,[0,Vector3.ZERO,0.,false])
+			var standing=sofa.position+Vector3(0,0,.49)
+			a.position=standing
+			var before=standing
+			for leaving in [false,true]:
+				for n in 25:
+					var alpha=a.settling(sofa,standing,.03,leaving)
+					a.animate(.03,false,"Descansar",sofa,8,alpha)
+					assert(a.position.distance_to(before)<.05)
+					before=a.position
+				assert(a.position.is_equal_approx(standing if leaving else sofa.position))
+				assert(a.seated==(0. if leaving else 1.))
+			a.animate(.03,false,"")
+			assert(a.contact.is_empty() and a.figure.position.is_zero_approx())
 			a.free()
 	Actor.materials.clear()
 	Actor.templates.clear()
-	print("POSTURES_OK")
+	print("POSTURES_OK TRANSITIONS_OK")
 	quit()

@@ -3,10 +3,16 @@
 ## Primera partida
 
 1. En la portada, pulsa **Nueva partida** y elige una ciudad.
-2. En **Personaje**, usa **Cara**, **Cuerpo**, **Ropa** y **Rasgos** para ajustar el personaje. **Aleatorio** modifica los rasgos físicos de la vista previa. **Cancelar** descarta los cambios. Puedes girar el modelo arrastrando con el botón izquierdo y alternar entre rostro y cuerpo. Pulsa **Confirmar**.
+2. En **Personaje**, usa **Cara**, **Estilo**, **Cuerpo**, **Ropa** y **Rasgos** para ajustar el personaje. **Aleatorio** modifica los rasgos físicos de la vista previa. **Cancelar** descarta los cambios. Puedes girar el modelo arrastrando con el botón izquierdo y alternar entre rostro y cuerpo. Pulsa **Confirmar**.
 3. Haz clic sobre el suelo para caminar, en una fachada para ver el solar o en un vecino para consultar las interacciones. Pulsa **F** para volver al personaje.
 4. Abre **Hogar** para ver la vivienda, seleccionar otro miembro o cambiar de familia. **Acciones** permite consultar y cancelar la cola. **Mapa** agrupa los solares por barrio.
 5. Para colocar mobiliario, abre **Construir** y entra en tu vivienda. Elige un color, selecciona un objeto y haz clic sobre el suelo de la estancia. Cada colocación válida se cobra por separado. Puedes buscar por nombre, uso o descripción, filtrar por categoría y limitar la lista a lo que puedes pagar con **A mi alcance**.
+
+## Cara y armario
+
+En **Cara**, arrastra los ojos, los pómulos, la nariz, los labios o la mandíbula. También puedes usar los deslizadores y graduar las pecas. **Estilo** cambia el corte, el color de pelo y los ojos. En **Cuerpo** puedes elegir cómo camina el personaje.
+
+En **Ropa**, elige una ocasión con **Guardar para** y ajusta el conjunto, calzado y tinte. Repite con las demás ocasiones y pulsa **Confirmar**. En **Hogar → Armario** o en la cómoda, elige otro conjunto guardado. Cambiarse ocupa tres minutos de la cola de acciones. El peinado y la cara se conservan.
 
 ## Atajos durante la partida
 

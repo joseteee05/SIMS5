@@ -6,15 +6,24 @@ const WEAR=["e9f4f4","ffb2b1","fff4d0","b2d8ff","e6bdf6","fffdfa","838da1","ffc6
 const MODELS=["male1","female1","male2","female2"]
 static var materials={}
 static var templates={}
+const Wardrobe=preload("wardrobe.gd")
+var gait=0
 const Posture=preload("posture.gd")
 var figure
 var seated=0.
+var pace=0.
+var contact={}
+var standing_at=Vector3.ZERO
+var standing_yaw=0.
 var glance=0.
 var rig:Skeleton3D
 var phase=0.0
 var person_id
 var face
 var face_time=0.
+var complexion
+func set_freckles(amount):
+	if complexion: complexion.set_shader_parameter("freckles",clampf(amount,0.,1.))
 var feeling=""
 const FEATURES=["Cheek","Nose","Mouth","Chin","Eyes"]
 func traits(who):
@@ -55,8 +64,10 @@ func dress(who,allow_scatter=true):
 	add_child(model)
 	figure=model
 	rig=model.find_children("*","Skeleton3D",true,false)[0]
+	Wardrobe.mount(rig,who,templates)
+	gait=clampi(who.get("gait",0),0,2)
 	model.scale=Vector3(who.width,who.height,who.width)*(0.72 if who.age<13 else 1.0)
-	var colors={"locks":HAIR[who.hair],"face":SKINS[who.skin],"hair":HAIR[who.hair],"garment":WEAR[who.shirt],"eyes":"ffffff","brows":HAIR[who.hair],"lashes":"26151a","cornea":"ffffff"}
+	var colors={"limbs":SKINS[who.skin],"locks":HAIR[who.hair],"face":SKINS[who.skin],"hair":HAIR[who.hair],"garment":WEAR[who.shirt],"eyes":Wardrobe.IRIS[Wardrobe.iris(who)],"brows":HAIR[who.hair],"lashes":"26151a","cornea":"ffffff"}
 	for body in model.find_children("*","MeshInstance3D",true,false):
 		body.visibility_range_end=38
 		if body.mesh.get_blend_shape_count():
@@ -66,15 +77,16 @@ func dress(who,allow_scatter=true):
 		for i in body.mesh.get_surface_count():
 			var base=body.mesh.surface_get_material(i)
 			if not base: continue
-			var key=base.resource_name
+			var part=base.resource_name
+			var key="garment" if part.begins_with("cloth") else ("hair" if part.begins_with("hair") else part)
 			if key in colors:
-				var id=MODELS[who.style]+"/"+key+"/"+colors[key]
-				if key=="face" and not allow_scatter: id+="/portrait"
+				var id=MODELS[who.style]+"/"+part+"/"+colors[key]
+				if key in ["face","limbs"] and not allow_scatter: id+="/portrait"
 				if not materials.has(id):
 					var tint=base.duplicate()
 					tint.albedo_color=Color(colors[key])
 					match key:
-						"face":
+						"face","limbs":
 							tint=ShaderMaterial.new()
 							tint.shader=preload("res://art/complexion.gdshader") if allow_scatter else preload("res://art/portrait_skin.gdshader")
 							tint.set_shader_parameter("tone",Color(colors[key]))
@@ -84,7 +96,7 @@ func dress(who,allow_scatter=true):
 							tint=ShaderMaterial.new()
 							tint.shader=preload("res://art/eyes.gdshader")
 							tint.set_shader_parameter("iris",base.albedo_texture)
-							tint.set_shader_parameter("pigment",Color(["809558","3c796c","99603c","5682a3"][who.style]))
+							tint.set_shader_parameter("pigment",Color(colors[key]))
 						"cornea":
 							tint.albedo_color=Color(1.,1.,1.,.017)
 							tint.metallic_specular=.125
@@ -103,33 +115,60 @@ func dress(who,allow_scatter=true):
 						"garment":
 							tint.roughness=.91
 							tint.metallic_specular=.18
-							if who.style==1:
+							if who.style%2 and Wardrobe.suit(who)==0:
 								tint=ShaderMaterial.new()
 								tint.shader=preload("res://art/knit.gdshader")
 								tint.set_shader_parameter("fabric",base.albedo_texture)
 								tint.set_shader_parameter("dye",Color(KNIT[who.shirt]))
 					materials[id]=tint
-				body.set_surface_override_material(i,materials[id])
+				if key=="face":
+					complexion=materials[id].duplicate()
+					set_freckles(who.get("freckles",0.))
+					body.set_surface_override_material(i,complexion)
+				else: body.set_surface_override_material(i,materials[id])
 	animate(0,false,"")
 func rotate_joint(bone,x,y,z):
 	var j=rig.find_bone(bone)
 	if j>=0: rig.set_bone_pose_rotation(j,Quaternion.from_euler(Vector3(x,y,z)))
-func animate(dt,walking,activity,seat={},remaining=0):
-	if seated>0:
-		figure.position=Vector3.ZERO
-		figure.rotation=Vector3.ZERO
-		if seat.is_empty():
+# The final step stays in world space while the skeleton lowers into the seat.
+# Keep the approach point outside the save data so cancellation can reverse a partial pose.
+func settling(seat,approach,dt,leaving=false,resume=false):
+	if not is_same(contact,seat):
+		contact=seat
+		standing_at=approach
+		standing_yaw=rotation.y
+		seated=1. if resume else 0.
+	var lying=seat.pose in ["sleep","nap"]
+	var next=move_toward(seated,0. if leaving else 1.,dt/(.87 if lying else .63))
+	var sit=smoothstep(.18,1.,next)
+	position=standing_at.lerp(seat.position,sit)
+	rotation.y=lerp_angle(standing_yaw,seat.facing,smoothstep(0.,.39,next))
+
+	return next
+
+func animate(dt,walking,activity,seat={},remaining=0,progress=-1.):
+	figure.position=Vector3.ZERO
+	figure.rotation=Vector3.ZERO
+	if seat.is_empty():
+		contact={}
+		if seated>0:
 			for signum in [-1,1]:
 				var side="_l" if signum==1 else "_r"
 				for digit in ["index","middle","ring","pinky"]:
 					rotate_joint(digit+"_02"+side,.11,0,signum*-.14)
-			seated=0.
+		seated=0.
 	express(dt,activity)
-	phase+=dt*(8.1 if walking else 2.4)
+	pace=move_toward(pace,1. if walking else 0.,dt*5.45)
+	if seat or activity in ["Cocinar","Bailar"]: pace=0.
+	var cadence=[8.1,7.35,9.12][gait]
+	phase+=dt*lerpf(2.4,cadence,pace)
 	var wave=sin(phase)
 	var dance=activity=="Bailar"
 	var talk=activity in ["Conversar","Coquetear","Discutir"]
-	var stride=0.43 if walking else (0.25 if dance else 0.012)
+	var stride=.25 if dance else lerpf(.012,[.413,.333,.462][gait],pace)
+	var roll=cos(phase)*pace
+	var bounce=(.008+.017*absf(wave))*pace
+	figure.position=Vector3(.019*roll,bounce,0.)
 	for signum in [-1,1]:
 		var suffix="_l" if signum==1 else "_r"
 		var step=wave*signum
@@ -139,7 +178,7 @@ func animate(dt,walking,activity,seat={},remaining=0):
 		var cooking=activity=="Cocinar" and not walking
 		var eating=activity in ["Comer","Comer de casa"] and signum<0 and not walking
 		var gesture=signum==1 and talk
-		rotate_joint("upperarm"+suffix,-step*stride+0.015,0,signum*(-0.65+(0.85+step*0.46 if dance else 0.0)))
+		rotate_joint("upperarm"+suffix,-step*stride+0.015,0,signum*(-0.525+(0.85+step*0.46 if dance else 0.0)))
 		var elbow=.51-(.96+wave*.18 if gesture or dance else (.18 if walking else 0.))
 		rotate_joint("lowerarm"+suffix,elbow,signum*.04,signum*.064)
 		rotate_joint("hand"+suffix,.14,signum*.065,signum*.02)
@@ -153,7 +192,7 @@ func animate(dt,walking,activity,seat={},remaining=0):
 			for digit in ["index","middle","ring","pinky"]:
 				rotate_joint(digit+"_02"+suffix,.11,0,signum*-.14)
 				rotate_joint(digit+"_03"+suffix,.12,0,signum*-.08)
-	rotate_joint("spine_02",0.018*cos(phase),wave*stride*0.29,0.02*wave)
+	rotate_joint("spine_02",0.018*cos(phase)+pace*[.045,.017,.106][gait],wave*stride*.265,.017*wave+.029*roll)
 	rotate_joint("head",0.026*wave,sin(phase*0.38)*0.165,0.035*wave)
 
 	if not walking and activity=="Cocinar":
@@ -166,8 +205,8 @@ func animate(dt,walking,activity,seat={},remaining=0):
 				rotate_joint(digit+"_02"+suffix,.11,0,signum*-.14)
 				rotate_joint(digit+"_03"+suffix,.12,0,signum*-.08)
 	if seat and not walking:
-		seated=move_toward(seated,0. if remaining==1 else 1.,dt*2.35)
-		var amount=smoothstep(0.,1.,seated)
+		seated=progress if progress>=0. else move_toward(seated,0. if remaining==1 else 1.,dt*2.35)
+		var amount=smoothstep(.14 if progress>=0. else 0.,1.,seated)
 		if seat.pose in ["sleep","nap"]: Posture.sleep(self,seat,amount)
 		else: Posture.sit(self,seat,amount)
 
