@@ -30,6 +30,13 @@ check faces "EXPRESSION_OK" --script ../tests/faces.gd
 check wardrobe "WARDROBE_MESH_OK" --script ../tests/wardrobe.gd
 check furniture "PLACEMENT_OK" --script ../tests/furniture.gd
 check domestic "POSTURES_OK" --script ../tests/domestic.gd
-check audio "CLICK_OK" -- --audio-check
+XDG_DATA_HOME="$logs/private" BRISA_TEST_PROFILE=isolated check music "MUSIC_TRANSITION_OK RADIO_OK" --script ../tests/music.gd
+mkdir -p "$logs/local/BrisaStudio/SIMS5/Musica"
+cp game/audio/azotea.ogg "$logs/local/BrisaStudio/SIMS5/Musica/radio_jazz_lounge__Noche azul.ogg"
+XDG_DATA_HOME="$logs/local" check audio "PERSONAL_MUSIC_OK" -- --audio-check --check-local-song
+grep -Fq "CLICK_OK" "$logs/audio.log"
 check integration "QA_OK" -- --qa
 BRISA_TEST_PROFILE=isolated check controls "SETTINGS_RELOAD_OK" --script ../tests/controls.gd
+bash tools/test-music-pack.sh > "$logs/pack.log" 2>&1 || { tail -20 "$logs/pack.log"; exit 1; }
+grep -F "MUSIC_PACK_OK" "$logs/pack.log"
+if grep -E "ERROR:|WARNING:" "$logs/pack.log"; then exit 1; fi

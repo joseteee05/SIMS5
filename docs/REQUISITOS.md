@@ -28,8 +28,8 @@ Cada fila resume un apartado del encargo. El criterio pendiente es una condició
 | 22 | Calendario | Agenda, paso de días y eventos | Celebraciones con reglas y contenido específico |
 | 23 | Transporte | Una berlina propia y circulación ambiental | 50 modelos, propiedad, conducción, transporte público y rutas |
 | 24 | Dispositivos | Móvil, llamadas, mensajes con respuesta, red local ficticia, cámara, banca y ordenador para estudiar | Transporte, reservas y dispositivos interactivos con más servicios |
-| 25 | Música | Tres instrumentales cortos propios | 60 composiciones distintas con mezcla, duración y distribución adecuadas |
-| 26 | Radio | Reproducción contextual de música | Diez emisoras, controles y catálogo musical |
+| 25 | Música | Tres instrumentales cortos propios, cinco contextos, rotación y fundido entre dos reproductores | 60 composiciones distintas con mezcla, duración y distribución adecuadas |
+| 26 | Radio | Brisa con tres temas, biblioteca personal, selector, volumen y altavoces con acciones de escuchar y bailar. Diez emisoras configurables | Dotar de repertorio a cada emisora, audio espacial por aparato, vehículos y locales |
 | 27 | Sonido y voces | Clic de interfaz, volumen y reproducción de audio comprobada con salida simulada | Voces y efectos ambientales, espaciales y de interacción |
 | 28 | Economía | Saldos, transferencias de ahorro, facturas, trabajo, inventario comercial y rentas | Mercado inmobiliario, inventario doméstico y finanzas completas |
 | 29 | Eventos | Planificación con lugar, anfitrión y recuerdo | Asistencia real, objetivos y evaluación de celebraciones |

@@ -55,6 +55,7 @@ func _ready():
 	env.adjustment_saturation=1.045
 	add_child(cam)
 	cam.fov=41
+	music.enabled=audio_enabled
 	add_child(music)
 	add_child(chime)
 	chime.stream=preload("res://audio/click.ogg")
@@ -63,8 +64,6 @@ func _ready():
 	preferences.apply_audio(self)
 	if preferences.fullscreen and DisplayServer.get_name()!="headless":
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
-	music.finished.connect(func():
-		if not quitting and is_inside_tree() and not music.playing: music.play())
 	sim.relocated.connect(reload_world)
 	sim.clothes_changed.connect(redress)
 	sim.new_day.connect(dawn)
@@ -100,7 +99,7 @@ const D=preload("data.gd")
 const Save=preload("archive.gd")
 var sim=preload("life.gd").new()
 var ui=preload("interface.gd").new()
-var music=AudioStreamPlayer.new()
+var music=preload("score.gd").new()
 var chime=AudioStreamPlayer.new()
 var people={}
 var companions=[]
@@ -120,7 +119,6 @@ var build_color=0
 var redo_stack=[]
 var frozen=false
 var cover=preload("cover.gd").new()
-var song_id=""
 var current_slot=1
 var storms
 var portrait
@@ -165,7 +163,7 @@ func save_preferences():
 	if preferences.dirty and not preferences.save():
 		sim.tell("No se pudieron guardar los ajustes del equipo")
 func screen(id):
-	if ui.page=="Ajustes": save_preferences()
+	if ui.page in ["Ajustes","Radio"]: save_preferences()
 	cover.restore(self)
 	if ui.page=="Foto": stop_photo()
 	if id=="Foto": start_photo()
@@ -173,11 +171,13 @@ func screen(id):
 		if is_instance_valid(ghost): ghost.hide()
 		build_item=-1
 	ui.show_screen(id)
-	var song="planos" if id=="Construir" else ("azotea" if room and Atlas.kind(sim.world(),city.open_lot)=="music" else "ventanas")
-	if song!=song_id and audio_enabled and not quitting:
-		song_id=song
-		music.stream=load("res://audio/"+song+".ogg")
-		music.play()
+	if quitting: return
+	var context="club" if room and Atlas.kind(sim.world(),city.open_lot)=="music" else "vida"
+	match id:
+		"Portada","Mundos": context="menu"
+		"Personaje": context="personaje"
+		"Construir": context="construir"
+	music.select_context(context)
 func start_world(w):
 	sim.start(w)
 	reload_world()
@@ -491,6 +491,16 @@ func reveal_kitchen(p):
 func ground(pos):
 	var ray=cam.project_ray_normal(pos)
 	return Plane(Vector3.UP,0.14).intersects_ray(cam.project_ray_origin(pos),ray)
+func use_object(entry,verb):
+	if not sim.queue(sim.player(),verb,Atlas.doorstep(city.open_lot),25,-1,18 if verb=="Bailar" else -1):
+		sim.tell("La cola de acciones está llena")
+		return false
+	var t=sim.player().tasks.back()
+	t.indoors=room.to_global(entry[1]+Vector3(0,.01,.49).rotated(Vector3.UP,entry[2]))
+	t.facing=room.rotation.y+entry[2]+PI
+	t.item_lot=city.open_lot
+	sim.tell(Interior.ITEMS[entry[0]][0]+" · "+verb)
+	return true
 func click(pos):
 	if room and build_item>=0:
 		purchase_item(pos)
@@ -509,18 +519,15 @@ func click(pos):
 			var entry=selection.entry
 			var verb=Interior.ITEMS[entry[0]][2]
 			if verb=="Armario": screen("Armario")
+			elif entry[0]==10:
+				ui.speaker=entry
+				screen("Radio")
 			elif verb=="Cocinar":
 				ui.recipes(kitchen_station(city.open_lot,entry[1],entry[2]))
 			elif entry[0] in Use.PROFILES:
 				var station=Use.locate(sim,sim.player(),city.open_lot,entry,selection.x)
 				Use.order(sim,sim.player(),station)
-			elif sim.queue(sim.player(),verb,Atlas.doorstep(city.open_lot),25):
-				var t=sim.player().tasks.back()
-				t.indoors=room.to_global(entry[1]+Vector3(0,.01,.49).rotated(Vector3.UP,entry[2]))
-				t.facing=room.rotation.y+entry[2]+PI
-				t.item_lot=city.open_lot
-				sim.tell(Interior.ITEMS[entry[0]][0]+" · "+verb)
-			else: sim.tell("La cola de acciones está llena")
+			else: use_object(entry,verb)
 		else:
 			var hit=Placement.plane_hit(origin,ray,Placement.FLOOR)
 			if hit!=null:
@@ -907,6 +914,29 @@ func run_qa():
 				get_tree().quit(9)
 				return
 			print("CAMERA_OK EDITOR_OK")
+			screen("Armario")
+			ui.open_clothes()
+			ui.dresser.selected(1,"occasion")
+			ui.dresser.selected(7,"cut")
+			ui.dresser.accept()
+			if sim.player().occasion!=1 or sim.player().cut!=7 or not sim.player().looks.has(0):
+				push_error("No se guardó el conjunto")
+				get_tree().quit(20)
+				return
+			screen("Radio")
+			ui.radio_panel.switch_channel(1)
+			ui.radio_panel.pick_song(2)
+			if music.current.id!="azotea" or music.station!="brisa":
+				push_error("Error al elegir una pista")
+				get_tree().quit(21)
+				return
+			ui.radio_panel.skip()
+			if music.current.id!="ventanas":
+				get_tree().quit(22)
+				return
+			ui.radio_panel.toggle()
+			screen("")
+			print("WARDROBE_UI_OK RADIO_UI_OK")
 		if sim.household().lot<0 or people.size()<2:
 			get_tree().quit(1)
 			return
@@ -1001,7 +1031,6 @@ func close_game(status=0):
 	if OS.get_environment("BRISA_CAPTURE")!="": print("CLOSE_REQUEST")
 	music.stop()
 	chime.stop()
-	music.stream=null
 	chime.stream=null
 	# Allow the audio server to finish mixing queued streams before freeing them.
 	if audio_enabled:
@@ -1027,15 +1056,30 @@ func close_game(status=0):
 	get_tree().quit(status)
 func audio_check():
 	frozen=true
-	for song in ["ventanas","planos","azotea"]:
-		music.stream=load("res://audio/"+song+".ogg")
-		music.play()
+	music.tune("brisa")
+	music.select_context("vida")
+	for i in 3:
+		if i: music.advance()
+		var song=music.current.id
 		await get_tree().create_timer(.2).timeout
-		if not music.playing or music.get_playback_position()<=0:
+		var deck=music.decks[music.active]
+		if not deck.playing or deck.get_playback_position()<=0:
 			push_error("No hay reproducción de "+song)
 			await close_game(1)
 			return
 		print("AUDIO_OK ",song)
+	if "--check-local-song" in OS.get_cmdline_user_args():
+		screen("Radio")
+		ui.radio_panel.rescan()
+		var index=ui.radio_panel.keys.find("radio_jazz_lounge")
+		ui.radio_panel.switch_channel(index+1)
+		await get_tree().create_timer(.25).timeout
+		var active=music.decks[music.active]
+		if music.current.title!="Noche azul" or not music.current.path.begins_with("user://Musica/") or not active.playing or active.get_playback_position()<=0:
+			push_error("Falló la prueba de radio del perfil local")
+			await close_game(1)
+			return
+		print("PERSONAL_MUSIC_OK")
 	chime.play()
 	await get_tree().create_timer(.04).timeout
 	if not chime.playing:

@@ -185,6 +185,9 @@ func finish(p,t):
 		soothe(p,need,85)
 		soothe(p,7,5)
 	match verb:
+		"Escuchar música":
+			soothe(p,4,36)
+			soothe(p,7,10)
 		"Comer","Cocinar":
 			h.money-=5 if verb=="Cocinar" else 9
 			soothe(p,0,71)

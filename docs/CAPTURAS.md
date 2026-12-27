@@ -2,6 +2,12 @@
 
 Imágenes reales de desarrollo tomadas durante las pruebas. Las de Godot en Linux miden 1440 × 810. Las series de Windows de las revisiones `dc5655c`, `9e9aeab` y `0bfea17` miden 1280 × 720.
 
+## Radio y música personal
+
+[![Selector de tema, emisora y volumen durante la partida](capturas/92-Radio.png)](capturas/92-Radio.png)
+
+En este recorrido de Godot en Linux se seleccionó Planos en la emisora Brisa. La salida de sonido se simuló con el controlador Dummy.
+
 ## Editor y cambio de ropa en partida
 
 Capturas en Linux con OpenGL por software. El personaje se cambia con la acción de la cola. En la última captura también se ha cambiado el peinado desde el editor.

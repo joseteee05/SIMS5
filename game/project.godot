@@ -23,3 +23,6 @@ rendering_device/fallback_to_vulkan=true
 lights_and_shadows/directional_shadow/size=4096
 anti_aliasing/quality/msaa_3d=1
 textures/default_filters/use_nearest_mipmap_filter=false
+
+[editor_plugins]
+enabled=PackedStringArray("res://addons/original_music/plugin.cfg")

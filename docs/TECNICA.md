@@ -48,6 +48,9 @@ El segundo script importa recursos, exporta el perfil `Windows Desktop` y genera
 | `tests/life.gd` | 2.280 rutas entre pares ordenados de solares distintos en las seis ciudades y dos trayectos a la playa. Conversación, estudios, actividad empresarial, vacaciones de grupo y recuperación de un archivo truncado |
 | `tests/systems.gd` | Horarios, pagos y doble turno en 30 profesiones, operaciones de 20 negocios, 13 titulaciones y 23 habilidades. Pareja, matrimonio, divorcio, necesidades, adopción, alimentación y saldo insuficiente para las 6 especies |
 | `tests/content.gd` | Inventario de definiciones, habitantes, direcciones y duración de la música |
+| `tests/wardrobe.gd` | Mallas, esqueletos, persistencia de los conjuntos y calzado |
+| `tests/music.gd` | Prefijos, deduplicación, archivos dañados, mezcla, cambios de contexto y fin de pista |
+| `tools/test-music-pack.sh` | Exportación aislada al perfil de Windows. Comprueba los dos temas empaquetados y la exclusión del perfil personal |
 | `tests/faces.gd` | Nueve controles de forma en los cuatro modelos, córnea transparente, iris, parpadeo y conversación |
 | `tests/mobile.gd` | Transferencias y límites, respuesta pendiente al recargar la partida, relaciones y reacciones a publicaciones |
 | `tests/furniture.gd` | Instanciación del catálogo completo, filtrado, anclajes, límites y solapamientos |
@@ -82,6 +85,12 @@ Las cinco dimensiones de edición son pómulos, nariz, labios, mandíbula y ojos
 ## Materiales del personaje y escaparates
 
 El generador de modelos añade 26 mechones de sección elíptica con extremos afinados al peinado largo. Su geometría sigue el hueso de la cabeza. No se simulan colisiones de cada mechón. Las caras comparten un atlas de textura para el color de la piel y los matices de mejillas y labios. La escena usa dispersión subsuperficial y el retrato del panel tiene una variante compatible con fondo transparente. El iris se calcula sobre la malla de cada ojo. La camiseta de punto tiene una paleta propia. Las capas de los escaparates simulan profundidad al moverse frente al cristal.
+
+## Biblioteca musical
+
+En el editor se leen los archivos del primer nivel de `musica/`. En exportación, el complemento `game/addons/original_music` comprueba el formato, descodifica cada candidato e incorpora los archivos válidos al paquete con la extensión interna `.track`. El perfil personal queda fuera del proceso de exportación. La opción **Actualizar** vuelve a leer el catálogo y comprueba duplicados por SHA-256. Una misma pieza puede pertenecer a varias listas, con una sola entrada en **Mis temas**.
+
+El reproductor alterna dos canales con un fundido de potencia constante de hasta 1,2 segundos. Al cambiar de contexto conserva el tema si está en ambas listas. Cada emisora vacía queda deshabilitada. El sonido es global. Las pruebas usan salida simulada. Para reproducir la captura 92, crea la carpeta de destino y usa `BRISA_CAPTURE=/ruta/capturas godot --path game --audio-driver Dummy --script ../tools/radio.gd`.
 
 ## Verificación en Windows
 

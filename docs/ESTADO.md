@@ -28,7 +28,7 @@ El personaje interpola la entrada y la salida de los asientos y de la cama, incl
 | Transporte | Un automóvil propio con variantes de pintura y circulación ambiental | 50 modelos distintos, tráfico simulado, transporte público, propiedad y conducción |
 | Móvil | Doce accesos, mensajes diferidos, publicaciones y reacciones, consultas y traspasos de ahorro | Transporte, reservas, compras completas y servicios por dispositivo |
 | Cocina | 150 recetas en 10 categorías con ingredientes, niveles, costes, tiempo, calidad, despensa y raciones con caducidad | Utensilios y platos modelados por receta, elaboración por etapas y comidas familiares |
-| Audio | Tres temas instrumentales propios y sonido de interfaz | 60 pistas, 10 emisoras, voces, ambientes y efectos sincronizados |
+| Audio | Tres instrumentales propios, clic, fundidos, temas por escena, biblioteca local, selector de pistas y altavoces | 60 pistas, repertorio para las diez emisoras temáticas, sonido posicional, voces, ambientes y efectos sincronizados |
 | Idiomas | Juego en español. El instalador ofrece siete idiomas para sus páginas estándar | Localización completa del juego, los textos propios del instalador y los manuales |
 | Extensiones | El código y los recursos están organizados en módulos | Formato de contenido personalizado, carpeta Mods, gestor, validación y documentación externa |
 

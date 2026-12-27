@@ -6,8 +6,10 @@ const Decor=preload("interior.gd")
 const Kitchen=preload("kitchen.gd")
 var cook_station={}
 var pet_id=0
+var radio_panel
+var speaker
 var kitchen_panel
-const sections=["Foto","Ficha","Teléfono","Mensajes","Banco","Redes","Guardar","Cargar","Mundos","Portada","Menú","Hogar","Armario","Acciones","Mapa","Solar","Personaje","Profesión","Universidad","Habilidades","Contactos","Contacto","Negocios","Mascotas","Viajes","Agenda","Diario","Construir","Ajustes","Créditos"]
+const sections=["Foto","Ficha","Teléfono","Mensajes","Banco","Redes","Guardar","Cargar","Mundos","Portada","Menú","Radio","Hogar","Armario","Acciones","Mapa","Solar","Personaje","Profesión","Universidad","Habilidades","Contactos","Contacto","Negocios","Mascotas","Viajes","Agenda","Diario","Construir","Ajustes","Créditos"]
 var page=""
 var hud
 var overlay
@@ -200,6 +202,7 @@ func alert():
 	text_in(toast,l.notice,17,INK)
 	toast_until=Time.get_ticks_msec()+3600
 func _process(_dt):
+	if radio_panel: radio_panel.refresh()
 	if is_instance_valid(toast) and Time.get_ticks_msec()>toast_until:
 		toast.queue_free()
 		toast=null
@@ -236,6 +239,8 @@ func show_screen(id):
 		overlay.queue_free()
 		overlay=null
 	page=id
+	if id!="Radio": speaker=null
+	radio_panel=null
 	kitchen_panel=null
 	if page=="":
 		hud_init()
@@ -294,8 +299,11 @@ func show_screen(id):
 	match id:
 		"Banco","Mensajes","Chat","Redes":
 			mobile_page(id,p,h)
+		"Radio":
+			radio_panel=preload("radio_panel.gd").new()
+			radio_panel.build(self)
 		"Menú":
-			for item in ["Guardar","Cargar","Teléfono","Foto","Negocios","Profesión","Universidad","Habilidades","Viajes","Mascotas","Agenda","Ajustes","Portada"]: go(item)
+			for item in ["Guardar","Cargar","Teléfono","Radio","Foto","Negocios","Profesión","Universidad","Habilidades","Viajes","Mascotas","Agenda","Ajustes","Portada"]: go(item)
 			cmd("Guardar y salir",quit_game)
 		"Acciones":
 			hint(p.name+"   ·   "+l.mood(p))

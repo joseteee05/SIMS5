@@ -27,6 +27,27 @@ func run():
 	g.screen("")
 	g.outside()
 	print("HOTKEY_OK")
+	for lot in 20:
+		if g.Atlas.kind(g.sim.world(),lot)=="music":
+			g.inside(lot)
+			break
+	assert(g.room and g.music.context=="club")
+	var speaker=g.room.places.filter(func(item):return item[0]==10)[0]
+	var point=g.cam.unproject_position(g.room.to_global(speaker[1]+Vector3.UP*.75))
+	g.click(point)
+	assert(g.ui.page=="Radio" and g.ui.speaker==speaker)
+	g.ui.radio_panel.listen("Escuchar música")
+	var listening=g.sim.player().tasks.pop_back()
+	assert(listening.item_lot==g.city.open_lot and listening.verb=="Escuchar música")
+	g.sim.player().needs[4]=10
+	g.sim.finish(g.sim.player(),listening)
+	assert(g.sim.player().needs[4]==46)
+	g.click(point)
+	g.ui.radio_panel.listen("Bailar")
+	assert(g.sim.player().tasks.pop_back().skill==18)
+	g.music.tune("")
+	g.outside()
+	print("SPEAKER_OK")
 	g.screen("Armario")
 	g.ui.open_clothes()
 	var editor=g.ui.dresser

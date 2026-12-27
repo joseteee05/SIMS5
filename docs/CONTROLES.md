@@ -14,6 +14,12 @@ En **Cara**, arrastra los ojos, los pómulos, la nariz, los labios o la mandíbu
 
 En **Ropa**, elige una ocasión con **Guardar para** y ajusta el conjunto, calzado y tinte. Repite con las demás ocasiones y pulsa **Confirmar**. En **Hogar → Armario** o en la cómoda, elige otro conjunto guardado. Cambiarse ocupa tres minutos de la cola de acciones. El peinado y la cara se conservan.
 
+## Radio y música personal
+
+En **Menú → Radio** o al pulsar un altavoz, el primer selector elige la emisora y el segundo el tema. **Encender radio** activa Brisa. **Apagar radio** recupera la música de la escena. El volumen es común a ambas y también se guarda en Ajustes. Puedes escuchar música para mejorar la diversión y el bienestar, o bailar para practicar la habilidad. Con un altavoz seleccionado, el personaje se acerca a ese equipo.
+
+Para probar una composición propia, pulsa **Abrir carpeta**, copia un archivo OGG Vorbis, vuelve al juego y pulsa **Actualizar**. Elige **Mis temas**. Los nombres, los destinos y los límites se explican en la [guía de música](../musica/README.md).
+
 ## Atajos durante la partida
 
 | Entrada | Función |

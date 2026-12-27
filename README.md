@@ -8,6 +8,8 @@ En **Hogar → Ver vivienda**, pulsa sobre el suelo para caminar o elige una pla
 
 El [registro del instalador 0bfea17](docs/PRUEBAS.md#revisión-0bfea17-en-windows) incluye los resultados de la instalación en Windows y del recorrido gráfico bajo Wine. El ejecutable de prueba permanece en un borrador de acceso restringido.
 
+Para probar una canción propia en el código actual, abre **Menú → Radio → Abrir carpeta**, copia el archivo OGG Vorbis, pulsa **Actualizar** y elige **Mis temas**. Los archivos personales permanecen en el equipo. Para proponer una canción que se incluya en el juego consulta la [guía de música](musica/README.md).
+
 ## Documentación
 
 - [Galería de capturas del motor](docs/CAPTURAS.md)

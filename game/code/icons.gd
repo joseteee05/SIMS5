@@ -2,6 +2,12 @@ extends RefCounted
 
 # Pictogramas dibujados en una retícula de 24 unidades. Se rasterizan una vez.
 const PATHS={
+	"Radio":"M3 7l16-5M4 7h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V9q0-2 2-2ZM15 11h4m-4 4h3M8 11a3 3 0 1 1 0 6 3 3 0 1 1 0-6",
+	"Música":"M9 17V5l12-3v12M9 9l12-3M9 17a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0m12-3a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0",
+	"Siguiente":"M5 4l12 8-12 8zM19 4v16",
+	"Encender":"M12 2v10M6 5a9 9 0 1 0 12 0",
+	"Carpeta":"M2 7V5q0-1 1-1h6l3 3h8q2 0 2 2v9q0 2-2 2H4q-2 0-2-2V7zm0 3h20",
+	"Actualizar":"M21 5v6h-6M3 19v-6h6M4 8a9 9 0 0 1 17 3M3 13a9 9 0 0 0 17 3",
 	"Hambre":"M3 3v6q0 3 4 3t4-3V3M7 3v18M19 21V3c-3 2-4 5-4 11h4",
 	"Energía":"M14 2 4 14h7l-1 8 10-13h-7z",
 	"Higiene":"M21 11V5Q21 1 17 2L15 4M15 5q-5-3-8 2l9 4q2-4-1-6M6 11l-1 2m5 0-1 2m5 0-1 2M4 16l-1 2m5 0-1 2m5 0-1 2",
