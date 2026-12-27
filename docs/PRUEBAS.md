@@ -1,5 +1,29 @@
 # Comprobaciones de la compilación interna
 
+## Revisión 27428ca en Windows
+
+[GitHub Actions](https://github.com/joseteee05/SIMS5/actions/runs/52178227771) compiló la [revisión 27428ca](https://github.com/joseteee05/SIMS5/tree/27428ca15b2b6c92cf3f67320cf67f662929962d) en Windows Server 2025 x64. La prueba instaló el paquete de manera silenciosa, cotejó los datos y el ejecutable, comprobó el acceso de compatibilidad y arrancó el juego sin ventana. Tras recorrer las seis ciudades, eligió **Pinewood → Invierno** desde la pantalla de nueva partida, confirmó el personaje y comprobó el calendario, el conjunto, la presencia de la bufanda y la previsión de nieve.
+
+Se verificaron el recetario, las mascotas, el mobiliario y la radio con la pista de prueba local. La desinstalación conservó la pista personal y el archivo de control de las partidas. Los binarios quedan en un borrador de acceso restringido.
+
+- Archivo interno `SIMS5_Setup_Windows_27428ca.exe` de 378,8 MiB
+- SHA-256 `106eca87bc9dc7ffdcff486107c59f52651095bb91fbf95c85f342c04ea0500e`
+
+La descarga desde el servidor privado coincidió byte a byte con el ejecutable del borrador de GitHub. Se verificaron los once archivos del instalador, la integridad del ZIP de respaldo y las peticiones parciales de ambos formatos.
+
+La comprobación de Windows se hizo sin pantalla ni salida de audio física. La [serie del primer día](CAPTURAS.md#primer-día-de-invierno) se tomó en Linux con Godot 4.7.2 y OpenGL por software. El proveedor de vídeo recompiló un sombreador que no pudo recuperar de la caché. Los recorridos de OpenGL concluyeron con código 0. Quedan por probar Direct3D 12, los tiempos de fotograma en equipos reales y las sesiones prolongadas de Windows.
+
+## Materiales de nieve y escena completa
+
+En Linux con Mesa llvmpipe, la prueba aislada `tests/snow_materials.gd` terminó con código 0 en ambos renderizadores. Se promedió la luminancia de 400 muestras por material a 320 × 180.
+
+| Renderizador | Asfalto, seco → nevado | Hierba, seca → nevada |
+| --- | --- | --- |
+| OpenGL, Compatibilidad | 0,396 → 0,659 | 0,544 → 0,633 |
+| Vulkan, Forward+ | 0,404 → 0,680 | 0,557 → 0,652 |
+
+El recorrido completo de tormenta y niebla de `tools/weather_forward.gd` con Vulkan por software a 960 × 540 agotó los 400 segundos sin guardar la primera imagen. Terminó con código 124. Sigue pendiente aislar la causa y comprobar el recorrido en una GPU física. La prueba de dos materiales solo comprueba que la cobertura modifica el color de las dos superficies.
+
 ## Tiempo y estaciones
 
 Las comprobaciones de inicio recorren las 24 combinaciones de mundo y estación. Incluyen el cambio de estación, la recuperación de la fecha desde una partida guardada y la lectura del formato anterior. En la interfaz se prueba la cancelación, el paso por el editor y la coincidencia del pronóstico al comenzar en Pinewood.

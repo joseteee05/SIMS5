@@ -102,6 +102,18 @@ Con suelo mojado, la calidad alta activa una cámara reflejada respecto a un pla
 
 Para repetir la serie, crea una carpeta vacía y ejecuta `BRISA_CAPTURE=/ruta/capturas godot --path game --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --script ../tools/weather.gd`.
 
+## Pruebas visuales de las estaciones
+
+En Linux con sesión gráfica, ejecuta cada recorrido con una carpeta vacía de salida. `first_day.gd` pulsa los botones del selector inicial. `snowfall.gd` mantiene la cámara fija y avanza el reloj. El recorrido `weather_forward.gd` requiere Forward+ y Vulkan. La prueba aislada de materiales muestrea dos áreas de 400 píxeles antes y después de cubrir de nieve el asfalto y el césped.
+
+```bash
+BRISA_CAPTURE=/ruta/dia-uno godot --path game --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --script ../tools/first_day.gd
+BRISA_CAPTURE=/ruta/nevada godot --path game --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --script ../tools/snowfall.gd
+BRISA_CAPTURE=/ruta/forward godot --path game --rendering-method forward_plus --rendering-driver vulkan --audio-driver Dummy --disable-vsync --resolution 960x540 --script ../tools/weather_forward.gd
+godot --path game --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --disable-vsync --resolution 320x180 --script ../tests/snow_materials.gd
+godot --path game --rendering-method forward_plus --rendering-driver vulkan --audio-driver Dummy --disable-vsync --resolution 320x180 --script ../tests/snow_materials.gd
+```
+
 ## Biblioteca musical
 
 En el editor se leen los archivos del primer nivel de `musica/`. En exportación, el complemento `game/addons/original_music` comprueba el formato, descodifica cada candidato e incorpora los archivos válidos al paquete con la extensión interna `.track`. El perfil personal queda fuera del proceso de exportación. La opción **Actualizar** vuelve a leer el catálogo y comprueba duplicados por SHA-256. Una misma pieza puede pertenecer a varias listas, con una sola entrada en **Mis temas**.
