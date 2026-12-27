@@ -164,8 +164,8 @@ func screen(id):
 		"Personaje": context="personaje"
 		"Construir": context="construir"
 	music.select_context(context)
-func start_world(w):
-	sim.start(w)
+func start_world(w,initial=0):
+	sim.start(w,initial)
 	reload_world()
 	screen("Personaje")
 func dawn():
@@ -979,6 +979,22 @@ func run_qa():
 		outside()
 		print("CITY_OK ",i)
 		await get_tree().process_frame
+	screen("Mundos")
+	cover.buttons[4].pressed.emit()
+	cover.seasons[3].pressed.emit()
+	var forecast=atmosphere.state
+	cover.play.pressed.emit()
+	ui.dresser.accept()
+	if sim.day()!=0 or sim.world()!=4 or sim.season()!=3 or sim.s.weather!=sim.Climate.SNOW or forecast!=sim.forecast():
+		push_error("La primera jornada no coincide con la estación elegida")
+		get_tree().quit(27)
+		return
+	screen("El tiempo")
+	if ui.forecast_panel.summary!=forecast or atmosphere.snow_mm<1. or not people[sim.s.active].rig.has_node("Scarf"):
+		push_error("Falta el abrigo o el espesor de nieve al comenzar en invierno")
+		get_tree().quit(28)
+		return
+	print("FIRST_DAY_WIN_OK")
 	print("QA_OK")
 	get_tree().quit()
 func screenshots():

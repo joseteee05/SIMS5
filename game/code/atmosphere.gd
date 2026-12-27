@@ -55,25 +55,28 @@ func build(g):
 			material.set_shader_parameter("road",k=="asphalt")
 			surfaces.append(material)
 
-func apply(g,force=false):
+func apply(g,force=false,preview=null,when=0):
 	var sim=g.sim
-	var key=[sim.s.time,sim.world(),sim.s.length,g.preferences.quality]
+	var key=[sim.climate_time(),sim.world(),sim.s.length,g.preferences.quality]
 	if key==last_key and not force: return
-	last_key=key
-	state=sim.forecast()
+	var city=preview if preview else g.city
+	var date=when if preview else sim.climate_time()
+	var days=7 if preview else sim.s.length
+	last_key=[] if preview else key
+	state=Climate.frame(city.world,date,days)
 	var s=state
-	sim.s.weather=s.kind
+	if not preview: sim.s.weather=s.kind
 	var forward=RenderingServer.get_current_rendering_method()=="forward_plus"
 	var day=s.day
 	var direct=2.12 if forward else 1.56
 	var solar=Basis.from_euler(Vector3(-s.elevation,s.azimuth,0.)).z
 	var dusk=exp(-absf(s.elevation)*6.5)*(1.-s.clouds*.89)
-	var moon_phase=sim.s.time*TAU/(1440.*28.)+1.6
+	var moon_phase=date*TAU/(1440.*28.)+1.6
 	sky.set_shader_parameter("phase",moon_phase)
 	sky.set_shader_parameter("solar",solar)
 	sky.set_shader_parameter("daylight",day)
 	sky.set_shader_parameter("cloudiness",s.clouds)
-	sky.set_shader_parameter("drift",sim.s.time*.00037)
+	sky.set_shader_parameter("drift",date*.00037)
 	sky.set_shader_parameter("mist",s.mist)
 	if s.elevation>0.:
 		g.sun.rotation=Vector3(-s.elevation,s.azimuth,0.)
@@ -90,19 +93,19 @@ func apply(g,force=false):
 	g.env.fog_density=.00215+.003*s.clouds+.030*s.mist+.004*s.snow
 	g.env.volumetric_fog_enabled=forward and g.preferences.quality==2 and maxf(s.mist,dusk)>.2
 	g.env.volumetric_fog_density=.004*s.mist+.0018*dusk
-	snow_mm=Snow.depth(sim.world(),sim.s.time,sim.s.length)
-	ground_cover(g.city,snow_mm)
-	g.city.traffic=Climate.DRIVING[s.kind]*Snow.driving(snow_mm)
+	snow_mm=Snow.depth(city.world,date,days)
+	ground_cover(city,snow_mm)
+	city.traffic=Climate.DRIVING[s.kind]*Snow.driving(snow_mm)
 	var lamps=1.-smoothstep(.11,.59,day*(1.-.52*s.clouds))
 	for lantern in g.streetlights:
 		lantern.visible=lamps>.01
 		lantern.light_energy=lamps*10.6
-	g.city.lighting.update(lamps,maxf(s.mist,maxf(s.snow,s.water)),g.preferences.quality)
-	if g.city.world==2: g.City.Studio.shape("tower").material.set_shader_parameter("lamps",lamps)
+	city.lighting.update(lamps,maxf(s.mist,maxf(s.snow,s.water)),g.preferences.quality)
+	if city.world==2: g.City.Studio.shape("tower").material.set_shader_parameter("lamps",lamps)
 	g.City.Studio.shape("glass").material.set_shader_parameter("lamps",lamps)
 	for material in g.City.Studio.foliage.values():
 		material.set_shader_parameter("wind",s.wind/14.)
-		material.set_shader_parameter("autumn",1. if s.season==2 and not g.city.sea else 0.)
+		material.set_shader_parameter("autumn",1. if s.season==2 and not city.sea else 0.)
 	for surface in surfaces:
 		surface.set_shader_parameter("wetness",s.wet)
 		surface.set_shader_parameter("rain",s.water)

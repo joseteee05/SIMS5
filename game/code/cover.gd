@@ -19,6 +19,11 @@ var buttons=[]
 var heading
 var caption
 var detail
+var choosing=false
+var initial=0
+var seasons=[]
+var conditions
+var play
 func restore(g):
 	if original.is_empty(): return
 	if scene and scene!=g.city:
@@ -26,7 +31,8 @@ func restore(g):
 		scene.hide()
 	scene=null
 	g.city.show()
-	g.atmosphere.ground_cover(g.city,g.atmosphere.snow_mm)
+	if choosing: g.update_sky(true)
+	else: g.atmosphere.ground_cover(g.city,g.atmosphere.snow_mm)
 	g.focus=original[0]
 	g.yaw=original[1]
 	g.pitch=original[2]
@@ -34,23 +40,42 @@ func restore(g):
 	g.follow=original[4]
 	original.clear()
 	buttons.clear()
+	seasons.clear()
+	choosing=false
 	world=-1
 	g.view()
-func switch(g,index):
-	if world==index: return
+func select_season(g,index):
+	if initial==index: return
+	initial=index
+	switch(g,world,true)
+func switch(g,index,refresh=false):
+	if world==index and not refresh: return
 	if scene and scene!=g.city:
 		scene.hide()
 		scene.queue_free()
-	if index==g.sim.world() and not g.room:
+	if not choosing and index==g.sim.world() and not g.room:
 		scene=g.city
 		scene.show()
 	else:
 		g.city.hide()
 		scene=City.new()
 		g.add_child(scene)
-		scene.paint(index,3 if index==4 else 0)
-	var depth=g.atmosphere.snow_mm if scene==g.city else (65. if index==4 else 0.)
-	g.atmosphere.ground_cover(scene,depth)
+		scene.paint(index,initial if choosing else (3 if index==4 else 0))
+	if choosing:
+		var minute=g.sim.first_hour(initial)
+		var start=initial*7*1440+minute
+		g.atmosphere.apply(g,true,scene,start)
+		var s=g.atmosphere.state
+		conditions.text="%02d:%02d   ·   %s   ·   %d °C"%[minute/60,minute%60,g.sim.Climate.NAMES[s.kind],s.temp]
+		for i in seasons.size():
+			var b=seasons[i]
+			var active=initial==i
+			b.add_theme_stylebox_override("normal",g.ui.style(g.ui.MINT if active else g.ui.SOFT,13,12))
+			var ink=Color(g.ui.DARK if active else g.ui.INK)
+			b.add_theme_color_override("font_color",ink)
+			b.add_theme_color_override("icon_normal_color",ink)
+	else:
+		g.atmosphere.ground_cover(scene,g.atmosphere.snow_mm)
 	world=index
 	timer=0.
 	for i in buttons.size():
@@ -73,6 +98,8 @@ func animate(g,dt):
 	g.view()
 func build(ui,choose):
 	var g=ui.g
+	choosing=choose
+	initial=0
 	original=[g.focus,g.yaw,g.pitch,g.distance,g.follow]
 	var side=ui.card(ui.overlay,ui.PAPER,20,0)
 	side.set_anchors_preset(Control.PRESET_LEFT_WIDE)
@@ -117,13 +144,21 @@ func build(ui,choose):
 		var b=ui.button(tabs,Atlas.WORLDS[i],switch.bind(g,i),ui.SOFT,ui.INK,165,17)
 		b.custom_minimum_size.y=44
 		buttons.append(b)
+	if choosing:
+		var options=ui.container(body,true,9)
+		ui.text_in(options,"Estación inicial",17,ui.INK,151)
+		for i in 4:
+			var b=ui.icon_button(options,ui.D.SEASONS[i],select_season.bind(g,i),["Sol","Calor","Viento","Nieve"][i],false,145)
+			seasons.append(b)
+		conditions=ui.text_in(options,"",16,ui.MINT,246)
+		conditions.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
 	ui.separator(body)
 	var row=ui.container(body,true,16)
 	var intro=ui.container(row,false,3)
 	heading=ui.text_in(intro,"",30,ui.INK,755)
 	caption=ui.text_in(intro,"",18,ui.INK)
 	detail=ui.text_in(intro,"",15,ui.MINT)
-	var play=ui.icon_button(row,"Jugar en este mundo",func(): g.start_world(world),"Acciones",true,250)
+	play=ui.icon_button(row,"Jugar en este mundo",func(): g.start_world(world,initial),"Acciones",true,250)
 	play.size_flags_vertical=Control.SIZE_SHRINK_CENTER
 	play.custom_minimum_size.y=50
 	var current=g.sim.world()

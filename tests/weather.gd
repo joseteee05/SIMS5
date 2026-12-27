@@ -28,6 +28,27 @@ func check():
 	assert(Snow.driving(settled)<Snow.driving(fresh))
 	assert(Snow.coverage(settled)>Snow.coverage(fresh))
 	print("SNOW_ACCUMULATION_OK THAW_OK")
+	var calendar=Life.new()
+	for season in 4:
+		for world in 6:
+			calendar.start(world,season)
+			assert(calendar.season()==season and calendar.day()==0)
+			assert(calendar.forecast().kind==calendar.s.weather)
+			assert(calendar.condition(world)==C.frame(world,calendar.climate_time(),7).kind)
+			assert((calendar.player().get("occasion",0)==7)==(season==3 and world not in [1,5]))
+			calendar.s.time+=7*1440
+			assert(calendar.season()==(season+1)%4)
+	calendar.start(4,3)
+	var expected_snow=calendar.forecast()
+	assert(expected_snow.kind==C.SNOW)
+	if OS.get_environment("BRISA_TEST_PROFILE")=="isolated":
+		assert(Archive.save(746,calendar.s,"Invierno"))
+		calendar.s=Archive.load_slot(746).state
+		assert(calendar.forecast()==expected_snow and calendar.season()==3)
+		Archive.remove(746)
+	calendar.s.erase("start_season")
+	assert(calendar.season()==0)
+	print("SEASON_START_OK LEGACY_CALENDAR_OK")
 	var kinds={}
 	for length in [7,14,28]:
 		for world in 6:

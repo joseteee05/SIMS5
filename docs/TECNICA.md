@@ -88,6 +88,10 @@ El generador de modelos añade 26 mechones de sección elíptica con extremos af
 
 La chaqueta se adapta a los dos esqueletos base mediante `tools/dress.py`. La bufanda de `scarf.gd` se genera con dos vueltas de tejido y se ancla a la parte superior de la columna. Sigue los huesos del torso sin simular la colisión del tejido con el pelo.
 
+## Estación inicial y calendario
+
+`life.gd` guarda la estación inicial y desplaza solo el calendario meteorológico. Cada partida empieza en el día 1. El primer turno, las fechas de cumpleaños, los eventos y los plazos del hogar se rigen por el reloj de la partida. Los archivos anteriores sin el campo `start_season` mantienen el inicio en primavera. En la selección de mundo, la previsión se calcula con el mismo reloj y los mismos siete días de estación que la partida nueva. El selector no consume tiempo en la partida en curso.
+
 ## Ciclo solar, nubes y precipitación
 
 `climate.gd` calcula el tiempo de cada mundo a partir de la fecha y la duración de las estaciones sin alterar el generador de la población. La previsión, los viajes y la simulación comparten ese cálculo. `atmosphere.gd` controla el cielo, la iluminación y las partículas. El cielo combina una panorámica HDR con ruido continuo en otra capa. El movimiento de las nubes sigue el reloj de la simulación. La niebla volumétrica se limita al modo Forward+ en calidad alta durante la bruma o el crepúsculo.

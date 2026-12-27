@@ -2,6 +2,8 @@
 
 ## Tiempo y estaciones
 
+Las comprobaciones de inicio recorren las 24 combinaciones de mundo y estación. Incluyen el cambio de estación, la recuperación de la fecha desde una partida guardada y la lectura del formato anterior. En la interfaz se prueba la cancelación, el paso por el editor y la coincidencia del pronóstico al comenzar en Pinewood.
+
 La prueba `tests/weather.gd` comprueba 7.056 franjas de cuatro horas. Cubre seis ciudades durante un año de cada duración admitida, nueve condiciones, secado, exposición, refugio, viaje y recuperación de la previsión. `tests/controls.gd` abre el pronóstico, consulta las seis ciudades sin avanzar el reloj y comprueba la desconexión del reflejo plano al bajar la calidad. El recorrido gráfico produjo siete capturas con OpenGL por software. Falta probar estos cambios en Windows con aceleración gráfica. El instalador bf8203e corresponde a la revisión anterior.
 
 La [compilación afc61ef](https://github.com/joseteee05/SIMS5/actions/runs/52177030729) superó las pruebas sin ventana de Windows y el recorrido de OpenGL por software en Linux. En Pinewood se registraron 0 mm antes de nevar, 10,4 mm a los 55 minutos, 55,9 mm a las tres horas y 39 minutos y 0 mm al terminar el recorrido. Los scripts de captura son `tools/snowfall.gd` y `tools/winter.gd`. Las pruebas de ropa verifican el anclaje de la bufanda, los cuatro modelos y la conservación de los conjuntos.

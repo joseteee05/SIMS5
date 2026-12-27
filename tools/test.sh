@@ -39,7 +39,9 @@ grep -Fq "CLICK_OK" "$logs/audio.log"
 check integration "QA_OK" -- --qa
 grep -Fq "CLIMATE_OK WINTER_OK" "$logs/integration.log"
 grep -Fq "WINTER_MESH_OK" "$logs/integration.log"
+grep -Fq "FIRST_DAY_WIN_OK" "$logs/integration.log"
 BRISA_TEST_PROFILE=isolated check controls "SETTINGS_RELOAD_OK" --script ../tests/controls.gd
+grep -Fq "SEASON_PICKER_OK FIRST_DAY_OK" "$logs/controls.log"
 bash tools/test-music-pack.sh > "$logs/pack.log" 2>&1 || { tail -20 "$logs/pack.log"; exit 1; }
 grep -F "MUSIC_PACK_OK" "$logs/pack.log"
 if grep -E "ERROR:|WARNING:" "$logs/pack.log"; then exit 1; fi

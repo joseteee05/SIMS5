@@ -41,7 +41,7 @@ func show_world(index):
 	world=index
 	place_list.select(world)
 	var sim=ui.l
-	now=sim.s.time
+	now=sim.climate_time()
 	summary=Climate.frame(world,now,sim.s.length)
 	var s=summary
 	var board=ui.card(data,"18495d" if s.day>.45 else "203952",17,19)
@@ -71,7 +71,7 @@ func show_world(index):
 	ui.text_in(data,"Próximos cinco días",19)
 	days.clear()
 	for j in range(1,6):
-		var midnight=(sim.day()+j)*1440
+		var midnight=(now/1440+j)*1440
 		var lo=99
 		var hi= -99
 		var noon=Climate.frame(world,midnight+14*60,sim.s.length)

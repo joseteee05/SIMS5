@@ -2,6 +2,8 @@
 
 ## Desarrollo interno · sin publicar
 
+- La selección de ciudad permite empezar en cualquiera de las cuatro estaciones. Al elegir un invierno frío, el personaje recibe un conjunto de abrigo y conserva el de diario.
+
 - La chaqueta de invierno se adapta a los cuatro modelos y la bufanda sigue al torso. Los vecinos de los climas fríos se abrigan sin modificar los conjuntos personalizados.
 
 - La nieve se deposita en los jardines, las cubiertas inclinadas, el asfalto y las aceras. El espesor afecta al tráfico y se consulta desde el pronóstico.

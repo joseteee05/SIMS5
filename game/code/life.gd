@@ -20,11 +20,13 @@ func player(): return s.people[s.active]
 func household(): return s.homes[player().family]
 func day(): return s.time/1440
 func hour(): return (s.time/60)%24
-func season(): return (day()/s.length)%4
+func climate_time():
+	return s.time+s.get("start_season",0)*s.length*1440
+func season(): return Climate.season_at(climate_time(),s.length)
 func forecast(offset=0):
-	return Climate.frame(world(),s.time+offset,s.length)
+	return Climate.frame(world(),climate_time()+offset,s.length)
 func condition(w):
-	return Climate.front(w,s.time/Climate.FRONT,s.length)
+	return Climate.front(w,climate_time()/Climate.FRONT,s.length)
 func now(): return "%02d:%02d"%[hour(),s.time%60]
 func world(): return player().world
 func tell(msg):
@@ -35,8 +37,12 @@ func tell(msg):
 func memory(p,msg):
 	p.diary.push_front("Día %d   ·   %s   ·   %s"%[day()+1,now(),msg])
 	if p.id==s.active: tell(msg)
-func start(w=0):
-	s={"version":2,"people":[],"homes":[],"time":552,"active":0,"furniture":{},"weather":0,"aging":true,"length":7,"autonomy":true,"difficulty":1.0,"events":[],"history":[],"speed":1,"holiday":{}}
+static func first_hour(initial):
+	return 13*60+17 if initial==3 else 9*60+12
+func start(w=0,initial=0):
+	s={"version":2,"people":[],"homes":[],"time":first_hour(initial),"active":0,"furniture":{},"weather":0,"aging":true,"length":7,"autonomy":true,"difficulty":1.0,"events":[],"history":[],"speed":1,"holiday":{}}
+	s.start_season=clampi(initial,0,3)
+	s.weather=condition(w)
 	var rng=RandomNumberGenerator.new()
 	rng.seed=40123
 	var used={}
@@ -73,6 +79,10 @@ func start(w=0):
 	household().money=12850
 	player().merge({"age":26,"height":1.02,"width":1.0,"style":1,"hair":1,"shirt":0,"skin":1,"trait":0,"job":-1,"pos":Vector3(-0.54,0.14,-3.47),"needs":[76.0,89.0,67.0,82.0,54.0,73.0,94.0,81.0]},true)
 	s.people[1].merge({"age":28,"height":0.97,"width":0.96,"style":0,"hair":2,"shirt":2,"pos":Vector3(0.88,0.14,-3.45)},true)
+	if s.start_season==3 and w not in [1,5]:
+		Wardrobe.prepare(player())
+		Wardrobe.wear(player(),7)
+		Wardrobe.save_look(player())
 	memory(player(),"Primer día en "+Atlas.WORLDS[w])
 func lots(w,k):
 	var list=[]

@@ -2,7 +2,7 @@
 
 ## Primera partida
 
-1. En la portada, pulsa **Nueva partida** y elige una ciudad.
+1. Pulsa **Nueva partida** y elige la ciudad y la estación inicial. Para ver nevar desde el primer día, elige **Pinewood → Invierno → Jugar en este mundo**. El selector muestra la hora, el tiempo y la temperatura que encontrarás en el exterior.
 2. En **Personaje**, usa **Cara**, **Estilo**, **Cuerpo**, **Ropa** y **Rasgos** para ajustar el personaje. **Aleatorio** modifica los rasgos físicos de la vista previa. **Cancelar** descarta los cambios. Puedes girar el modelo arrastrando con el botón izquierdo y alternar entre rostro y cuerpo. Pulsa **Confirmar**.
 3. Haz clic sobre el suelo para caminar, en una fachada para ver el solar o en un vecino para consultar las interacciones. Pulsa **F** para volver al personaje.
 4. Abre **Hogar** para ver la vivienda, seleccionar otro miembro o cambiar de familia. **Acciones** permite consultar y cancelar la cola. **Mapa** agrupa los solares por barrio.

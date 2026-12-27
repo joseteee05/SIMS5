@@ -10,7 +10,7 @@ El [registro del instalador bf8203e](docs/PRUEBAS.md#revisión-bf8203e-en-window
 
 Para probar una canción propia en el código actual, abre **Menú → Radio → Abrir carpeta**, copia el archivo OGG Vorbis, pulsa **Actualizar** y elige **Mis temas**. Los archivos personales permanecen en el equipo. Para proponer una canción que se incluya en el juego consulta la [guía de música](musica/README.md).
 
-En el código más reciente, pulsa el icono del tiempo junto al reloj para consultar el pronóstico de cinco días y elegir ropa para el frío o el calor. Estos cambios son posteriores al instalador interno bf8203e.
+En **Nueva partida**, selecciona **Pinewood → Invierno → Jugar en este mundo** para empezar con nieve. Pulsa el icono del tiempo junto al reloj para consultar el espesor de la nieve, el pronóstico de cinco días y las opciones de ropa.
 
 ## Documentación
 

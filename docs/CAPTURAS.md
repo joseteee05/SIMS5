@@ -2,6 +2,28 @@
 
 Imágenes reales de desarrollo tomadas durante las pruebas. Las de Godot en Linux miden 1440 × 810. Las series de Windows de las revisiones `dc5655c`, `9e9aeab` y `0bfea17` miden 1280 × 720.
 
+## Primer día de invierno
+
+El recorrido de `tools/first_day.gd` selecciona Pinewood e Invierno, entra en la partida nueva y confirma el personaje. La cámara se aproxima para ver la ropa.
+
+[![Elegir la ciudad y la estación inicial](capturas/110-Estacion.png)](capturas/110-Estacion.png)
+
+| [Primer día en la calle](capturas/111-Dia-uno.png) | [Previsión local](capturas/112-Prevision-inicial.png) |
+| --- | --- |
+| ![Chaqueta con bufanda](capturas/111-Dia-uno.png) | ![Nieve en el suelo](capturas/112-Prevision-inicial.png) |
+
+## Acumulación de nieve
+
+En esta serie del recorrido `tools/snowfall.gd` se mantiene fija la cámara frente al club de esquí. La partida comienza en primavera y avanza hasta el invierno. El personaje activo conserva su ropa de diario.
+
+| [Antes de nevar](capturas/105-Antes.png) | [Primeros copos](capturas/106-Primeros-copos.png) |
+| --- | --- |
+| ![Antes de la nevada](capturas/105-Antes.png) | ![Nieve ligera](capturas/106-Primeros-copos.png) |
+| [5,6 cm en el suelo](capturas/107-Nieve-acumulada.png) | [Tras dos días sin nieve](capturas/109-Despejado.png) |
+| ![Acera y cubiertas nevadas](capturas/107-Nieve-acumulada.png) | ![Tarde despejada](capturas/109-Despejado.png) |
+
+[Ver el espesor en la previsión](capturas/108-Espesor.png)
+
 ## Vestuario de invierno en Pinewood
 
 [![Chaqueta y bufanda en la calle](capturas/103-Bufanda.png)](capturas/103-Bufanda.png)
