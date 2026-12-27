@@ -1,0 +1,110 @@
+name: Verificar el juego y el instalador de Windows sin publicar
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/verificar-juego.yml']
+
+permissions: {}
+concurrency: comprobaciones-windows
+jobs:
+  windows:
+    if: github.repository == 'joseteee05/SIMS5' && github.ref == 'refs/heads/main'
+    runs-on: windows-2025
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Obtener la revisión que se va a probar
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Verificar Godot y preparar las herramientas
+        shell: pwsh
+        run: |
+          $base = 'https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable'
+          function Get-VerifiedArchive($name, $digest) {
+            $path = Join-Path $env:RUNNER_TEMP $name
+            curl.exe --fail --location --retry 3 "${base}_$name" -o $path
+            if ($LASTEXITCODE -ne 0 -or (Get-FileHash $path).Hash -ne $digest) { throw "No se pudo verificar $name" }
+          }
+          Get-VerifiedArchive 'win64.exe.zip' '731980f9608d61333e5baf54a2ef17210acc7a538446c0cb9969f002aca1e953'
+          Get-VerifiedArchive 'export_templates.tpz' 'f298490b8d44d934be425a5a65a51bf15f422428b229a06a6e11d9ffea248011'
+          $tpl = "$env:APPDATA\Godot\export_templates\4.7.2.stable"
+          7z x "$env:RUNNER_TEMP\win64.exe.zip" "-o$env:RUNNER_TEMP\engine" -y
+          if ($LASTEXITCODE) { throw 'Error al extraer Godot' }
+          7z e "$env:RUNNER_TEMP\export_templates.tpz" '-tzip' 'templates/windows_release_x86_64*.exe' "-o$tpl" -y
+          if ($LASTEXITCODE -or (Get-FileHash "$tpl\windows_release_x86_64.exe").Hash -ne 'd34d36f3be1a6c49c56525ae86469b92e4f417ddf0b43cf00dd80c385c4b0562') { throw 'Plantilla no válida' }
+          choco install nsis --yes --no-progress --version=3.11
+          if ($LASTEXITCODE) { throw 'Error al instalar NSIS' }
+      - name: Compilar, instalar, probar los seis mundos y desinstalar
+        shell: pwsh
+        run: |
+          $godot = "$env:RUNNER_TEMP\engine\Godot_v4.7.2-stable_win64_console.exe"
+          New-Item -ItemType Directory -Path build | Out-Null
+          & $godot --headless --path game --import
+          if ($LASTEXITCODE) { throw 'Error de importación' }
+          $env:BRISA_TEST_PROFILE = 'isolated'
+          $tests = [ordered]@{
+            weather = 'WEATHER_SIM_OK EXPOSURE_OK REFUGE_OK'
+            wardrobe = 'WARDROBE_MESH_OK'
+            controls = 'CAMERA_RESTORE_OK SETTINGS_RELOAD_OK'
+          }
+          foreach ($suite in $tests.Keys) {
+            $log = Join-Path $env:RUNNER_TEMP "$suite.log"
+            & $godot --headless --path game --log-file $log --script "../tests/$suite.gd"
+            if ($LASTEXITCODE) { throw "Falló $suite" }
+            $lines = Get-Content $log
+            if ($lines -match 'SCRIPT ERROR:|^ERROR:|Assertion failed' -or !($lines -match $tests[$suite])) { throw "Pruebas incompletas en $suite" }
+          }
+          Remove-Item Env:\BRISA_TEST_PROFILE
+          & $godot --headless --path game --export-release "Windows Desktop" ../build/SIMS5.exe
+          if ($LASTEXITCODE) { throw 'Error de exportación' }
+          # Windows NSIS may only ship the x86 launcher. The game and OS check remain x64.
+          $nsis = "${env:ProgramFiles(x86)}\NSIS"
+          if (!(Test-Path "$nsis\Stubs\zlib_solid-amd64-unicode")) {
+            $source = Get-Content installer\interno.nsi -Raw
+            $source.Replace('Target amd64-unicode','Target x86-unicode') | Set-Content installer\interno.nsi -Encoding utf8BOM
+          }
+          & "$nsis\makensis.exe" /V2 installer\interno.nsi
+          if ($LASTEXITCODE) { throw 'Error al compilar el instalador' }
+          $dir = "$env:LOCALAPPDATA\Programs\Brisa\SIMS5"
+          if (Test-Path $dir) { throw 'Se requiere un entorno limpio' }
+          function Test-ProcessExit($file, $opts) {
+            $proc = Start-Process -FilePath $file -ArgumentList $opts -Wait -PassThru
+            if ($proc.ExitCode -ne 0) { throw "Error $($proc.ExitCode) al ejecutar $file" }
+          }
+          Test-ProcessExit 'build\SIMS5_Setup.exe' '/S'
+          $startMenu = [Environment]::GetFolderPath('Programs')
+          $link = Join-Path $startMenu 'SIMS 5\Compatibilidad.lnk'
+          if (!(Test-Path $link)) { throw 'Falta el acceso Compatibilidad' }
+          $shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut($link)
+          if ($shortcut.TargetPath -ne "$dir\SIMS5.exe" -or $shortcut.Arguments -ne '--rendering-method gl_compatibility --rendering-driver opengl3') { throw 'Acceso de compatibilidad incorrecto' }
+          foreach ($file in 'SIMS5.exe','SIMS5.pck') {
+            if ((Get-FileHash "build\$file").Hash -ne (Get-FileHash "$dir\$file").Hash) { throw "Diferencia en $file" }
+          }
+          Test-ProcessExit "$dir\SIMS5.exe" '--headless --log-file user://qa.log -- --qa'
+          $profileDir = "$env:APPDATA\BrisaStudio\SIMS5"
+          $qa = Get-Content "$profileDir\qa.log"
+          if (($qa -match '^CITY_OK ').Count -ne 6 -or $qa -notcontains 'QA_OK') { throw 'Pruebas de ciudades incompletas' }
+          if ($qa -notcontains 'FURNITURE_INTERACTION_OK') { throw 'Faltan pruebas de movilidad, cama compartida y escritorio' }
+          if ($qa -notcontains 'KITCHEN_UI_OK PET_UI_OK' -or $qa -notcontains 'CAMERA_OK EDITOR_OK') { throw 'Faltan pruebas del recetario, las mascotas o la cámara' }
+          if ($qa -match 'SCRIPT ERROR:|^ERROR:') { throw 'Errores en el juego instalado' }
+          if ($qa -notcontains 'WARDROBE_UI_OK RADIO_UI_OK') { throw 'Faltan pruebas del armario o del selector de pistas' }
+          $localMusic = "$profileDir\Musica"
+          New-Item $localMusic -ItemType Directory -Force | Out-Null
+          $song = Join-Path $localMusic 'radio_jazz_lounge__Noche azul.ogg'
+          Copy-Item game\audio\azotea.ogg $song
+          $songHash = (Get-FileHash $song).Hash
+          Test-ProcessExit "$dir\SIMS5.exe" '--headless --log-file user://radio.log -- --audio-check --check-local-song'
+          $radio = Get-Content "$profileDir\radio.log"
+          if ($radio -match 'SCRIPT ERROR:|^ERROR:' -or $radio -notcontains 'PERSONAL_MUSIC_OK' -or $radio -notcontains 'CLICK_OK' -or ($radio -match '^AUDIO_OK ').Count -ne 3) { throw 'Fallo en las pruebas de sonido del juego instalado' }
+          Write-Host "PERSONAL_MUSIC_OK WARDROBE_UI_OK RADIO_UI_OK"
+          New-Item "$profileDir\partidas" -ItemType Directory -Force | Out-Null
+          'SAVE_OK' | Set-Content "$profileDir\partidas\test.txt"
+          Test-ProcessExit "$dir\Uninstall.exe" '/S'
+          if ((Test-Path "$dir\SIMS5.exe") -or (Test-Path "$dir\SIMS5.pck") -or ((Get-Content "$profileDir\partidas\test.txt") -ne 'SAVE_OK')) { throw 'Error al desinstalar' }
+          if (!(Test-Path $song) -or (Get-FileHash $song).Hash -ne $songHash) { throw 'No se conservó la música personal' }
+          Write-Host "PERSONAL_MUSIC_PRESERVED_OK"
+          if (Test-Path $link) { throw 'No se retiró el acceso Compatibilidad' }
+          Write-Host "WINDOWS_INSTALL_QA_UNINSTALL_OK $env:GITHUB_SHA"
