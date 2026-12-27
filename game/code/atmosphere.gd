@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Snow=preload("snow.gd")
 const Climate=preload("climate.gd")
 var sky=ShaderMaterial.new()
 var field
@@ -8,6 +9,8 @@ var last_key=[]
 var mirror
 var reflection
 var surfaces=[]
+var powdered=[]
+var snow_mm=0.
 var last_pose=Transform3D.IDENTITY
 var refresh_time=0.
 var reflecting=false
@@ -41,10 +44,16 @@ func build(g):
 		g.env.volumetric_fog_albedo=Color("c9d6e7")
 		g.env.volumetric_fog_length=65.
 		g.env.volumetric_fog_anisotropy=.61
-	for k in ["asphalt","stone"]:
+	for k in ["asphalt","stone","grass","slate","tile"]:
 		var material=g.City.Studio.shape(k).material
-		material.set_shader_parameter("field",field)
-		surfaces.append(material)
+		material.set_shader_parameter("drift_map",field)
+		material.set_shader_parameter("powder",preload("res://art/surfaces/snow_02_diff_1k.jpg"))
+		material.set_shader_parameter("powder_normal",preload("res://art/surfaces/snow_02_nor_gl_1k.jpg"))
+		powdered.append(material)
+		if k in ["asphalt","stone"]:
+			material.set_shader_parameter("field",field)
+			material.set_shader_parameter("road",k=="asphalt")
+			surfaces.append(material)
 
 func apply(g,force=false):
 	var sim=g.sim
@@ -81,7 +90,9 @@ func apply(g,force=false):
 	g.env.fog_density=.00215+.003*s.clouds+.030*s.mist+.004*s.snow
 	g.env.volumetric_fog_enabled=forward and g.preferences.quality==2 and maxf(s.mist,dusk)>.2
 	g.env.volumetric_fog_density=.004*s.mist+.0018*dusk
-	g.city.traffic=Climate.DRIVING[s.kind]
+	snow_mm=Snow.depth(sim.world(),sim.s.time,sim.s.length)
+	ground_cover(g.city,snow_mm)
+	g.city.traffic=Climate.DRIVING[s.kind]*Snow.driving(snow_mm)
 	var lamps=1.-smoothstep(.11,.59,day*(1.-.52*s.clouds))
 	for lantern in g.streetlights:
 		lantern.visible=lamps>.01
@@ -92,11 +103,19 @@ func apply(g,force=false):
 	for material in g.City.Studio.foliage.values():
 		material.set_shader_parameter("wind",s.wind/14.)
 		material.set_shader_parameter("autumn",1. if s.season==2 and not g.city.sea else 0.)
-		material.set_shader_parameter("frost",.87 if s.season==3 and not g.city.sea else 0.)
 	for surface in surfaces:
 		surface.set_shader_parameter("wetness",s.wet)
 		surface.set_shader_parameter("rain",s.water)
 	update_particles(g)
+
+func ground_cover(city,mm):
+	var cover=Snow.coverage(mm)
+	for material in powdered: material.set_shader_parameter("cover",cover)
+	for material in city.Studio.foliage.values():
+		material.set_shader_parameter("frost",.87*cover)
+	if not city.sea:
+		var altitude=25. if city.world==4 else 100.
+		city.terrain.material_override.set_shader_parameter("snow_line",lerpf(altitude,1.3,cover))
 
 func update_particles(g):
 	var effect=g.storms
@@ -173,3 +192,4 @@ func release():
 		surface.set_shader_parameter("planar",false)
 		surface.set_shader_parameter("reflection",null)
 	surfaces.clear()
+	powdered.clear()

@@ -24,7 +24,7 @@ Cada fila resume un apartado del encargo. El criterio pendiente es una condició
 | 18 | Profesiones | 30 turnos configurados y cálculo de salarios y ascensos | Jornadas activas, entrevistas, vacaciones y objetivos específicos |
 | 19 | Habilidades | 23 habilidades con niveles hasta 10 | Recompensas e interacciones por nivel en cada actividad |
 | 20 | Mascotas | 6 especies con modelos, cuidados y vínculos individuales | Navegación autónoma, clínica visitable, interacciones y animaciones específicas de cada truco |
-| 21 | Estaciones | Cuatro estaciones, nueve estados de tiempo regionales, previsión de cinco días, lluvia, nieve, granizo, vegetación, velocidad del tráfico, refugio y desgaste por exposición | Cultivos, acumulación de nieve, tormenta eléctrica, gestión del calor en interiores y reacciones individuales |
+| 21 | Estaciones | Cuatro estaciones, nueve estados de tiempo regionales, previsión de cinco días, lluvia, nieve con espesor variable, granizo, vegetación, tráfico, refugio y desgaste por exposición | Cultivos, huellas persistentes, tormenta eléctrica, gestión del calor en interiores y reacciones individuales |
 | 22 | Calendario | Agenda, paso de días y eventos | Celebraciones con reglas y contenido específico |
 | 23 | Transporte | Una berlina propia y circulación ambiental | 50 modelos, propiedad, conducción, transporte público y rutas |
 | 24 | Dispositivos | Móvil, llamadas, mensajes con respuesta, red local ficticia, cámara, banca y ordenador para estudiar | Transporte, reservas y dispositivos interactivos con más servicios |

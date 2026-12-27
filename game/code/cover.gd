@@ -26,6 +26,7 @@ func restore(g):
 		scene.hide()
 	scene=null
 	g.city.show()
+	g.atmosphere.ground_cover(g.city,g.atmosphere.snow_mm)
 	g.focus=original[0]
 	g.yaw=original[1]
 	g.pitch=original[2]
@@ -48,6 +49,8 @@ func switch(g,index):
 		scene=City.new()
 		g.add_child(scene)
 		scene.paint(index,3 if index==4 else 0)
+	var depth=g.atmosphere.snow_mm if scene==g.city else (65. if index==4 else 0.)
+	g.atmosphere.ground_cover(scene,depth)
 	world=index
 	timer=0.
 	for i in buttons.size():

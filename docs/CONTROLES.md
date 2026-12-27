@@ -18,6 +18,8 @@ En **Ropa**, elige una ocasión con **Guardar para** y ajusta el conjunto, calza
 
 Pulsa el icono junto al reloj o la temperatura en el teléfono. El selector superior te deja consultar cualquiera de los seis mundos sin viajar. El panel muestra las próximas horas, el viento, la salida y puesta del sol, y cinco días con mínimas y máximas horarias. El icono de cada día representa las 14:00.
 
+Cuando ha nevado, **El tiempo** indica cuántos centímetros de nieve quedan en el suelo de la ciudad seleccionada. El tráfico puede seguir circulando más despacio después de la nevada.
+
 La ropa guardada para **Invierno** reduce el efecto de la nieve y el granizo en la comodidad. El conjunto de **Verano** reduce el cansancio al caminar con una ola de calor. Puedes prepararlos o ponértelos desde el aviso. La previsión usa la duración de las estaciones configurada en **Ajustes**.
 
 Los charcos reflejan la escena mediante una cámara adicional en calidad alta a pie de calle. Las calidades media y baja conservan el cambio de humedad del pavimento y prescinden de esa cámara.

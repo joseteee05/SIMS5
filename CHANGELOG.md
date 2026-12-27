@@ -2,6 +2,8 @@
 
 ## Desarrollo interno · sin publicar
 
+- La nieve se deposita en los jardines, las cubiertas inclinadas, el asfalto y las aceras. El espesor afecta al tráfico y se consulta desde el pronóstico.
+
 - Los reflejos del pavimento y la precipitación se actualizan después de mover la cámara. Al cambiar la calidad gráfica, la intensidad de las partículas y los reflejos se ajustan incluso con la simulación en pausa.
 
 - Se añadieron previsión por ciudad, ciclos solares estacionales, precipitación, pavimento húmedo con reflejos, faros, luz de farolas, tejados nevados y cambios en la movilidad y el vestuario por el tiempo.

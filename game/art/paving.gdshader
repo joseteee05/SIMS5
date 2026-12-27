@@ -7,6 +7,8 @@ uniform float span=2.;
 uniform float reflectivity=.8;
 uniform float wetness=0.;
 uniform float rain=0.;
+#include "res://art/snow_layer.gdshaderinc"
+uniform bool road=false;
 uniform bool planar=false;
 varying vec3 world;
 varying vec2 tile;
@@ -22,6 +24,7 @@ void fragment(){
 	vec3 tex=texture(diffuse,tile).rgb;
 	vec3 detail=texture(normal_tex,tile).rgb;
 	ALBEDO=tex*COLOR.rgb;
+	EMISSION=vec3(0.);
 	NORMAL_MAP=detail;
 	NORMAL_MAP_DEPTH=1.05;
 	ROUGHNESS=reflectivity-tex.g*.19;
@@ -54,5 +57,24 @@ void fragment(){
 			EMISSION=reflected*wet*(.13+.59*fresnel)*(.22+.78*close);
 			ALBEDO*=1.-.56*fresnel*wet;
 		}
+	}
+	if(cover>.001 && top>.5){
+		float depth=cover;
+		if(road){
+			// Horizontal lanes are centred 1.35 m either side of each street.
+			float row=abs(mod(world.z+9.,18.)-9.);
+			float axis=abs(mod(world.x,18.)-9.);
+			float stripe=min(abs(row-1.35),abs(axis-1.35));
+			float track=abs(stripe-.76);
+			float cleared=1.-smoothstep(.085,.245,track);
+			float shoulder=smoothstep(1.95,2.52,min(row,axis));
+			depth*=mix(.67,1.,shoulder)*(1.-cleared*.92);
+		}
+		float snow=snow_mask(world.xz,depth);
+		ALBEDO=mix(ALBEDO,texture(powder,world.xz/7.5).rgb,snow);
+		NORMAL_MAP=mix(NORMAL_MAP,texture(powder_normal,world.xz/7.5).rgb,snow);
+		NORMAL_MAP_DEPTH=mix(NORMAL_MAP_DEPTH,1.,snow);
+		ROUGHNESS=mix(ROUGHNESS,.88,snow);
+		EMISSION*=1.-snow;
 	}
 }

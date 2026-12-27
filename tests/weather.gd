@@ -1,10 +1,33 @@
 extends SceneTree
+const Snow=preload("res://code/snow.gd")
 const C=preload("res://code/climate.gd")
 const Life=preload("res://code/life.gd")
 const Archive=preload("res://code/archive.gd")
 func _initialize(): check.call_deferred()
 
 func check():
+	for length in [7,14,28]:
+		var start=3*length*1440
+		for world in 6:
+			assert(Snow.depth(world,start,length)==0.)
+			var maximum=0.
+			for h in range(length*24+49):
+				var t=start+h*60
+				var depth=Snow.depth(world,t,length)
+				assert(depth>=0. and depth<=Snow.LIMIT_MM)
+				assert(absf(depth-Snow.depth(world,t+1,length))<1.)
+				maximum=maxf(depth,maximum)
+			assert((maximum==0.)==(world in [1,5]))
+			assert(Snow.depth(world,4*length*1440+Snow.HISTORY,length)==0.)
+	var first=21*1440+12*60
+	var fresh=Snow.depth(4,first+60,7)
+	var settled=Snow.depth(4,first+4*60,7)
+	assert(Snow.depth(4,first,7)==0. and fresh>0. and fresh<settled)
+	assert(Snow.depth(4,first+10*60,7)>0.)
+	assert(Snow.depth(4,first+52*60,7)==0.)
+	assert(Snow.driving(settled)<Snow.driving(fresh))
+	assert(Snow.coverage(settled)>Snow.coverage(fresh))
+	print("SNOW_ACCUMULATION_OK THAW_OK")
 	var kinds={}
 	for length in [7,14,28]:
 		for world in 6:

@@ -17,6 +17,7 @@ var lighting=preload("street_lighting.gd").new()
 var water
 var season=0
 var sea=false
+var terrain
 const Hills=preload("hills.gd")
 var open_lot=-1
 
@@ -24,14 +25,12 @@ func paint(w,season_id=0):
 	world=w
 	season=season_id
 	sea=w in [1,5]
-	var terrain=Hills.new()
+	terrain=Hills.new()
 	terrain.init(w,season_id)
 	terrain.layers=2
 	add_child(terrain)
 	var d=Studio.new(self,w*1771+345)
-	var lawn=["96c75f","eacb8c","82ac80","90c87b","77a36c","efd290"][w]
-	if season==3 and not sea: lawn="dfe8ef"
-	d.put("snow" if season==3 and not sea else "grass",Vector3(0,-0.51,-70),Vector3(380,0.96,220 if sea else 380),"fafafa" if season==3 else "aeff92")
+	d.put("grass",Vector3(0,-0.51,-70),Vector3(380,0.96,220 if sea else 380),"aeff92")
 	if sea: promenade(d)
 	if w==4:
 		for j in 22:
@@ -59,9 +58,9 @@ func paint(w,season_id=0):
 		var type=Atlas.kind(w,i)
 		d.put("stone",Vector3(0,0.015,0),Vector3(12.85,0.15,11.55),"ffffff")
 		if type not in ["food","work","music"]:
-			d.put("sand" if sea else ("snow" if season==3 else "grass"),Vector3(0,0.083,-0.35),Vector3(12.16,0.036,9.24),"fcf5e6" if sea or season==3 else "b6ff89")
+			d.put("sand" if sea else "grass",Vector3(0,0.083,-0.35),Vector3(12.16,0.036,9.24),"fcf5e6" if sea else "b6ff89")
 		for a in [-1,1]:
-			d.put("snow" if season==3 and not sea else "grass",Vector3(a*5.45,0.13,-0.12),Vector3(0.72,0.11,8.5),"e4efff" if season==3 else "a3d085")
+			d.put("grass",Vector3(a*5.45,0.13,-0.12),Vector3(0.72,0.11,8.5),"a3d085")
 			for j in [-2.4,1.41]:
 				d.prop("shrub_02",Vector3(a*5.34,0.12,j),PI*0.5,0.92,35)
 			d.tree(a*5.24,2.4 if type=="home" else -2.35,d.rnd(5.8,8.3))
@@ -220,7 +219,6 @@ func building(d,i,type):
 		d.b(-1.45,top+1.15,-0.51,3.6,0.18,2.7,C)
 	else:
 		var pitch=0.52 if world!=4 else 0.79
-		if season==3: roof="e9edf7"
 		if world==4 and shop: d.put("oak",Vector3(0,top-.36,-1.05),Vector3(8.52,.62,6.69),"967563")
 		d.b(0,top,-1.05,9.12,0.27,7.48,C)
 		for j in 14:
@@ -228,8 +226,6 @@ func building(d,i,type):
 			d.b(0,top+(j+0.5)*0.252*tan(pitch),-1.05,8.46,0.28*tan(pitch),span,wall)
 		for s in [-1,1]:
 			d.put("slate" if i%2 else "tile",Vector3(0,top+tan(pitch)*1.84,-1.05+s*1.9),Vector3(9.25,0.19,3.86/cos(pitch)),"818e9e" if i%2 else "ffffff",Vector3(s*pitch,0,0))
-			if season==3:
-				d.put("snow",Vector3(0,top+tan(pitch)*1.84+.21,-1.05+s*1.9),Vector3(9.32,.137,3.88/cos(pitch)),"fffaff",Vector3(s*pitch,0,0))
 			d.b(0,top+0.02,-1.05+s*3.79,9.27,0.129,0.119,"42413f")
 			for j in 21:
 				d.b(j*0.445-4.45,top-0.139,-1.05+s*3.47,0.079,0.135,0.55,"756451")

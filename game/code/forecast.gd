@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Snow=preload("snow.gd")
 const Climate=preload("climate.gd")
 const Atlas=preload("atlas.gd")
 const Data=preload("data.gd")
@@ -86,7 +87,10 @@ func show_world(index):
 		ui.text_in(row,str(lo)+"°",16,ui.MID,45).horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
 		ui.text_in(row,str(hi)+"°",16,ui.INK,45).horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
 	ui.separator(data)
-	var note=ui.text_in(data,Climate.ADVICE[s.kind],16,ui.MID,394)
+	var depth=Snow.depth(world,now,sim.s.length)
+	var advice=Climate.ADVICE[s.kind]
+	if depth>=1.: advice="Nieve en el suelo · %.1f cm\n"%(depth*.1)+advice
+	var note=ui.text_in(data,advice,16,ui.MID,394)
 	note.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	if world!=sim.world():
 		ui.icon_button(data,"Ver viajes",ui.g.screen.bind("Viajes"),"Viajes")

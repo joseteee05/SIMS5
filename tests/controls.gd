@@ -60,6 +60,8 @@ func run():
 	g.update_sky()
 	assert(g.storms.emitting and g.storms.name=="snow")
 	assert(g.sim.s.weather==g.sim.Climate.SNOW)
+	assert(g.atmosphere.snow_mm>0. and g.city.traffic<g.sim.Climate.DRIVING[g.sim.Climate.SNOW])
+	for material in g.atmosphere.powdered: assert(material.get_shader_parameter("cover")>0.)
 	var before=g.sim.player().duplicate(true)
 	g.screen("El tiempo")
 	panel=g.ui.forecast_panel
@@ -72,6 +74,7 @@ func run():
 	g.update_sky()
 	g.weather_view(.1)
 	assert(not g.storms.emitting and g.city.traffic==1.)
+	for material in g.atmosphere.powdered: assert(material.get_shader_parameter("cover")==0.)
 	print("FORECAST_UI_OK REFLECTIONS_OK")
 	key(g,KEY_R)
 	assert(g.ui.page=="Recetario")
