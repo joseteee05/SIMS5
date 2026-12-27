@@ -1,5 +1,17 @@
 # Comprobaciones de la compilación interna
 
+## Revisión bf8203e en Windows
+
+El [trabajo de Windows Server 2025 x64](https://github.com/joseteee05/SIMS5/actions/runs/52134461746) instaló la [revisión bf8203e](https://github.com/joseteee05/SIMS5/tree/bf8203e6131e16de11c314570a084848849cc69d) y comparó los archivos instalados. Las pruebas incluyeron el acceso de compatibilidad, la carga de las seis ciudades, la edición de rostro, el armario y el selector de radio. Se probaron también la cocina, las mascotas, el mobiliario y la cámara.
+
+Para comprobar una canción local se copió la pieza original Azotea en el perfil temporal con el nombre de prueba `radio_jazz_lounge__Noche azul.ogg`. El juego abrió Radio, volvió a leer los archivos y comprobó el avance de reproducción de esa pista desde la carpeta personal. La desinstalación preservó la huella de la canción y el archivo de prueba de las partidas. La prueba se ejecutó sin ventana y con salida de sonido simulada. Quedan pendientes la escucha y el rendimiento en un equipo con GPU física.
+
+El instalador interno `SIMS5_Setup_Windows_bf8203e.exe` pesa 396 820 999 bytes. Su SHA-256 es `b8f4c6ebbfddebc65db81273c6ae8534fecbfbdf7d07358fcb5471d9a4feb1a8`. La copia descargada coincide con la [huella del borrador](prueba-bf8203e/SHA256-Windows.txt). La [guía](prueba-bf8203e/Guia.txt) acompaña al instalador en el ZIP privado. El instalador carece de firma digital.
+
+## Música y radio en Linux
+
+La batería `bash tools/test.sh` comprobó la rotación, la mezcla de dos pistas, los duplicados, los archivos truncados, el cambio de emisora y la lectura de la carpeta personal. El ensayo de exportación aislado incluyó dos pistas del proyecto y excluyó una del perfil privado. Un clic sobre el altavoz de un local permitió escuchar música y bailar. La [captura del selector](capturas/92-Radio.png) corresponde al motor en Linux con OpenGL por software.
+
 ## Editor y armario en Linux
 
 La batería `bash tools/test.sh` incluye la compatibilidad con los modelos de 53 huesos, las mallas del vestuario, la recuperación de conjuntos, el arrastre de cinco rasgos, la cancelación del editor y las transiciones de asiento y cama. El recorrido `tools/looks.gd` acabó con `WARDROBE_SCENE_OK` y `SYNC_OK` en OpenGL por software. El instalador 0bfea17 es anterior a estos cambios.
