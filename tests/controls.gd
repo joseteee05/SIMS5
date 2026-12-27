@@ -30,16 +30,44 @@ func run():
 	g.sim.s.time=13*60+40
 	g.update_sky()
 	g.weather_view(.12)
-	assert(g.storms.emitting and g.city.traffic<1.)
+	assert(g.storms.emitting and g.storms.name=="rain" and g.city.traffic<1.)
+	var original_amount=g.storms.amount_ratio
 	assert(is_instance_valid(g.atmosphere.reflection))
 	assert(g.atmosphere.reflection.cull_mask==1)
 	for material in g.atmosphere.surfaces: assert(material.get_shader_parameter("planar"))
-	g.preferences.change_quality(1,g)
-	g.weather_view(.1)
-	for material in g.atmosphere.surfaces: assert(not material.get_shader_parameter("planar"))
+	var focus=g.focus
+	g.focus+=Vector3(1.,0.,0.)
+	g.follow=false
+	g.frozen=false
+	var original_speed=g.sim.s.speed
+	g.sim.s.speed=0
+	g._process(.01)
+	assert(g.atmosphere.last_pose.is_equal_approx(g.cam.global_transform))
+	g.frozen=true
+	g.sim.s.speed=original_speed
+	g.focus=focus
+	g.follow=true
+	g.view()
+	for quality in [1,0]:
+		g.preferences.change_quality(quality,g)
+		assert(g.storms.amount_ratio<original_amount)
+		assert(g.atmosphere.mirror.render_target_update_mode==SubViewport.UPDATE_DISABLED)
+		for material in g.atmosphere.surfaces: assert(not material.get_shader_parameter("planar"))
 	g.preferences.change_quality(2,g)
-	g.sim.s.time=54*240
+	assert(is_equal_approx(g.storms.amount_ratio,original_amount))
+	for material in g.atmosphere.surfaces: assert(material.get_shader_parameter("planar"))
+	g.sim.s.time=21*1440+13*60+17
 	g.update_sky()
+	assert(g.storms.emitting and g.storms.name=="snow")
+	assert(g.sim.s.weather==g.sim.Climate.SNOW)
+	var before=g.sim.player().duplicate(true)
+	g.screen("El tiempo")
+	panel=g.ui.forecast_panel
+	assert(panel.outfit_button and not panel.outfit_button.disabled)
+	panel.outfit_button.pressed.emit()
+	assert(g.ui.page=="Personaje" and g.ui.dresser.draft.occasion==7)
+	key(g,KEY_ESCAPE)
+	assert(g.sim.player()==before)
 	g.sim.s.time=clock
 	g.update_sky()
 	g.weather_view(.1)

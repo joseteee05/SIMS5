@@ -12,6 +12,7 @@ var data
 var summary
 var days=[]
 var hours=[]
+var outfit_button
 
 func clock(value):
 	return "%02d:%02d"%[(value/60)%24,value%60]
@@ -32,6 +33,7 @@ func build(parent):
 	show_world(ui.l.world())
 
 func show_world(index):
+	outfit_button=null
 	for item in data.get_children():
 		data.remove_child(item)
 		item.queue_free()
@@ -94,7 +96,8 @@ func show_world(index):
 		var action=ui.dress_for.bind(id) if available else edit_outfit.bind(id)
 		var worn=sim.player().get("occasion",0)==id
 		var text="Conjunto actual" if worn else ("Cambiarse" if available else "Preparar conjunto")
-		ui.icon_button(data,text+"   ·   "+Wardrobe.OCCASIONS[id],action,"Ropa",true).disabled=worn
+		outfit_button=ui.icon_button(data,text+"   ·   "+Wardrobe.OCCASIONS[id],action,"Ropa",true)
+		outfit_button.disabled=worn
 	else:
 		ui.icon_button(data,"Ver agenda",ui.g.screen.bind("Agenda"),"Agenda")
 

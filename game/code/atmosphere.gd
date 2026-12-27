@@ -10,6 +10,7 @@ var reflection
 var surfaces=[]
 var last_pose=Transform3D.IDENTITY
 var refresh_time=0.
+var reflecting=false
 var last_size=Vector2i.ZERO
 
 func build(g):
@@ -128,7 +129,10 @@ func update_particles(g):
 func puddles(g,dt):
 	var enabled=g.preferences.quality==2 and state.get("wet",0.)>.035 and not g.room and not g.portrait and g.cam.position.y<16. and g.cover.world<0
 	if not enabled:
-		if mirror and mirror.render_target_update_mode!=SubViewport.UPDATE_DISABLED: mirror.render_target_update_mode=SubViewport.UPDATE_DISABLED
+		if not reflecting: return
+		reflecting=false
+		refresh_time=0.
+		mirror.render_target_update_mode=SubViewport.UPDATE_DISABLED
 		for surface in surfaces: surface.set_shader_parameter("planar",false)
 		return
 	if not mirror:
@@ -160,7 +164,9 @@ func puddles(g,dt):
 		reflection.keep_aspect=g.cam.keep_aspect
 		mirror.render_target_update_mode=SubViewport.UPDATE_ONCE
 		refresh_time=.085
-	for surface in surfaces: surface.set_shader_parameter("planar",true)
+	if not reflecting:
+		reflecting=true
+		for surface in surfaces: surface.set_shader_parameter("planar",true)
 
 func release():
 	for surface in surfaces:

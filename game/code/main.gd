@@ -675,8 +675,11 @@ func photograph():
 	return ""
 func _process(dt):
 	if not city: return
+	if not frozen: advance_frame(dt)
+	# Align precipitation and puddles to the camera pose that will be drawn.
 	weather_view(dt)
-	if frozen: return
+
+func advance_frame(dt):
 	dt=minf(dt,0.15)
 	if ui.page in ["Portada","Mundos"]:
 		if cover.scene==city:
@@ -915,6 +918,31 @@ func run_qa():
 			ui.radio_panel.toggle()
 			screen("")
 			print("WARDROBE_UI_OK RADIO_UI_OK")
+			var before_time=sim.s.time
+			sim.s.time=21*1440+13*60+17
+			update_sky()
+			screen("El tiempo")
+			var panel=ui.forecast_panel
+			panel.show_world(4)
+			if panel.days.size()!=5 or panel.hours.size()!=5 or sim.world()!=0 or panel.outfit_button!=null:
+				push_error("La previsión no conserva la ciudad activa")
+				get_tree().quit(23)
+				return
+			panel.show_world(sim.world())
+			if not panel.outfit_button or panel.summary.kind!=sim.Climate.SNOW or storms.name!="snow":
+				push_error("Falta la opción de invierno en la previsión")
+				get_tree().quit(24)
+				return
+			panel.outfit_button.pressed.emit()
+			ui.dresser.accept()
+			var owner=sim.player()
+			if owner.occasion!=7 or not owner.looks.has(7) or not owner.looks.has(1) or ui.page!="":
+				push_error("El cambio de ropa perdió un conjunto")
+				get_tree().quit(25)
+				return
+			sim.s.time=before_time
+			update_sky()
+			print("CLIMATE_OK WINTER_OK")
 		if sim.household().lot<0 or people.size()<2:
 			get_tree().quit(1)
 			return

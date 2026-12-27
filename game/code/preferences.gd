@@ -38,6 +38,9 @@ func apply_audio(g):
 func change_quality(value,g):
 	quality=clampi(value,0,2)
 	apply_image(g)
+	if g.city:
+		g.update_sky(true)
+		g.weather_view(0.)
 	dirty=true
 func change_volume(value,channel,g):
 	if not channel in ["music","effects"]: return

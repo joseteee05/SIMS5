@@ -2,6 +2,8 @@
 
 ## Desarrollo interno · sin publicar
 
+- Los reflejos del pavimento y la precipitación se actualizan después de mover la cámara. Al cambiar la calidad gráfica, la intensidad de las partículas y los reflejos se ajustan incluso con la simulación en pausa.
+
 - Se añadieron previsión por ciudad, ciclos solares estacionales, precipitación, pavimento húmedo con reflejos, faros, luz de farolas, tejados nevados y cambios en la movilidad y el vestuario por el tiempo.
 - Se añadieron radio, biblioteca personal, selección de canciones, fundidos, escucha y baile junto al altavoz. Las canciones originales de `musica/` se incluyen en las nuevas exportaciones.
 - Se separaron el peinado, el conjunto y el calzado de los cuatro modelos. El armario guarda ropa por ocasión. Se añadieron cinco zonas de arrastre facial, pecas, iris y tres formas de caminar. Se suavizó el paso entre andar, sentarse y levantarse.

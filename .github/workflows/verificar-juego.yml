@@ -52,7 +52,7 @@ jobs:
           }
           foreach ($suite in $tests.Keys) {
             $log = Join-Path $env:RUNNER_TEMP "$suite.log"
-            & $godot --headless --path game --log-file $log --script "../tests/$suite.gd"
+            & $godot --headless --path game --log-file $log --quit-after 600 --script "../tests/$suite.gd"
             if ($LASTEXITCODE) { throw "Falló $suite" }
             $lines = Get-Content $log
             if ($lines -match 'SCRIPT ERROR:|^ERROR:|Assertion failed' -or !($lines -match $tests[$suite])) { throw "Pruebas incompletas en $suite" }
@@ -91,6 +91,8 @@ jobs:
           if ($qa -notcontains 'KITCHEN_UI_OK PET_UI_OK' -or $qa -notcontains 'CAMERA_OK EDITOR_OK') { throw 'Faltan pruebas del recetario, las mascotas o la cámara' }
           if ($qa -match 'SCRIPT ERROR:|^ERROR:') { throw 'Errores en el juego instalado' }
           if ($qa -notcontains 'WARDROBE_UI_OK RADIO_UI_OK') { throw 'Faltan pruebas del armario o del selector de pistas' }
+          if ($qa -notcontains 'CLIMATE_OK WINTER_OK') { throw 'Faltan pruebas del pronóstico y de la ropa de invierno' }
+          Write-Host "CLIMATE_OK WINTER_OK"
           $localMusic = "$profileDir\Musica"
           New-Item $localMusic -ItemType Directory -Force | Out-Null
           $song = Join-Path $localMusic 'radio_jazz_lounge__Noche azul.ogg'
