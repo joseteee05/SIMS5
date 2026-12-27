@@ -6,7 +6,7 @@ on:
     paths: ['.github/workflows/prueba-windows.yml']
 
 permissions: {}
-concurrency: instalador-interno-bf8203e
+concurrency: instalador-interno-27428ca
 jobs:
   windows:
     if: github.repository == 'joseteee05/SIMS5' && github.ref == 'refs/heads/main'
@@ -18,7 +18,7 @@ jobs:
       - name: Obtener la revisión del borrador
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
-          ref: bf8203e6131e16de11c314570a084848849cc69d
+          ref: 27428ca15b2b6c92cf3f67320cf67f662929962d
           persist-credentials: false
       - name: Verificar Godot y preparar las herramientas
         shell: pwsh
@@ -78,6 +78,10 @@ jobs:
           if ($qa -notcontains 'KITCHEN_UI_OK PET_UI_OK' -or $qa -notcontains 'CAMERA_OK EDITOR_OK') { throw 'Faltan pruebas del recetario, las mascotas o la cámara' }
           if ($qa -match 'SCRIPT ERROR:|^ERROR:') { throw 'Errores en el juego instalado' }
           if ($qa -notcontains 'WARDROBE_UI_OK RADIO_UI_OK') { throw 'Faltan pruebas del armario o del selector de pistas' }
+          foreach ($marker in 'CLIMATE_OK WINTER_OK','WINTER_MESH_OK','FIRST_DAY_WIN_OK') {
+            if ($qa -notcontains $marker) { throw "Falta la comprobación de invierno $marker" }
+            Write-Host $marker
+          }
           $localMusic = "$profileDir\Musica"
           New-Item $localMusic -ItemType Directory -Force | Out-Null
           $song = Join-Path $localMusic 'radio_jazz_lounge__Noche azul.ogg'
@@ -94,9 +98,9 @@ jobs:
           if (!(Test-Path $song) -or (Get-FileHash $song).Hash -ne $songHash) { throw 'No se conservó la música personal' }
           Write-Host "PERSONAL_MUSIC_PRESERVED_OK"
           if (Test-Path $link) { throw 'No se retiró el acceso Compatibilidad' }
-          Rename-Item build\SIMS5_Setup.exe SIMS5_Setup_Windows_bf8203e.exe
-          $hash = (Get-FileHash 'build\SIMS5_Setup_Windows_bf8203e.exe').Hash.ToLowerInvariant()
-          "$hash  SIMS5_Setup_Windows_bf8203e.exe" | Set-Content build\SHA256-Windows.txt -Encoding ascii
+          Rename-Item build\SIMS5_Setup.exe SIMS5_Setup_Windows_27428ca.exe
+          $hash = (Get-FileHash 'build\SIMS5_Setup_Windows_27428ca.exe').Hash.ToLowerInvariant()
+          "$hash  SIMS5_Setup_Windows_27428ca.exe" | Set-Content build\SHA256-Windows.txt -Encoding ascii
           Write-Host "WINDOWS_INSTALL_QA_UNINSTALL_OK $hash"
       - name: Adjuntar únicamente al borrador interno
         shell: pwsh
@@ -104,7 +108,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $repo = 'joseteee05/SIMS5'
-          $draft = gh api "repos/$repo/releases/499731069" | ConvertFrom-Json
-          if (!$draft.draft -or $draft.tag_name -ne 'prueba-bf8203e' -or $draft.target_commitish -ne 'bf8203e6131e16de11c314570a084848849cc69d') { throw 'El borrador no coincide' }
-          gh release upload prueba-bf8203e build/SIMS5_Setup_Windows_bf8203e.exe build/SHA256-Windows.txt --repo $repo
+          $draft = gh api "repos/$repo/releases/500054219" | ConvertFrom-Json
+          if (!$draft.draft -or $draft.tag_name -ne 'prueba-27428ca' -or $draft.target_commitish -ne '27428ca15b2b6c92cf3f67320cf67f662929962d') { throw 'El borrador no coincide' }
+          gh release upload prueba-27428ca build/SIMS5_Setup_Windows_27428ca.exe build/SHA256-Windows.txt --repo $repo
           if ($LASTEXITCODE) { throw 'No se pudieron adjuntar los archivos al borrador' }
