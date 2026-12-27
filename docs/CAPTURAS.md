@@ -2,6 +2,20 @@
 
 Imágenes reales de desarrollo tomadas durante las pruebas. Las de Godot en Linux miden 1440 × 810. Las series de Windows de las revisiones `dc5655c`, `9e9aeab` y `0bfea17` miden 1280 × 720.
 
+## Estaciones, calles y previsión
+
+Imágenes del recorrido `tools/weather.gd` en Godot con OpenGL por software. Las dos primeras usan la misma posición de cámara y distintas horas de la simulación.
+
+| [Metropolis Bay a primera hora](capturas/94-Manana.png) | [Tormenta nocturna](capturas/93-Tormenta.png) |
+| --- | --- |
+| ![Cruce de mañana](capturas/94-Manana.png) | ![Faros y reflejos en el asfalto](capturas/93-Tormenta.png) |
+| [Atardecer en Golden Islands](capturas/95-Atardecer.png) | [Lluvia en Greenvale](capturas/96-Lluvia.png) |
+| ![Reflejo del sol en el agua](capturas/95-Atardecer.png) | ![Lluvia junto a la cafetería](capturas/96-Lluvia.png) |
+| [Otoño](capturas/97-Otono.png) | [Nieve en Pinewood](capturas/98-Nieve.png) |
+| ![Copa de los árboles en otoño](capturas/97-Otono.png) | ![Club de esquí](capturas/98-Nieve.png) |
+
+[![Pronóstico de cinco días, viento, luz diurna y ropa](capturas/99-Prevision.png)](capturas/99-Prevision.png)
+
 ## Radio y música personal
 
 [![Selector de tema, emisora y volumen durante la partida](capturas/92-Radio.png)](capturas/92-Radio.png)

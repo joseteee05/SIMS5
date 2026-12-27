@@ -1,4 +1,5 @@
 extends RefCounted
+const Climate=preload("climate.gd")
 const Wardrobe=preload("wardrobe.gd")
 const Use=preload("domestic.gd")
 const Pets=preload("pets.gd")
@@ -20,6 +21,10 @@ func household(): return s.homes[player().family]
 func day(): return s.time/1440
 func hour(): return (s.time/60)%24
 func season(): return (day()/s.length)%4
+func forecast(offset=0):
+	return Climate.frame(world(),s.time+offset,s.length)
+func condition(w):
+	return Climate.front(w,s.time/Climate.FRONT,s.length)
 func now(): return "%02d:%02d"%[hour(),s.time%60]
 func world(): return player().world
 func tell(msg):
@@ -185,6 +190,7 @@ func finish(p,t):
 		soothe(p,need,85)
 		soothe(p,7,5)
 	match verb:
+		"Resguardarse": soothe(p,6,16)
 		"Escuchar música":
 			soothe(p,4,36)
 			soothe(p,7,10)
@@ -264,13 +270,19 @@ func plan(p):
 	elif p.id!=s.active and (p.id*5+s.time)%17<3:
 		var k=["study","food","garden","work","music","home"][p.trait]
 		var lot=destination(p,k) if (s.time/15)%2 else ((s.time/15+p.id*3)%20)
+		var weather=condition(p.world)
+		if weather in [Climate.STORM,Climate.SNOW,Climate.HAIL,Climate.HEAT]:
+			if p.get("rest_lot",-1)>=0: return
+			if h.world==p.world and p.family==player().family and Use.home(self,p,"Descansar",false): return
+			queue(p,"Resguardarse",Atlas.doorstep(h.lot if h.world==p.world else destination(p,"food")),40)
+			return
 		var other=h.members[(day()+p.id+1)%h.members.size()]
 		queue(p,"Conversar" if other!=p.id and p.trait==1 else "Pasear",Atlas.doorstep(lot)+Vector3((p.id%5-2)*0.5,0,0),15+p.id%35,other)
 func tick():
 	s.time+=1
 	Mobile.dispatch(self)
+	if s.time%Climate.FRONT==0: s.weather=condition(world())
 	if s.time%1440==0:
-		s.weather=(day()*13+season())%7
 		for h in s.homes:
 			h.money-=16+h.members.size()*3+h.pets.size()*4
 			h.money+=h.rentals.size()*65
@@ -306,6 +318,10 @@ func tick():
 		var t=p.tasks[0]
 		if t.path or t.has("cook_lot") or t.has("item_lot"): p.erase("rest_lot")
 		var budget=2.1
+		if t.path:
+			var weather=condition(p.world)
+			budget*=Climate.WALKING[weather]
+			if s.time%10==0: Climate.expose(p,weather)
 		while t.path.size()>0 and budget>0:
 			var dest=t.path[0]
 			var dist=p.pos.distance_to(dest)
@@ -373,6 +389,7 @@ func travel(w,days,group):
 		p.tasks.clear()
 		p.erase("rest_lot")
 		memory(p,"Vacaciones en "+Atlas.WORLDS[w])
+	s.weather=condition(world())
 	relocated.emit()
 func return_trip():
 	for i in s.holiday.back:
@@ -382,9 +399,11 @@ func return_trip():
 		p.tasks.clear()
 		p.erase("rest_lot")
 	s.holiday={}
+	s.weather=condition(world())
 	relocated.emit()
 func switch_to(i):
 	s.active=i
+	s.weather=condition(world())
 	relocated.emit()
 func adopt(species,pet_name,temper=0,coat=0):
 	return Pets.add(self,species,pet_name,temper,coat)

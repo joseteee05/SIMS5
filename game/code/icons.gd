@@ -2,6 +2,15 @@ extends RefCounted
 
 # Pictogramas dibujados en una retícula de 24 unidades. Se rasterizan una vez.
 const PATHS={
+	"Lluvia":"M6 14a4 4 0 0 1 0-8 6.5 6.5 0 0 1 12 1 3.5 3.5 0 1 1 0 7H6Zm1 3-2 4m8-4-2 4m8-4-2 4",
+	"Tormenta":"M6 15a4 4 0 1 1 0-8 6.5 6.5 0 0 1 12 1 3.5 3.5 0 1 1 0 7M13 10l-5 7h5l-2 5 6-8h-5z",
+	"Niebla":"M5 5h14M2 10h13m3 0h4M4 15h4m3 0h10M6 20h12",
+	"Nieve":"M12 2v20M3 7l18 10M3 17 21 7M9 4l3 3 3-3M9 20l3-3 3 3M3 11l4-2-1-4m12 0-1 4 4 2M3 13l4 2-1 4m12 0-1-4 4-2",
+	"Granizo":"M6 14a4 4 0 0 1 0-8 6.5 6.5 0 0 1 12 1 3.5 3.5 0 1 1 0 7H6Zm0 4h.3m5 3h.3m5-3h.3",
+	"Calor":"M7 15V5a3 3 0 0 1 6 0v10a4 4 0 1 1-6 0ZM10 18v-8m6-4h5m-5 4h3m-3 4h5",
+	"Viento":"M3 8h9a3 3 0 1 0-3-3M2 12h17a3 3 0 1 0-3-3M5 16h10a3 3 0 1 1-3 3",
+	"Amanecer":"M2 17h20M6 21h12M6 16a6 6 0 0 1 12 0M12 8V2m-3 3 3-3 3 3M4 8l2 2m14-2-2 2",
+	"Ocaso":"M2 17h20M6 21h12M6 16a6 6 0 0 1 12 0M12 2v6m-3-3 3 3 3-3M4 8l2 2m14-2-2 2",
 	"Radio":"M3 7l16-5M4 7h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V9q0-2 2-2ZM15 11h4m-4 4h3M8 11a3 3 0 1 1 0 6 3 3 0 1 1 0-6",
 	"Música":"M9 17V5l12-3v12M9 9l12-3M9 17a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0m12-3a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0",
 	"Siguiente":"M5 4l12 8-12 8zM19 4v16",

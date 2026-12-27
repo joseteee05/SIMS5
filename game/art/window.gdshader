@@ -1,5 +1,6 @@
 shader_type spatial;
 uniform sampler2D exterior : filter_linear_mipmap,repeat_enable;
+uniform float lamps=0.;
 varying vec3 world;
 varying vec2 pane;
 varying vec3 across;
@@ -46,7 +47,9 @@ void fragment(){
 		inside+=vec3(.33,.16,.039)*block(front,vec2(0.,-.255),vec2(1.,.008));
 	}
 	float f=.15+.48*pow(1.-facing,3.);
-	EMISSION=inside*.79+f*outside*vec3(.64,.8,1.);
+	float occupied=step(.24,fract(sin(dot(floor(world.xz*.4),vec2(37.32,58.4)))*99.5));
+	if(shop<.5) inside+=vec3(.69,.31,.095)*occupied*lamps*(.72+stripe)*(.58+.42*rear.y);
+	EMISSION=inside*(.79+lamps*shop*.54)+f*outside*vec3(.64,.8,1.)*(1.-.88*lamps);
 	ALBEDO=vec3(.008,.015,.022);
 	ROUGHNESS=.21;
 	SPECULAR=.12;

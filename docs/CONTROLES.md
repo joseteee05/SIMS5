@@ -14,6 +14,14 @@ En **Cara**, arrastra los ojos, los pómulos, la nariz, los labios o la mandíbu
 
 En **Ropa**, elige una ocasión con **Guardar para** y ajusta el conjunto, calzado y tinte. Repite con las demás ocasiones y pulsa **Confirmar**. En **Hogar → Armario** o en la cómoda, elige otro conjunto guardado. Cambiarse ocupa tres minutos de la cola de acciones. El peinado y la cara se conservan.
 
+## El tiempo
+
+Pulsa el icono junto al reloj o la temperatura en el teléfono. El selector superior te deja consultar cualquiera de los seis mundos sin viajar. El panel muestra las próximas horas, el viento, la salida y puesta del sol, y cinco días con mínimas y máximas horarias. El icono de cada día representa las 14:00.
+
+La ropa guardada para **Invierno** reduce el efecto de la nieve y el granizo en la comodidad. El conjunto de **Verano** reduce el cansancio al caminar con una ola de calor. Puedes prepararlos o ponértelos desde el aviso. La previsión usa la duración de las estaciones configurada en **Ajustes**.
+
+Los charcos reflejan la escena mediante una cámara adicional en calidad alta a pie de calle. Las calidades media y baja conservan el cambio de humedad del pavimento y prescinden de esa cámara.
+
 ## Radio y música personal
 
 En **Menú → Radio** o al pulsar un altavoz, el primer selector elige la emisora y el segundo el tema. **Encender radio** activa Brisa. **Apagar radio** recupera la música de la escena. El volumen es común a ambas y también se guarda en Ajustes. Puedes escuchar música para mejorar la diversión y el bienestar, o bailar para practicar la habilidad. Con un altavoz seleccionado, el personaje se acerca a ese equipo.

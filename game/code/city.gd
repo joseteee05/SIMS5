@@ -11,7 +11,9 @@ var obscured=[]
 var interiors={}
 var world=0
 var cars=[]
+var traffic=1.
 var lamps=[]
+var lighting=preload("street_lighting.gd").new()
 var water
 var season=0
 var sea=false
@@ -24,6 +26,7 @@ func paint(w,season_id=0):
 	sea=w in [1,5]
 	var terrain=Hills.new()
 	terrain.init(w,season_id)
+	terrain.layers=2
 	add_child(terrain)
 	var d=Studio.new(self,w*1771+345)
 	var lawn=["96c75f","eacb8c","82ac80","90c87b","77a36c","efd290"][w]
@@ -37,19 +40,19 @@ func paint(w,season_id=0):
 	for row in [-36,-18,0,18,36]:
 		d.put("asphalt",Vector3(0,0.006,row),Vector3(96,0.03,5.6),"e0e5f1")
 		for x in range(-46,47,4):
-			d.b(x,0.025,row,1.8,0.01,0.075,C)
+			d.put("stripe",Vector3(x,.025,row),Vector3(1.8,.01,.075),C)
 		for sg in [-1,1]:
 			d.put("stone",Vector3(0,0.025,row+sg*3.1),Vector3(96,0.13,0.68),"c1bbb2")
 			d.put("stone",Vector3(0,0.055,row+sg*2.85),Vector3(96,0.1,0.19),"f6f0ed")
-			d.b(0,0.025,row+sg*2.5,96,0.015,0.06,"fdd680")
+			d.put("stripe",Vector3(0,.025,row+sg*2.5),Vector3(96,.015,.06),"fdd680")
 	for x in range(-45,46,18):
 		d.put("asphalt",Vector3(x,0.018,0),Vector3(5.1,0.03,79),"dde2eb")
 		for z in range(-34,36,3):
-			if absi(z)%18>3: d.b(x,0.042,z,0.07,0.01,1.35,C)
+			if absi(z)%18>3: d.put("stripe",Vector3(x,.042,z),Vector3(.07,.01,1.35),C)
 		for z in [-18,0,18]:
 			d.put("asphalt",Vector3(x,0.04,z),Vector3(5.5,0.015,7.2),"dce1e8")
 			for u in [-3.35,3.35]:
-				for j in 8: d.b(x+u,0.048,z+j*0.57-2,1.24,0.012,0.28,"fff2de")
+				for j in 8: d.put("stripe",Vector3(x+u,.048,z+j*.57-2),Vector3(1.24,.012,.28),"fff2de")
 	for i in 20:
 		var facing=Atlas.face(i)
 		d.origin=Transform3D(Basis(Vector3.UP,PI if facing<0 else 0),Atlas.center(i))
@@ -58,7 +61,7 @@ func paint(w,season_id=0):
 		if type not in ["food","work","music"]:
 			d.put("sand" if sea else ("snow" if season==3 else "grass"),Vector3(0,0.083,-0.35),Vector3(12.16,0.036,9.24),"fcf5e6" if sea or season==3 else "b6ff89")
 		for a in [-1,1]:
-			d.put("grass",Vector3(a*5.45,0.13,-0.12),Vector3(0.72,0.11,8.5),"a3d085")
+			d.put("snow" if season==3 and not sea else "grass",Vector3(a*5.45,0.13,-0.12),Vector3(0.72,0.11,8.5),"e4efff" if season==3 else "a3d085")
 			for j in [-2.4,1.41]:
 				d.prop("shrub_02",Vector3(a*5.34,0.12,j),PI*0.5,0.92,35)
 			d.tree(a*5.24,2.4 if type=="home" else -2.35,d.rnd(5.8,8.3))
@@ -137,15 +140,18 @@ func headlands(d):
 			var h=(1.-absf(i-3.5)*.24)*d.rnd(9.8,16.)
 			d.prop("mountainside",Vector3(signum*(88+i*9),h-10.15*size,133+d.rnd(-5,5)),PI+d.rnd(-.3,.3),size,325)
 func lamp(d,x,z):
-	d.prop("street_lamp_01",Vector3(x,0.09,z),0,1.0)
+	lighting.lamp(d.prop("street_lamp_01",Vector3(x,0.09,z),0,1.0))
 	lamps.append(d.origin*Vector3(x,3.28,z))
 func car(d,c):
 	var auto=preload("res://art/props/berlina.glb").instantiate()
 	d.parent.add_child(auto)
+	lighting.beam(auto)
 	for m in auto.find_children("*","MeshInstance3D",true,false):
 		for j in m.mesh.get_surface_count():
 			var base=m.mesh.surface_get_material(j)
-			if base and base.resource_name=="paint":
+			if base and base.resource_name=="lamp": m.set_surface_override_material(j,lighting.head)
+			elif base and base.resource_name=="tail": m.set_surface_override_material(j,lighting.tail)
+			elif base and base.resource_name=="paint":
 				var mat=base.duplicate()
 				mat.albedo_color=Color(c).darkened(0.27)
 				m.set_surface_override_material(j,mat)
@@ -174,7 +180,7 @@ func building(d,i,type):
 	var floors=1+i%2 if not shop else 2
 	if world==2: floors=3+i%6
 	if world==4: floors=1
-	var top=0.16+floors*3.06
+	var top=0.16+floors*3.06+(.54 if world==4 and shop else .0)
 	var center=Atlas.center(i)+Vector3(0,0,-1.05*Atlas.face(i))
 	sight_boxes.append(AABB(center-Vector3(4.54,.1,3.54),Vector3(9.08,top+1.85,7.08)))
 	for f in floors:
@@ -215,12 +221,15 @@ func building(d,i,type):
 	else:
 		var pitch=0.52 if world!=4 else 0.79
 		if season==3: roof="e9edf7"
+		if world==4 and shop: d.put("oak",Vector3(0,top-.36,-1.05),Vector3(8.52,.62,6.69),"967563")
 		d.b(0,top,-1.05,9.12,0.27,7.48,C)
 		for j in 14:
 			var span=7.15*(1.0-j/14.0)
 			d.b(0,top+(j+0.5)*0.252*tan(pitch),-1.05,8.46,0.28*tan(pitch),span,wall)
 		for s in [-1,1]:
 			d.put("slate" if i%2 else "tile",Vector3(0,top+tan(pitch)*1.84,-1.05+s*1.9),Vector3(9.25,0.19,3.86/cos(pitch)),"818e9e" if i%2 else "ffffff",Vector3(s*pitch,0,0))
+			if season==3:
+				d.put("snow",Vector3(0,top+tan(pitch)*1.84+.21,-1.05+s*1.9),Vector3(9.32,.137,3.88/cos(pitch)),"fffaff",Vector3(s*pitch,0,0))
 			d.b(0,top+0.02,-1.05+s*3.79,9.27,0.129,0.119,"42413f")
 			for j in 21:
 				d.b(j*0.445-4.45,top-0.139,-1.05+s*3.47,0.079,0.135,0.55,"756451")
@@ -285,6 +294,7 @@ func garden(d,i):
 		d.tree(a,-3.15,5.9,3 if sea else (2 if world==4 else 1))
 func ocean():
 	water=MeshInstance3D.new()
+	water.layers=2
 	water.mesh=PlaneMesh.new()
 	water.mesh.size=Vector2(660,660)
 	if sea:
@@ -297,7 +307,7 @@ func ocean():
 	add_child(water)
 func motion(delta):
 	for vehicle in cars:
-		vehicle[0].position.x=wrapf(vehicle[0].position.x+delta*vehicle[1],-46,46)
+		vehicle[0].position.x=wrapf(vehicle[0].position.x+delta*vehicle[1]*traffic,-46,46)
 
 
 func follow_distance(target,axis,desired):

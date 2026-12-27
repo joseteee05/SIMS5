@@ -20,14 +20,7 @@ func _ready():
 	stage.environment=env
 	add_child(stage)
 	env.background_mode=Environment.BG_SKY
-	env.sky=Sky.new()
-	var sky=PanoramaSkyMaterial.new()
-	sky.panorama=preload("res://art/kloofendal_48d_partly_cloudy_puresky.hdr")
-	env.sky.sky_material=sky
-	env.background_energy_multiplier=0.64
-	env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color=Color("c1d9ff")
-	env.ambient_light_energy=0.62
+	atmosphere.build(self)
 	env.tonemap_mode=Environment.TONE_MAPPER_FILMIC
 	env.tonemap_exposure=.91 if RenderingServer.get_current_rendering_method()=="forward_plus" else .79
 	env.tonemap_white=4
@@ -108,7 +101,7 @@ var room
 var follow=false
 var rotation_drag=false
 var accum=0.0
-var old_hour=-1
+var atmosphere=preload("atmosphere.gd").new()
 var streetlights=[]
 const Placement=preload("placement.gd")
 const Preview=preload("preview.gd")
@@ -137,28 +130,21 @@ func unpose():
 	view()
 func precipitation():
 	var effect=GPUParticles3D.new()
-	var snow=sim.season()==3 and not city.sea
-	effect.amount=2300 if snow else 1600
-	effect.lifetime=3.25 if snow else 1.2
-	effect.visibility_aabb=AABB(Vector3(-21,-37,-21),Vector3(42,57,42))
+	effect.emitting=false
+	effect.amount=3100
+	effect.visibility_aabb=AABB(Vector3(-28,-26,-28),Vector3(56,44,56))
+	effect.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	effect.layers=2
 	var mat=ParticleProcessMaterial.new()
 	mat.emission_shape=ParticleProcessMaterial.EMISSION_SHAPE_BOX
-	mat.emission_box_extents=Vector3(15,1,15)
-	mat.gravity=Vector3(0.52,-2.1,0) if snow else Vector3(-1.6,-16,0)
-	mat.direction=Vector3.DOWN
-	mat.spread=4
-	mat.initial_velocity_min=0.7 if snow else 7
-	mat.initial_velocity_max=1.6 if snow else 11
+	mat.emission_box_extents=Vector3(12,1,12)
 	effect.process_material=mat
-	var drop=BoxMesh.new()
-	drop.size=Vector3.ONE*0.044 if snow else Vector3(0.009,0.21,0.009)
-	var shader=StandardMaterial3D.new()
-	shader.albedo_color=Color("f1f8ff" if snow else "94b2c9")
-	drop.material=shader
+	var drop=QuadMesh.new()
+	drop.material=ShaderMaterial.new()
+	drop.material.shader=preload("res://art/rain.gdshader")
 	effect.draw_pass_1=drop
 	city.add_child(effect)
 	storms=effect
-	effect.emitting=false
 func save_preferences():
 	if preferences.dirty and not preferences.save():
 		sim.tell("No se pudieron guardar los ajustes del equipo")
@@ -217,9 +203,8 @@ func reload_world():
 	var tasks=sim.player().tasks
 	if tasks and tasks.front().has("cook_lot"): tasks.front().resume=true
 	if tasks and tasks.front().has("furn"): tasks.front().reveal=true
-	old_hour=-1
 	go_to_person()
-	update_sky()
+	update_sky(true)
 	screen("")
 func redress(id):
 	if not people.has(id): return
@@ -563,21 +548,13 @@ func click(pos):
 		screen("Solar")
 	elif absf(point.x)<46 and point.z> -38 and point.z<(48 if city.sea else 38):
 		sim.queue(sim.player(),"Caminar",point,1)
-func update_sky():
-	if old_hour==sim.hour(): return
-	old_hour=sim.hour()
-	var day=clampf(sin((sim.hour()-5.0)*PI/15.0)*1.3,0,1)
-	var cloud=0.54 if sim.s.weather in [1,2,3,4] else 1.0
-	sun.rotation_degrees=Vector3(-maxf(5,day*47),103-sim.hour()*8,0)
-	var direct=2.12 if RenderingServer.get_current_rendering_method()=="forward_plus" else 1.56
-	sun.light_energy=(0.12+day*direct)*cloud
-	sun.light_color=Color("ffac73").lerp(Color("fff1e0"),day)
-	env.background_energy_multiplier=0.04+day*0.62*cloud
-	env.ambient_light_energy=0.18+day*0.52
-	if city.world==2: city.Studio.shape("tower").material.set_shader_parameter("lamps",1.0-day)
-	env.fog_density=0.036 if sim.s.weather==3 else 0.0032
-	storms.emitting=sim.s.weather in [1,2,4]
-	for lantern in streetlights: lantern.visible=day<0.44
+func update_sky(force=false):
+	atmosphere.apply(self,force)
+func weather_view(dt):
+	if storms.emitting:
+		storms.global_position=Vector3(focus.x+atmosphere.state.wind*.065,11.,focus.z)
+		storms.draw_pass_1.material.set_shader_parameter("room",room.global_position if room else Vector3(999,0,999))
+	atmosphere.puddles(self,dt)
 func _unhandled_input(event):
 	if quitting: return
 	if event is InputEventKey and event.pressed and not event.echo:
@@ -697,7 +674,9 @@ func photograph():
 	sim.tell("Error al guardar la foto. Comprueba el espacio disponible.")
 	return ""
 func _process(dt):
-	if not city or frozen: return
+	if not city: return
+	weather_view(dt)
+	if frozen: return
 	dt=minf(dt,0.15)
 	if ui.page in ["Portada","Mundos"]:
 		if cover.scene==city:
@@ -705,7 +684,6 @@ func _process(dt):
 		cover.animate(self,dt)
 		return
 	if ui.page not in ["","Foto"]: return
-	storms.global_position=focus+Vector3.UP*9
 	var dir=Vector3(float(Input.is_key_pressed(KEY_D))-float(Input.is_key_pressed(KEY_A)),float(Input.is_key_pressed(KEY_E))-float(Input.is_key_pressed(KEY_Q)),float(Input.is_key_pressed(KEY_S))-float(Input.is_key_pressed(KEY_W)))
 	if dir.length_squared()>0:
 		pet_camera=-1
@@ -1089,6 +1067,7 @@ func audio_check():
 	print("CLICK_OK")
 	await close_game()
 func _exit_tree():
+	atmosphere.release()
 	var model=preload("actor.gd")
 	model.materials.clear()
 	model.templates.clear()

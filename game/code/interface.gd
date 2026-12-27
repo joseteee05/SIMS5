@@ -6,10 +6,11 @@ const Decor=preload("interior.gd")
 const Kitchen=preload("kitchen.gd")
 var cook_station={}
 var pet_id=0
+var forecast_panel
 var radio_panel
 var speaker
 var kitchen_panel
-const sections=["Foto","Ficha","Teléfono","Mensajes","Banco","Redes","Guardar","Cargar","Mundos","Portada","Menú","Radio","Hogar","Armario","Acciones","Mapa","Solar","Personaje","Profesión","Universidad","Habilidades","Contactos","Contacto","Negocios","Mascotas","Viajes","Agenda","Diario","Construir","Ajustes","Créditos"]
+const sections=["Foto","Ficha","Teléfono","Mensajes","Banco","Redes","Guardar","Cargar","Mundos","Portada","Menú","Radio","El tiempo","Hogar","Armario","Acciones","Mapa","Solar","Personaje","Profesión","Universidad","Habilidades","Contactos","Contacto","Negocios","Mascotas","Viajes","Agenda","Diario","Construir","Ajustes","Créditos"]
 var page=""
 var hud
 var overlay
@@ -79,7 +80,8 @@ func hud_init():
 	widgets.task.clip_text=true
 	widgets.task.custom_minimum_size.x=168
 	widgets.task.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	widgets.sky=symbol(line,"Sol",23,"ffedb9")
+	widgets.sky=decorate(button(line,"",g.screen.bind("El tiempo"),SOFT,INK,48,15),"Sol",22)
+	widgets.sky.icon_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	widgets.clock=text_in(line,"",18,INK,94)
 	separator(line,true)
 	widgets.speeds={}
@@ -137,7 +139,9 @@ func refresh():
 	var weekday=D.DAYS[l.day()%7]
 	widgets.date.text=weekday+"  ·  "+D.SEASONS[l.season()]+"  ·  Día "+str(l.day()+1)
 	widgets.money.text=cash(l.household().money)
-	widgets.sky.texture=Icons.get_icon("Nubes" if l.s.weather else ("Sol" if l.hour() in range(6,20) else "Luna"))
+	var forecast=l.forecast()
+	widgets.sky.icon=Icons.get_icon(forecast.icon)
+	widgets.sky.tooltip_text=l.Climate.NAMES[forecast.kind]+"  ·  "+str(forecast.temp)+" °C  ·  Ver previsión"
 	widgets.clock.text=weekday.left(3)+"  "+l.now()
 	widgets.head.tooltip_text=p.name+"   ·   "+l.mood(p)+"   ·   Ver ficha"
 	widgets.task.text=("Cocinar" if p.tasks[0].has("recipe") else p.tasks[0].verb)+"  ·  "+str(p.tasks[0].left)+" min" if p.tasks else "Acciones"
@@ -240,6 +244,7 @@ func show_screen(id):
 		overlay=null
 	page=id
 	if id!="Radio": speaker=null
+	forecast_panel=null
 	radio_panel=null
 	kitchen_panel=null
 	if page=="":
@@ -261,6 +266,10 @@ func show_screen(id):
 	if id in ["Portada","Mundos"]:
 		bg.hide()
 		g.cover.build(self,id=="Mundos")
+		return
+	if id=="El tiempo":
+		forecast_panel=preload("forecast.gd").new()
+		forecast_panel.build(self)
 		return
 	if id=="Foto":
 		bg.hide()
@@ -603,7 +612,7 @@ func extra(id,h,p):
 			cmd("Envejecimiento   ·   "+("Sí" if l.s.aging else "No"),toggle.bind("aging"))
 			hint("Duración de la estación")
 			var duration=select(pane,["7 días","14 días","28 días"],[7,14,28].find(l.s.length))
-			duration.item_selected.connect(func(i): l.s.length=[7,14,28][i])
+			duration.item_selected.connect(season_length)
 			hint("Necesidades")
 			var level=select(pane,["Relajado","Normal","Difícil"],[0.65,1.0,1.4].find(l.s.difficulty))
 			level.item_selected.connect(func(i): l.s.difficulty=[0.65,1.0,1.4][i])
@@ -698,7 +707,8 @@ func phone():
 		text_in(cell,app,14,INK,89).horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	separator(column)
 	var today=container(column,true,10)
-	symbol(today,"Agenda",21,MINT)
+	var weather=l.forecast()
+	icon_button(today,str(weather.temp)+" °C",g.screen.bind("El tiempo"),weather.icon).tooltip_text="El tiempo"
 	text_in(today,"%s, día %d   ·   %s"%[D.DAYS[l.day()%7],l.day()+1,D.SEASONS[l.season()]],15,MID)
 	var actions=container(column,true)
 	icon_button(actions,"Llamar",g.screen.bind("Contactos"),"Teléfono",true,118)
@@ -881,3 +891,13 @@ func pet_activity(pet,k):
 func breed(pet,mate):
 	if l.Pets.pair(l,pet,mate): g.screen(page)
 	else: l.tell("Falta espacio en el hogar")
+
+func season_length(index):
+	var before=l.season()
+	l.s.length=[7,14,28][index]
+	if before!=l.season():
+		var lot=g.city.open_lot
+		g.reload_world()
+		if lot>=0: g.inside(lot)
+		g.screen("Ajustes")
+	else: g.update_sky(true)

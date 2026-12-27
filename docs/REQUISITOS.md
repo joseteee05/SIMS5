@@ -6,7 +6,7 @@ Cada fila resume un apartado del encargo. El criterio pendiente es una condició
 | --- | --- | --- | --- |
 | 1 | Objetivo | Proyecto nativo 3D y exportación para Windows x64 | Una partida completa con los sistemas integrados y probados |
 | 2 | Condiciones | Sin tienda ni conexión obligatoria durante el juego | Verificar todo el contenido de lanzamiento y que cada control sea funcional |
-| 3 | Motor | Forward+, materiales con normales, sombras, reflejos, cristales, vegetación, clima, agua, cámara con profundidad de campo y fotos | Luz global, mayor naturalidad facial, nubes, efectos volumétricos y validación de resoluciones en GPU |
+| 3 | Motor | Forward+, materiales con normales, sombras, cristales, reflejos de la calle en charcos, cielo por capas, nubes en movimiento, ciclo solar, vegetación, agua y fotografía | Iluminación global, mayor naturalidad facial, verificación de niebla volumétrica en GPU y validación de resoluciones en GPU |
 | 4 | Mundo abierto | Rutas peatonales, simulación común y recorridos interiores por clic con obstáculos fijos | Transporte, acceso continuo y esquiva entre peatones |
 | 5 | Seis mundos | 6 escenas generadas con 30 agrupaciones y 120 solares | Trazado, servicios y equipamientos distintivos de cada barrio |
 | 6 | Personajes | Arrastre de cinco rasgos, cuatro expresiones, altura, complexión, pecas, ocho iris, diez peinados, tres formas de caminar y armario por ocasión | Modelado corporal por zonas, genética, preferencias, voces y combinación por prenda |
@@ -24,7 +24,7 @@ Cada fila resume un apartado del encargo. El criterio pendiente es una condició
 | 18 | Profesiones | 30 turnos configurados y cálculo de salarios y ascensos | Jornadas activas, entrevistas, vacaciones y objetivos específicos |
 | 19 | Habilidades | 23 habilidades con niveles hasta 10 | Recompensas e interacciones por nivel en cada actividad |
 | 20 | Mascotas | 6 especies con modelos, cuidados y vínculos individuales | Navegación autónoma, clínica visitable, interacciones y animaciones específicas de cada truco |
-| 21 | Estaciones | Estaciones configurables, clima, lluvia, nieve y niebla | Efectos locales, entorno y reacciones de personajes y vegetación |
+| 21 | Estaciones | Cuatro estaciones, nueve estados de tiempo regionales, previsión de cinco días, lluvia, nieve, granizo, vegetación, velocidad del tráfico, refugio y desgaste por exposición | Cultivos, acumulación de nieve, tormenta eléctrica, gestión del calor en interiores y reacciones individuales |
 | 22 | Calendario | Agenda, paso de días y eventos | Celebraciones con reglas y contenido específico |
 | 23 | Transporte | Una berlina propia y circulación ambiental | 50 modelos, propiedad, conducción, transporte público y rutas |
 | 24 | Dispositivos | Móvil, llamadas, mensajes con respuesta, red local ficticia, cámara, banca y ordenador para estudiar | Transporte, reservas y dispositivos interactivos con más servicios |
@@ -67,6 +67,6 @@ El comando `godot --headless --path game --script ../tests/content.gd` examina l
 | Recetas | 150 | 150 nombres únicos, 10 categorías, niveles, ingredientes, costes, tiempo, calidad y raciones. Las animaciones son compartidas |
 | Vehículos | 50 | Una berlina. Las pinturas comparten geometría |
 | Pistas musicales | 60 | 3 piezas cortas. Ventanas dura 21,57 s, Planos dura 18,64 s y Azotea dura 15,48 s |
-| Emisoras | 10 | Sin emisoras programadas |
+| Emisoras | 10 | Brisa reproduce los tres temas. Las diez emisoras temáticas configuradas aún no tienen repertorio y no se contabilizan |
 | Mascotas | Varias especies | 6 especies con modelos animados y simulación parcial. Peces y hámsteres se ven en la vivienda |
 | Animaciones e interacciones | Cientos | Falta el inventario de secuencias diferenciadas y verificadas. Los controles faciales se miden por separado |

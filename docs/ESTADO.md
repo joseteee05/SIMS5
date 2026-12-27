@@ -8,6 +8,12 @@ Se ha trabajado sobre la escena 3D en tiempo real. Hay materiales con textura de
 
 Quedan por mejorar la variedad arquitectónica, la luz indirecta, los interiores visibles a través del cristal, las superficies transparentes, los reflejos fuera del encuadre y los cambios de distancia de los modelos. La cámara puede atravesar edificios y vegetación. Los personajes requieren más detalle facial, pelo, ropa, expresiones, poses y animaciones de contacto. La calidad visual actual aún está lejos del objetivo de realismo.
 
+## Estaciones y tiempo local
+
+El calendario de cada mundo determina sus frentes de cuatro horas. La intensidad de las precipitaciones varía durante la transición. El cielo cambia por minutos y según la estación. El viento agita la copa de los árboles. La nieve aclara tejados y vegetación en invierno y el asfalto conserva humedad después de la lluvia. Los coches reducen la velocidad y encienden los faros cuando baja la visibilidad.
+
+La previsión se puede consultar desde el reloj y el teléfono. Los desplazamientos a pie bajo lluvia, nieve, calor extremo y granizo afectan al bienestar o a la energía. Los personajes autónomos pueden buscar refugio en lugar de pasear. Falta integrar los cultivos, la acumulación gradual de nieve, los pararrayos y el confort térmico de las viviendas.
+
 ## Vida dentro de la vivienda
 
 Los clics en el suelo permiten caminar por las habitaciones. Las rutas evitan obstáculos fijos. Diez tipos de mueble tienen plazas y posturas de uso. El sofá dispone de tres plazas y la cama de dos. Al compartir sofá los ocupantes pueden mirarse. El estudio en el portátil concede experiencia y, si hay matrícula, un crédito.

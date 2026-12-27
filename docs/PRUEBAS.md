@@ -1,5 +1,9 @@
 # Comprobaciones de la compilación interna
 
+## Tiempo y estaciones
+
+La prueba `tests/weather.gd` comprueba 7.056 franjas de cuatro horas. Cubre seis ciudades durante un año de cada duración admitida, nueve condiciones, secado, exposición, refugio, viaje y recuperación de la previsión. `tests/controls.gd` abre el pronóstico, consulta las seis ciudades sin avanzar el reloj y comprueba la desconexión del reflejo plano al bajar la calidad. El recorrido gráfico produjo siete capturas con OpenGL por software. Falta probar estos cambios en Windows con aceleración gráfica. El instalador bf8203e corresponde a la revisión anterior.
+
 ## Revisión bf8203e en Windows
 
 El [trabajo de Windows Server 2025 x64](https://github.com/joseteee05/SIMS5/actions/runs/52134461746) instaló la [revisión bf8203e](https://github.com/joseteee05/SIMS5/tree/bf8203e6131e16de11c314570a084848849cc69d) y comparó los archivos instalados. Las pruebas incluyeron el acceso de compatibilidad, la carga de las seis ciudades, la edición de rostro, el armario y el selector de radio. Se probaron también la cocina, las mascotas, el mobiliario y la cámara.

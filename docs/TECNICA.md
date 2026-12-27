@@ -86,6 +86,14 @@ Las cinco dimensiones de edición son pómulos, nariz, labios, mandíbula y ojos
 
 El generador de modelos añade 26 mechones de sección elíptica con extremos afinados al peinado largo. Su geometría sigue el hueso de la cabeza. No se simulan colisiones de cada mechón. Las caras comparten un atlas de textura para el color de la piel y los matices de mejillas y labios. La escena usa dispersión subsuperficial y el retrato del panel tiene una variante compatible con fondo transparente. El iris se calcula sobre la malla de cada ojo. La camiseta de punto tiene una paleta propia. Las capas de los escaparates simulan profundidad al moverse frente al cristal.
 
+## Ciclo solar, nubes y precipitación
+
+`climate.gd` calcula el tiempo de cada mundo a partir de la fecha y la duración de las estaciones sin alterar el generador de la población. La previsión, los viajes y la simulación comparten ese cálculo. `atmosphere.gd` controla el cielo, la iluminación y las partículas. El cielo combina una panorámica HDR con ruido continuo en otra capa. El movimiento de las nubes sigue el reloj de la simulación. La niebla volumétrica se limita al modo Forward+ en calidad alta durante la bruma o el crepúsculo.
+
+Con suelo mojado, la calidad alta activa una cámara reflejada respecto a un plano horizontal medio. No se incluyen las capas del suelo, el agua, la lluvia ni la interfaz. El tamaño se limita a media resolución y un máximo de 880 píxeles de ancho. Con cámara inmóvil la actualización se espacia a intervalos de 85 ms. El plano aproxima la diferencia de altura entre aceras y calzada. Los materiales usan humedad y rugosidad en los tres perfiles.
+
+Para repetir la serie, crea una carpeta vacía y ejecuta `BRISA_CAPTURE=/ruta/capturas godot --path game --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --script ../tools/weather.gd`.
+
 ## Biblioteca musical
 
 En el editor se leen los archivos del primer nivel de `musica/`. En exportación, el complemento `game/addons/original_music` comprueba el formato, descodifica cada candidato e incorpora los archivos válidos al paquete con la extensión interna `.track`. El perfil personal queda fuera del proceso de exportación. La opción **Actualizar** vuelve a leer el catálogo y comprueba duplicados por SHA-256. Una misma pieza puede pertenecer a varias listas, con una sola entrada en **Mis temas**.

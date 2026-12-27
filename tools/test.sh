@@ -20,6 +20,7 @@ check() {
 }
 check assets "Godot Engine" --import
 check simulation "SIM OK" --script ../tests/life.gd
+BRISA_TEST_PROFILE=isolated check weather "WEATHER_SIM_OK EXPOSURE_OK REFUGE_OK" --script ../tests/weather.gd
 check systems "NEEDS_OK" --script ../tests/systems.gd
 check kitchen "KITCHEN_OK" --script ../tests/kitchen.gd
 check preferences "PREFERENCES_OK" --script ../tests/preferences.gd

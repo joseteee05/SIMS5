@@ -15,6 +15,36 @@ func run():
 	current_scene=g
 	g.frozen=true
 	g.screen("")
+	g.ui.widgets.sky.pressed.emit()
+	assert(g.ui.page=="El tiempo")
+	var panel=g.ui.forecast_panel
+	var clock=g.sim.s.time
+	for world in 6:
+		panel.place_list.item_selected.emit(world)
+		assert(panel.world==world and panel.hours.size()==5 and panel.days.size()==5)
+		assert(panel.summary==g.sim.Climate.frame(world,clock,g.sim.s.length))
+		assert(g.sim.world()==0 and g.sim.s.time==clock)
+		for day in panel.days:
+			assert(day[2]<=day[1].temp and day[1].temp<=day[3])
+	g.screen("")
+	g.sim.s.time=13*60+40
+	g.update_sky()
+	g.weather_view(.12)
+	assert(g.storms.emitting and g.city.traffic<1.)
+	assert(is_instance_valid(g.atmosphere.reflection))
+	assert(g.atmosphere.reflection.cull_mask==1)
+	for material in g.atmosphere.surfaces: assert(material.get_shader_parameter("planar"))
+	g.preferences.change_quality(1,g)
+	g.weather_view(.1)
+	for material in g.atmosphere.surfaces: assert(not material.get_shader_parameter("planar"))
+	g.preferences.change_quality(2,g)
+	g.sim.s.time=54*240
+	g.update_sky()
+	g.sim.s.time=clock
+	g.update_sky()
+	g.weather_view(.1)
+	assert(not g.storms.emitting and g.city.traffic==1.)
+	print("FORECAST_UI_OK REFLECTIONS_OK")
 	key(g,KEY_R)
 	assert(g.ui.page=="Recetario")
 	key(g,KEY_ESCAPE)

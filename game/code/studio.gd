@@ -24,7 +24,7 @@ static func shape(k):
 		var recipe=SURFACES[k]
 		m=BoxMesh.new()
 		var surface=ShaderMaterial.new()
-		surface.shader=preload("res://art/pbr.gdshader")
+		surface.shader=preload("res://art/paving.gdshader") if k in ["asphalt","stone"] else preload("res://art/pbr.gdshader")
 		surface.set_shader_parameter("diffuse",load("res://art/surfaces/"+recipe[0]+"_diff_1k.jpg"))
 		surface.set_shader_parameter("normal_tex",load("res://art/surfaces/"+recipe[0]+"_nor_gl_1k.jpg"))
 		surface.set_shader_parameter("span",recipe[1])
@@ -33,7 +33,7 @@ static func shape(k):
 		shapes[k]=m
 		return m
 	match k:
-		"box","lit","glass","tower","pane": m=BoxMesh.new()
+		"box","stripe","lit","glass","tower","pane": m=BoxMesh.new()
 		"orb","bush":
 			m=SphereMesh.new()
 			m.radial_segments=12 if k=="orb" else 8
@@ -97,6 +97,7 @@ func flush():
 			mm.set_instance_transform(j,batches[k][j][0])
 			mm.set_instance_color(j,batches[k][j][1])
 		inst.multimesh=mm
+		if k in ["asphalt","stone","grass","snow","sand","stripe"]: inst.layers=2
 		if k=="pane": inst.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		parent.add_child(inst)
 	batches.clear()
