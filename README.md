@@ -6,7 +6,7 @@ El programa usa Godot 4.7.2 con Forward+. En Windows se solicita Direct3D 12 con
 
 En **Hogar → Ver vivienda**, pulsa sobre el suelo para caminar o elige una plaza en el sofá, una cama o el escritorio. Abre el recetario con **R** o selecciona **Hogar → Mascotas → Refugio** para adoptar. Consulta las [capturas recientes](docs/CAPTURAS.md) y la [guía de controles](docs/CONTROLES.md).
 
-El [registro del instalador 27428ca](docs/PRUEBAS.md#revisión-27428ca-en-windows) incluye los resultados de la instalación, el primer día de invierno en Pinewood, la prueba del armario, la lectura de música personal y la desinstalación en Windows. El ejecutable de prueba permanece en un borrador de acceso restringido.
+La [revisión 0b3c18e](docs/PRUEBAS.md#revisión-0b3c18e-en-windows) incorpora ajustes de vegetación, sombras y reflejos en las calles. [GitHub Actions](https://github.com/joseteee05/SIMS5/actions/runs/52246008253) comprobó la instalación, el recorrido de seis ciudades sin ventana y la desinstalación en Windows Server 2025 x64. El instalador de prueba está en un borrador de acceso restringido.
 
 Para probar una canción propia en el código actual, abre **Menú → Radio → Abrir carpeta**, copia el archivo OGG Vorbis, pulsa **Actualizar** y elige **Mis temas**. Los archivos personales permanecen en el equipo. Para proponer una canción que se incluya en el juego consulta la [guía de música](musica/README.md).
 

@@ -1,5 +1,16 @@
 # Comprobaciones de la compilación interna
 
+## Revisión 0b3c18e en Windows
+
+[GitHub Actions](https://github.com/joseteee05/SIMS5/actions/runs/52246008253) probó las mallas de la [revisión 0b3c18e](https://github.com/joseteee05/SIMS5/tree/0b3c18ec0e1f72f9aeb4a20388ffcf9cde365de3) y exportó el juego en Windows Server 2025 x64. El instalador de prueba permanece en un borrador de GitHub con acceso restringido.
+
+- Archivo sin firma digital `SIMS5_Setup_Windows_0b3c18e.exe` de 378,4 MiB
+- SHA-256 `1899cafe5b4ee09f73324635b42fd73070e281446d3654f4fc1ede2236ec528f`
+
+La instalación silenciosa coincidió con el ejecutable y los datos exportados. Se comprobó el destino del acceso de compatibilidad. El juego instalado superó las pruebas sin ventana de las seis ciudades, el hogar, el armario, el invierno, la cámara, la cocina, las mascotas y la radio. La desinstalación conservó la pista personal y el archivo de control de las partidas. Se verificaron la huella de la descarga y la integridad del instalador y el ZIP.
+
+Quedan pendientes la prueba gráfica en Direct3D 12 y Vulkan con una GPU de Windows, la escucha con salida de sonido física, las actualizaciones y las partidas largas. En Linux se ejecutó `bash tools/test.sh` con código 0.
+
 ## Geometría de la calle
 
 Se midió el segundo fotograma de Metropolis Bay a las 21:38 del día 1 con el mismo encuadre, lluvia, calidad alta y ventana de 960 × 540. Godot 4.7.2 registró las primitivas de la cámara principal y de la cámara reflejada. Los totales incluyen las sombras de las dos vistas. La referencia es la revisión `d881039`.
@@ -13,7 +24,7 @@ Se midió el segundo fotograma de Metropolis Bay a las 21:38 del día 1 con el m
 
 La geometría visible en ambas vistas disminuyó un 69,7 %. Al incluir las sombras, la reducción en esta toma llegó al 91,2 %. La tormenta deja la luz de la luna por debajo del umbral de las sombras direccionales. A mediodía vuelven a activarse. Los porcentajes miden primitivas de una escena concreta. La velocidad de fotogramas en Windows sigue sin medirse.
 
-La [comparativa](CAPTURAS.md#tormenta-en-metropolis-bay) procede de Linux con Mesa llvmpipe 25.0.7. En Vulkan se usó `GALLIVM_PERF=nopt` para reducir el trabajo del compilador de sombreadores por software. El ajuste solo se aplicó al ensayo. OpenGL terminó con código 0, con el aviso de que el controlador no admite cambiar la sincronización vertical. En la primera prueba Vulkan con `--disable-vsync` se guardó la imagen y se registró `SYNC_OK`, pero el proceso quedó esperando y se interrumpió con código 143.
+La [comparativa](CAPTURAS.md#tormenta-en-metropolis-bay) procede de Linux con Mesa llvmpipe 25.0.7. En Vulkan se usó `GALLIVM_PERF=nopt` para reducir el trabajo del compilador de sombreadores por software. El ajuste solo se aplicó al ensayo. OpenGL terminó con código 0, con el aviso de que el controlador no admite cambiar la sincronización vertical. En la primera prueba Vulkan con `--disable-vsync` se guardó la imagen y se registró `SYNC_OK`, pero el proceso quedó esperando y se interrumpió con código 143. Se repitió la escena con la sincronización vertical predeterminada. Se obtuvieron los mismos recuentos, pero el proceso siguió abierto tras `SYNC_OK` y alcanzó el límite de 310 segundos con código 124.
 
 Las hojas del árbol pequeño pasan de 46.545 a 10.228 y 4.985 triángulos con la distancia. En el árbol de las islas pasan de 39.221 a 7.582 y 2.966. La prueba `scenery.gd` encontró 50 grupos de flores en Metropolis Bay. También comprobó el cambio de visibilidad al entrar en una vivienda, los niveles de detalle y la desactivación de sombras en calidad baja.
 
