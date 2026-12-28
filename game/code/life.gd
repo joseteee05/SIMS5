@@ -1,4 +1,5 @@
 extends RefCounted
+const Nursery=preload("nursery.gd")
 const Family=preload("family.gd")
 const Age=preload("age.gd")
 const Climate=preload("climate.gd")
@@ -15,6 +16,7 @@ var s={}
 var road={}
 var notice=""
 var notices=[]
+signal nursery_changed(id)
 signal changed
 signal new_day
 signal relocated
@@ -133,7 +135,7 @@ func walk_preview(p,task,fraction):
 
 func queue(p,verb,to=null,duration=15,target=-1,skill=-1):
 	var path=PackedVector3Array()
-	if p.tasks.size()>=10: return false
+	if p.tasks.size()>=10 or Nursery.young(p): return false
 	var start=p.pos if p.tasks.is_empty() else p.tasks.back().end
 	if to!=null:
 		if not road.has(p.world): road[p.world]=Streets.new(p.world)
@@ -142,6 +144,7 @@ func queue(p,verb,to=null,duration=15,target=-1,skill=-1):
 	p.tasks.append({"verb":verb,"path":path,"end":finish,"left":duration,"other":target,"skill":skill})
 	return true
 func action(verb,other=-1):
+	if other>=0 and Nursery.young(s.people[other]): return false
 	var p=player()
 	if verb in ["Dormir","Descansar"] and s.homes[p.family].world==p.world:
 		if Use.home(self,p,verb): return true
@@ -209,6 +212,9 @@ func change_outfit(occasion):
 func finish(p,t):
 	var h=s.homes[p.family]
 	var verb=t.verb
+	if t.has("care_child"):
+		Nursery.finish(self,p,t)
+		return
 	if t.has("story"):
 		var q=s.people[t.other]
 		if Family.can_tell(self,p,q) and p.pos.distance_to(q.pos)<=1.85 and q.tasks and q.tasks[0].get("listening",false) and q.tasks[0].other==p.id:
@@ -300,6 +306,7 @@ func romance(p,q):
 func plan(p):
 	var h=s.homes[p.family]
 	if not s.autonomy and p.family==player().family: return
+	if Nursery.help(self,p): return
 	var low=p.needs.min()
 	var n=p.needs.find(low)
 	if low<34:
@@ -323,6 +330,7 @@ func plan(p):
 			queue(p,"Resguardarse",Atlas.doorstep(h.lot if h.world==p.world else destination(p,"food")),40)
 			return
 		var other=h.members[(day()+p.id+1)%h.members.size()]
+		if Nursery.young(s.people[other]): other=p.id
 		queue(p,"Conversar" if other!=p.id and p.trait==1 else "Pasear",Atlas.doorstep(lot)+Vector3((p.id%5-2)*0.5,0,0),15+p.id%35,other)
 func tick():
 	s.time+=1
@@ -333,14 +341,15 @@ func tick():
 			h.money-=16+h.members.size()*3+h.pets.size()*4
 			h.money+=h.rentals.size()*65
 		for p in s.people:
-			if p.alive and s.aging and p.birthday==day()%28:
+			if p.alive and s.aging and not Nursery.young(p) and p.birthday==day()%28:
 				p.age+=1
 				memory(p,"Cumpleaños · %d años"%p.age)
 				if p.world==world(): clothes_changed.emit(p.id)
 				if p.age==67:
 					p.job=-1
 					memory(p,"Jubilación")
-		new_day.emit()
+	Nursery.tick(self)
+	if s.time%1440==0: new_day.emit()
 	if s.time%60==0:
 		for h in s.homes:
 			Kitchen.expire(h,s.time)
@@ -355,7 +364,7 @@ func tick():
 		if s.holiday and s.time>=s.holiday.until:
 			return_trip()
 	for p in s.people:
-		if not p.alive: continue
+		if not p.alive or Nursery.young(p): continue
 		if s.time%10==0:
 			for n in 8:
 				soothe(p,n,-D.DECAY[n]*s.difficulty/6.0)
@@ -430,8 +439,17 @@ func travel(w,days,group):
 		if Taxi.current(s.people[i]).get("phase",-1)==Taxi.RIDING:
 			tell("Espera a que termine el trayecto en taxi")
 			return
+	var guest_lot=-1
+	if group and Nursery.areas(self,household().id):
+		guest_lot=Nursery.host(self,w)
+		if guest_lot<0:
+			tell("Falta espacio para la cuna en las viviendas de destino")
+			return
 	if not spend(125*people.size()+95*days): return
 	s.holiday={"until":s.time+1440*days,"back":{}}
+	if guest_lot>=0:
+		s.holiday.guest_lot=guest_lot
+		s.holiday.guest_family=household().id
 	for i in people:
 		var p=s.people[i]
 		s.holiday.back[i]=[p.world,p.pos]
@@ -453,6 +471,7 @@ func return_trip():
 	s.weather=condition(world())
 	relocated.emit()
 func switch_to(i):
+	if Nursery.young(s.people[i]): return
 	s.active=i
 	s.weather=condition(world())
 	relocated.emit()

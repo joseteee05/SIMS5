@@ -12,6 +12,12 @@ static func stage(p):
 	if p.age<67: return ADULT
 	return ELDER
 
+static func label(p):
+	if p.age==0:
+		var days=p.get("days_old",0)
+		return NAMES[stage(p)]+" · "+str(days)+(" día" if days==1 else " días")
+	return NAMES[stage(p)]+" · "+str(p.age)+(" año" if p.age==1 else " años")
+
 static func stature(age):
 	if age<6: return .43+.025*age
 	if age<13: return lerpf(.638,.849,(age-6.)/7.)

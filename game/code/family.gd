@@ -33,6 +33,12 @@ static func bond(p,q,value):
 	p.links[q.id]=value
 	q.links[p.id]=value
 
+static func inherited_value(p,key):
+	if p.has(key): return p[key]
+	if key not in FEATURES: return 0. if key=="freckles" else 1.
+	var index=FEATURES.find(key)
+	return .40*sin(p.id*2.351+index*4.29) if p.id>0 else [.19,-.21,.20,-.26,.27][index]
+
 static func inherit(p,a,b,seed_value):
 	var rng=RandomNumberGenerator.new()
 	rng.seed=seed_value
@@ -40,8 +46,7 @@ static func inherit(p,a,b,seed_value):
 		var parent=a if rng.randi_range(0,1)==1 else b
 		p[k]=Wardrobe.iris(parent) if k=="iris" else parent[k]
 	for k in FEATURES+["height","width","freckles"]:
-		var fallback=1. if k in ["height","width"] else 0.
-		p[k]=lerpf(a.get(k,fallback),b.get(k,fallback),rng.randf_range(.18,.82))
+		p[k]=lerpf(inherited_value(a,k),inherited_value(b,k),rng.randf_range(.18,.82))
 	p.parents=[a.id,b.id]
 
 # The García household lives in Casa Abril. The other parent lives in Casa
@@ -121,7 +126,7 @@ static func overlaps(occupied,point):
 	return false
 
 static func can_tell(sim,p,q):
-	return p.alive and q.alive and p.world==q.world and p.age>=18 and p.age>q.age and p.id in relatives(sim,q)
+	return p.alive and q.alive and q.age>=6 and p.world==q.world and p.age>=18 and p.age>q.age and p.id in relatives(sim,q)
 
 static func tell_story(sim,id):
 	var p=sim.player()

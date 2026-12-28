@@ -1,4 +1,6 @@
 extends Node3D
+const NurseryView=preload("nursery_view.gd")
+var nursery_views={}
 const Ground=preload("grounding.gd")
 const City=preload("city.gd")
 const Atlas=preload("atlas.gd")
@@ -61,6 +63,7 @@ func _ready():
 	sim.relocated.connect(reload_world)
 	sim.clothes_changed.connect(redress)
 	sim.new_day.connect(dawn)
+	sim.nursery_changed.connect(update_child)
 	sim.start()
 	add_child(ui)
 	ui.init(self)
@@ -69,6 +72,8 @@ func _ready():
 	if "--audio-check" in OS.get_cmdline_user_args():
 		await audio_check()
 	elif "--qa" in OS.get_cmdline_user_args(): run_qa()
+	if "--nursery" in OS.get_cmdline_user_args() and OS.get_environment("BRISA_CAPTURE")!="" and DisplayServer.get_name()!="headless":
+		await preload("nursery_photos.gd").run(self)
 	if "--generations" in OS.get_cmdline_user_args() and OS.get_environment("BRISA_CAPTURE")!="" and DisplayServer.get_name()!="headless":
 		await preload("generation_photos.gd").run(self)
 	if "--living" in OS.get_cmdline_user_args() and OS.get_environment("BRISA_CAPTURE")!="":
@@ -181,6 +186,7 @@ func reload_world():
 		remove_child(city)
 		city.queue_free()
 	room=null
+	nursery_views.clear()
 	companions.clear()
 	people.clear()
 	build_item=-1
@@ -201,15 +207,29 @@ func reload_world():
 		city.add_child(light)
 		streetlights.append(light)
 	for p in sim.s.people:
-		if p.world==sim.world() and p.alive: spawn(p)
+		if p.world==sim.world() and p.alive and not sim.Nursery.young(p): spawn(p)
 	refresh_pets()
 	sync_taxi()
 	var tasks=sim.player().tasks
 	if tasks and tasks.front().has("cook_lot"): tasks.front().resume=true
-	if tasks and tasks.front().has("furn"): tasks.front().reveal=true
+	if tasks and (tasks.front().has("furn") or tasks.front().has("care_child")): tasks.front().reveal=true
 	go_to_person()
 	update_sky(true)
 	screen("")
+func update_child(id):
+	var p=sim.s.people[id]
+	if nursery_views.has(id):
+		nursery_views[id].queue_free()
+		nursery_views.erase(id)
+	if p.world!=sim.world(): return
+	if not sim.Nursery.young(p):
+		if not people.has(id): spawn(p)
+		return
+	if not room or p.family!=sim.player().family or city.open_lot!=sim.Nursery.lot(sim,p): return
+	var model=NurseryView.new()
+	room.add_child(model)
+	model.setup(p)
+	nursery_views[id]=model
 func redress(id):
 	if not people.has(id): return
 	var old=people[id]
@@ -323,6 +343,10 @@ func see_pet(index):
 func go_to_person():
 	pet_camera=-1
 	var person=sim.player()
+	if NurseryView.ready(person):
+		person.tasks[0].reveal=true
+		NurseryView.reveal(self,person)
+		return
 	if Use.ready(person):
 		person.tasks[0].reveal=true
 		Use.frame(self,person)
@@ -388,8 +412,11 @@ func remodel():
 	city.add_child(room)
 	if not sim.s.furniture.has(room_key()): sim.s.furniture[room_key()]=[]
 	room.build(sim.world(),city.open_lot,sim.s.furniture[room_key()])
+	nursery_views.clear()
+	for id in sim.s.get("little_ones",[]): update_child(id)
 	room.camera_changed(cam.position)
 func outside():
+	nursery_views.clear()
 	pet_camera=-1
 	room.queue_free()
 	room=null
@@ -507,6 +534,11 @@ func click(pos):
 	if room:
 		var ray=room.global_basis.inverse()*cam.project_ray_normal(pos)
 		var origin=room.to_local(cam.project_ray_origin(pos))
+		for id in nursery_views:
+			var at=nursery_views[id].position
+			if AABB(at-Vector3(.485,0,.25),Vector3(.97,1.02,.5)).intersects_ray(origin,ray)!=null:
+				ui.show_child(id)
+				return
 		var selection=Use.hit(room.places,origin,ray)
 		if selection:
 			var entry=selection.entry
@@ -734,6 +766,7 @@ func advance_frame(dt):
 		city.motion(time)
 		reveal_kitchen(sim.player())
 		Use.frame(self,sim.player())
+		NurseryView.reveal(self,sim.player())
 	var beds={}
 	var studying={}
 	for id in people:
@@ -748,7 +781,11 @@ func advance_frame(dt):
 		var stepping=false
 		var task=p.tasks.front() if p.tasks else {}
 		var at_home=room and p.family==sim.player().family
-		if room and Use.ready(p) and p.tasks.front().furn.lot==city.open_lot and p.family==sim.player().family:
+		if at_home and task.get("walk_lot",-1)==city.open_lot and NurseryView.ready(p):
+			node.position=task.walk[-1]
+			node.rotation.y=task.facing
+			target=node.position
+		elif room and Use.ready(p) and p.tasks.front().furn.lot==city.open_lot and p.family==sim.player().family:
 			seat=p.tasks.front().furn
 			var restore=task.left<Use.SPANS[seat.pose]-4 or sim.s.speed==0
 			var approach=task.walk[-1] if task.has("walk") else seat.position
@@ -812,7 +849,9 @@ func advance_frame(dt):
 			node.animate(visual_time,walking or stepping,verb,seat,task.get("left",0),progress,metres)
 			if street: Ground.settle(node,city.sea)
 			else: node.contact_shade.hide()
-	if room: room.activity(beds,studying)
+	if room:
+		room.activity(beds,studying)
+		for model in nursery_views.values(): model.animate(self,minf(time,dt*2.))
 	update_pets(minf(time,dt*2))
 	if follow: focus=people[sim.s.active].position+Vector3.UP*1.19
 	view()

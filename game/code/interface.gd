@@ -10,6 +10,7 @@ var forecast_panel
 var radio_panel
 var speaker
 var kitchen_panel
+var nursery_panel
 const Taxi=preload("taxi.gd")
 const sections=["Foto","Ficha","Teléfono","Mensajes","Banco","Redes","Guardar","Cargar","Mundos","Portada","Menú","Radio","El tiempo","Hogar","Armario","Acciones","Mapa","Solar","Personaje","Profesión","Universidad","Habilidades","Contactos","Contacto","Negocios","Mascotas","Viajes","Agenda","Diario","Construir","Ajustes","Créditos"]
 var page=""
@@ -29,6 +30,7 @@ var slot_id
 var dresser
 var family_filter=0
 var tree_id= -1
+var child_id= -1
 func init(game):
 	g=game
 	l=g.sim
@@ -242,6 +244,9 @@ func hint(title):
 	var label=text_in(pane,title,16,MID)
 	label.custom_minimum_size.x=355
 	label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+func show_child(id):
+	child_id=id
+	g.screen("Cuidados")
 func family_tree(id):
 	tree_id=id
 	g.screen("Familia")
@@ -264,6 +269,7 @@ func show_screen(id):
 	forecast_panel=null
 	radio_panel=null
 	kitchen_panel=null
+	nursery_panel=null
 	if page=="":
 		hud_init()
 		return
@@ -354,10 +360,13 @@ func show_screen(id):
 		"Hogar":
 			hint("Familia "+h.surname+"   ·   "+str(h.money)+" €")
 			cmd("Árbol familiar",family_tree.bind(p.id))
+			go("Crianza")
 			if l.s.has("greenvale_family") and p.world==0 and l.s.people[l.s.greenvale_family].family!=p.family:
 				cmd("Conocer a los García",family_tree.bind(l.s.greenvale_family))
 			cmd("Ver vivienda",g.inside.bind(h.lot))
-			for i in h.members: cmd(l.s.people[i].name+"   ·   "+str(l.s.people[i].age)+" años",l.switch_to.bind(i))
+			for i in h.members:
+				var person=l.s.people[i]
+				cmd(person.name+"   ·   "+(l.Age.label(person) if person.age<6 else str(person.age)+" años"),show_child.bind(i) if person.age<6 else l.switch_to.bind(i))
 			cmd("Recetario y despensa",recipes)
 			if h.world==p.world:
 				cmd("Estudiar en el escritorio",func():
@@ -431,6 +440,9 @@ func show_screen(id):
 				var track=meter(skill,116,11)
 				fill_bar(track,100 if level>=10 else p.skills.get(i,0)%100)
 				track.get_theme_stylebox("fill").bg_color=Color(MINT)
+		"Crianza","Cuidados","Ampliar familia":
+			nursery_panel=preload("nursery_panel.gd").new()
+			nursery_panel.build(self,id)
 		"Contactos":
 			for q in l.s.people:
 				if q.id!=p.id and (q.world==p.world or p.links.has(q.id)):
@@ -439,6 +451,11 @@ func show_screen(id):
 			var q=l.s.people[other]
 			hint("%s   ·   Afinidad %d"%[q.name,p.links.get(q.id,0)])
 			cmd("Árbol familiar",family_tree.bind(other))
+			if l.Nursery.young(q):
+				hint(l.Age.label(q))
+				if q.family==p.family: cmd("Ver cuidados",show_child.bind(q.id))
+				else: hint("Los cuidados se gestionan desde su hogar.")
+				return
 			if l.Family.can_tell(l,p,q): cmd("Contar una historia",story.bind(other))
 			cmd("Llamar",executed.bind("Llamar",other))
 			cmd("Enviar mensaje",chat_with.bind(other))
@@ -805,7 +822,7 @@ func mobile_page(id,p,h):
 			separator(pane)
 			hint("Iniciar conversación")
 			for q in l.s.people:
-				if q.id!=p.id and q.alive and q.id not in known and (q.world==p.world or p.links.has(q.id)):
+				if q.age>=6 and q.id!=p.id and q.alive and q.id not in known and (q.world==p.world or p.links.has(q.id)):
 					cmd(q.name,chat_with.bind(q.id))
 		"Chat":
 			hint("Conversación con "+l.s.people[other].name)

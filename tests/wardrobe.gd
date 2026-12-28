@@ -37,6 +37,16 @@ func run():
 		d.cut=5
 		d.shoe=4
 		a.dress(d)
+		var braid=a.rig.get_node("Cut5")
+		var locks=braid.mesh.surface_get_arrays(0)
+		var weights=locks[Mesh.ARRAY_WEIGHTS]
+		var draped=0
+		for j in locks[0].size():
+			if weights[j*4+1]<.7: continue
+			assert(braid.skin.get_bind_name(locks[Mesh.ARRAY_BONES][j*4+1])=="spine_03")
+			assert(absf(weights[j*4]+weights[j*4+1]-1.)<.001)
+			draped+=1
+		assert(draped>30)
 		var parts=a.rig.find_children("*","MeshInstance3D",true,false)
 		assert(parts.size()==4 and a.rig.get_bone_count()==53)
 		assert(a.rig.has_node("Cut5") and a.rig.has_node("Foot4") and a.rig.has_node("Suit"+str(d.suit)))

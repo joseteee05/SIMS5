@@ -2,6 +2,18 @@
 
 Imágenes reales de desarrollo tomadas durante las pruebas. Las de Godot en Linux miden 1440 × 810, salvo las comparaciones de renderizado a 960 × 540. Las series de Windows de las revisiones `dc5655c`, `9e9aeab` y `0bfea17` miden 1280 × 720.
 
+## Crianza en Greenvale
+
+Clara y Sol en Casa Abril. Las siete imágenes salen del juego de Windows x64 instalado con NSIS y ejecutado bajo Wine en modo Compatibilidad, a 1280 × 720. Para reproducirlas, [el recorrido de prueba](TECNICA.md#embarazo-y-crianza) adelanta el tiempo entre etapas, coloca la cámara y oculta los controles salvo en las dos pantallas de gestión.
+
+[![Clara acuna a Sol en Casa Abril](capturas/125-Acunar.png)](capturas/125-Acunar.png)
+
+| [Tercer trimestre](capturas/122b-Embarazo.png) | [La cuna](capturas/123-Cuna.png) | [En brazos](capturas/124-Brazos.png) |
+| --- | --- | --- |
+| ![Clara en Greenvale](capturas/122b-Embarazo.png) | ![Sol bajo el móvil de flores](capturas/123-Cuna.png) | ![Clara junto a la cuna](capturas/124-Brazos.png) |
+| [Cuidados](capturas/126-Cuidados.png) | [Primeros pasos](capturas/127-Pasos.png) | [Árbol familiar](capturas/128-Rama.png) |
+| ![Necesidades y acciones de crianza](capturas/126-Cuidados.png) | ![Sol practica los pasos con ayuda de Clara](capturas/127-Pasos.png) | ![Sol, sus hermanas, sus padres y su abuela](capturas/128-Rama.png) |
+
 ## Tres generaciones en Greenvale
 
 Las cuatro imágenes proceden del ejecutable de Windows x64 instalado con NSIS y ejecutado bajo Wine en modo Compatibilidad, a 1280 × 720. La prueba de captura coloca la cámara y oculta los controles en las tres tomas de calle. En la última se ve el recuerdo que guarda Inés después de contarle una historia a Lara.

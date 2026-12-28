@@ -73,6 +73,9 @@ func dress(who,allow_scatter=true):
 	figure=model
 	rig=model.find_children("*","Skeleton3D",true,false)[0]
 	Wardrobe.mount(rig,who,templates)
+	if who.get("trimester",0)>0:
+		var suit=rig.get_node("Suit"+str(Wardrobe.suit(who)))
+		suit.mesh=preload("maternity.gd").fit(suit.mesh,who.style,who.trimester)
 	gait=clampi(who.get("gait",0),0,2)
 	Age.adapt_rig(self,who)
 	stride_cycle.prepare(self,Wardrobe.shoe(who))

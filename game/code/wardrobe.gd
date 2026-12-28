@@ -72,6 +72,32 @@ static func for_season(p,active,season):
 	dressed.shoe=2
 	return dressed
 
+# Long tips used to rotate rigidly with the skull. Transfer the lower
+# strands progressively onto the upper back, once per cached haircut.
+static func drape(piece,rig):
+	var spine=-1
+	for i in piece.skin.get_bind_count():
+		if piece.skin.get_bind_name(i)=="spine_03": spine=i
+	if spine<0: return piece.mesh
+	var base=rig.get_bone_global_rest(rig.find_bone("head")).origin.y
+	var fitted=ArrayMesh.new()
+	for i in piece.mesh.get_surface_count():
+		var a=piece.mesh.surface_get_arrays(i)
+		var points=a[Mesh.ARRAY_VERTEX]
+		var weights=a[Mesh.ARRAY_WEIGHTS]
+		var bones=a[Mesh.ARRAY_BONES]
+		for k in points.size():
+			var blend=.89*smoothstep(.04,.31,base-points[k].y)
+			if blend==0. or weights[k*4]<.999: continue
+			bones[k*4+1]=spine
+			weights[k*4]=1.-blend
+			weights[k*4+1]=blend
+		a[Mesh.ARRAY_WEIGHTS]=weights
+		a[Mesh.ARRAY_BONES]=bones
+		fitted.add_surface_from_arrays(piece.mesh.surface_get_primitive_type(i),a)
+		fitted.surface_set_material(i,piece.mesh.surface_get_material(i))
+	return fitted
+
 # Only the three selected meshes enter the scene. Bind them to the same skeleton as the face.
 static func mount(rig,p,cache):
 	var key="closet_"+("female" if p.style%2 else "male")
@@ -79,7 +105,7 @@ static func mount(rig,p,cache):
 		var source=load("res://art/people/"+key+".gltf").instantiate()
 		var items={}
 		for part in source.find_children("*","MeshInstance3D",true,false):
-			items[String(part.name)]=part.mesh
+			items[String(part.name)]=drape(part,rig) if part.name in ["Cut1","Cut5","Cut6"] else part.mesh
 		cache[key]=items
 		source.free()
 	var head=rig.find_children("*","MeshInstance3D",true,false)[0]

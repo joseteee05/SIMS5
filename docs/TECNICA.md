@@ -100,9 +100,21 @@ Get-ChildItem -Path $env:BRISA_CAPTURE -Filter *.png
 Remove-Item Env:BRISA_CAPTURE
 ```
 
+## Embarazo y crianza
+
+`nursery.gd` lleva las solicitudes de embarazo por hogar en `expected`. El estado conserva nombre, progenitores, semilla, ubicación de la cuna y minuto previsto para el nacimiento. `maternity.gd` adapta la ropa y la geometría visible del torso en coordenadas de reposo sobre una copia de la malla. El ajuste conserva los huesos y sus pesos y se retira al nacer el bebé.
+
+Al llegar por nacimiento o adopción, el menor recibe el siguiente identificador en `people`. Su hogar incorpora el identificador a `members`. Las partidas anteriores pueden omitir tanto `expected` como `little_ones`. Los cumpleaños ordinarios excluyen a los menores registrados en `little_ones`. Estos acumulan minutos de crecimiento solo con el envejecimiento activo. A los seis años salen de la lista, reciben una fecha de cumpleaños ordinaria y pasan al sistema de actores de la calle.
+
+`infant.gd` modela la cabeza con una superficie deformada por los rasgos del rostro y articula brazos y piernas. `nursery_view.gd` crea la cuna, el móvil, el biberón y la zona de juego. El brazo del móvil gira para dejar paso al bebé. La animación de acunar interpola entre el colchón y los brazos del adulto. El biberón se ancla a la boca del bebé. La animación de primeros pasos se limita a la alfombra.
+
+El cuidador usa la ruta de calle hasta la vivienda y la cuadrícula interior de `domestic.gd`. Su primera tarea reserva al menor hasta terminar o cancelar. El campo `care_child` guarda su identificador y es independiente del índice de actividad `care` que usan las mascotas. Los cambios de necesidades, afinidad y recuerdos se aplican al finalizar. Los viajes de grupo reservan una ubicación compatible en una de las viviendas del destino. La partida conserva el domicilio original.
+
+Para reproducir la serie de crianza, en el comando de capturas anterior cambia `--generations` por `--nursery`. El guion de prueba de `nursery_photos.gd` adelanta el reloj a los hitos de la partida, elige el encuadre y utiliza la simulación para resolver el nacimiento, el cuidado y los cambios de etapa.
+
 ## Materiales del personaje y escaparates
 
-El generador de modelos añade 26 mechones de sección elíptica con extremos afinados al peinado largo. Su geometría sigue el hueso de la cabeza. No se simulan colisiones de cada mechón. Las caras comparten un atlas de textura para el color de la piel y los matices de mejillas y labios. La escena usa dispersión subsuperficial y el retrato del panel tiene una variante compatible con fondo transparente. El iris se calcula sobre la malla de cada ojo. La camiseta de punto tiene una paleta propia. Las capas de los escaparates simulan profundidad al moverse frente al cristal.
+El generador de modelos añade 26 mechones de sección elíptica con extremos afinados al peinado largo. Al cargar el armario, las raíces siguen la cabeza y las puntas largas reparten su peso entre la cabeza y la espalda. El ajuste también se aplica a la trenza y a la coleta. No se simulan colisiones de cada mechón. Las caras comparten un atlas de textura para el color de la piel y los matices de mejillas y labios. La escena usa dispersión subsuperficial y el retrato del panel tiene una variante compatible con fondo transparente. El iris se calcula sobre la malla de cada ojo. La camiseta de punto tiene una paleta propia. Las capas de los escaparates simulan profundidad al moverse frente al cristal.
 
 La chaqueta se adapta a los dos esqueletos base mediante `tools/dress.py`. La bufanda de `scarf.gd` se genera con dos vueltas de tejido y se ancla a la parte superior de la columna. Sigue los huesos del torso sin simular la colisión del tejido con el pelo.
 

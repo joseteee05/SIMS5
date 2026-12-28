@@ -25,10 +25,18 @@ func _ready():
 		light.light_color=Color(info[2])
 		add_child(light)
 func headshot(p):
-	var face=[p.id,p.style,p.skin,p.shirt,p.hair,p.width,p.height,p.age,Actor.Wardrobe.cut(p),Actor.Wardrobe.iris(p),Actor.Wardrobe.suit(p),p.get("freckles",0.)]+Actor.FEATURES.map(func(key): return p.get(key,0))
+	var face=[p.id,p.style,p.skin,p.shirt,p.hair,p.width,p.height,p.age,Actor.Age.stage(p),Actor.Wardrobe.cut(p),Actor.Wardrobe.iris(p),Actor.Wardrobe.suit(p),p.get("freckles",0.)]+Actor.FEATURES.map(func(key): return p.get(key,0))
 	if identity!=face:
 		identity=face
 		if model: model.queue_free()
+		if p.age<6:
+			model=preload("infant.gd").new()
+			add_child(model)
+			model.dress(p,true)
+			model.rotation.y=.19
+			lens.position=Vector3(0,.176,.579)*model.tall
+			render_target_update_mode=SubViewport.UPDATE_ONCE
+			return get_texture()
 		model=Actor.new()
 		add_child(model)
 		model.dress(p,false)

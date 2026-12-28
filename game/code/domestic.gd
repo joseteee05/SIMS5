@@ -100,7 +100,11 @@ static func navigation(sim,p,lot):
 	var places=FIXED.duplicate() if kind=="home" else []
 	for row in BASE.get(kind,[]): places.append([row[0],Vector3(row[1],.18,row[2]),0.,false])
 	for e in sim.s.furniture.get("%s/%s"%[p.world,lot],[]): places.append([e.kind,e.pos,e.turn,true])
-	return Walk.new(lot,places)
+	var nav=Walk.new(lot,places)
+	var h=sim.s.homes[p.family]
+	if lot==sim.Nursery.lot(sim,p):
+		for spot in sim.Nursery.areas(sim,h.id): nav.block(sim.Nursery.bounds(spot).grow(Walk.CLEARANCE))
+	return nav
 
 static func start_cell(nav,p,lot):
 	if p.tasks:
@@ -115,6 +119,10 @@ static func start_cell(nav,p,lot):
 static func blocks_route(sim,lot,entry):
 	if Catalog.ITEMS[entry.kind][9] in ["textil","techo","pared"] or entry.pos.y>.20: return false
 	var area=Walk.obstacle(entry.kind,entry.pos,entry.turn)
+	var h=sim.household()
+	if lot==sim.Nursery.lot(sim,sim.player()):
+		for spot in sim.Nursery.areas(sim,h.id):
+			if area.intersects(sim.Nursery.bounds(spot)) or area.has_point(Vector2(spot.x,spot.z-.6)): return true
 	var transform=Transform3D(Basis(Vector3.UP,PI if Atlas.face(lot)<0 else 0.),Atlas.center(lot)).inverse()
 	for id in sim.household().members:
 		var person=sim.s.people[id]

@@ -14,7 +14,7 @@ static func exchange(l,other,body):
 	var line=body.strip_edges().left(160)
 	if line.is_empty() or other<0 or other>=l.s.people.size() or other==p.id: return false
 	var q=l.s.people[other]
-	if not q.alive or (q.world!=p.world and not p.links.has(other)): return false
+	if q.age<6 or not q.alive or (q.world!=p.world and not p.links.has(other)): return false
 	for who in [p,q]:
 		if not who.has("messages"): who.messages=[]
 	store_message(p,q,line,l.s.time)

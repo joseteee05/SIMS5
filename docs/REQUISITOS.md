@@ -4,18 +4,18 @@ Cada fila resume un apartado del encargo. El criterio pendiente es una condició
 
 ## Avance estimado
 
-**Alrededor del 20 % hacia la versión 1.0.** La revisión de los 43 apartados suma 870 puntos de 4.300 posibles (20,2 %). Ningún apartado ha superado todavía todas sus condiciones de cierre.
+**Alrededor del 21 % hacia la versión 1.0.** La revisión de los 43 apartados suma 895 puntos de 4.300 posibles (20,8 %). Ningún apartado ha superado todavía todas sus condiciones de cierre.
 
-La fase 1 sigue abierta. El apartado 7 pasa de 10 a 25 por las cuatro transiciones de edad verificadas desde la etapa infantil hasta la vejez, con cambios en el aspecto y la marcha. El árbol de los García y la herencia de rasgos de Ada y Lara son parciales. La estimación deja fuera los nacimientos, las tres primeras etapas y la sucesión hasta que se puedan jugar. [Pruebas de Greenvale](PRUEBAS.md#tres-generaciones-en-greenvale).
+La fase 1 sigue abierta. El apartado 7 pasa de 25 a 50 por la combinación de embarazo, nacimiento, adopción, cuidados, crecimiento, cumpleaños y jubilación. Se han probado transiciones de edad y recorridos familiares. Sigue pendiente completar una partida desde el nacimiento hasta la transmisión de la vivienda al heredero. Los ajustes por trimestre y el crecimiento de un modelo compartido quedan fuera del recuento de prendas y personajes adicionales. [Pruebas de crianza](PRUEBAS.md#crianza-en-greenvale).
 
-Cada apartado pesa lo mismo. La puntuación refleja una valoración del alcance funcional. Las horas restantes y el nivel de realismo visual pueden evolucionar a otro ritmo. La tabla de inventario recoge por separado las cantidades observables en el juego.
+Cada apartado pesa lo mismo. La puntuación refleja una valoración del alcance funcional. Las horas restantes y el nivel de realismo visual pueden evolucionar a otro ritmo. La tabla de inventario recoge por separado las cantidades observables en el juego. Desde la raíz del proyecto, `python3 tools/comprobar_avance.py` verifica la numeración, las puntuaciones permitidas, el reparto de apartados y la suma.
 
 | Puntos | Criterio de revisión | Apartados |
 | ---: | --- | ---: |
 | 0 | Falta una implementación específica o la entrega solicitada | 3 |
 | 10 | Existen componentes iniciales, datos o un recorrido muy limitado | 17 |
-| 25 | Funciona un recorrido principal y faltan sistemas o actividades importantes | 18 |
-| 50 | Funcionan varias partes principales y se han probado en conjunto | 5 |
+| 25 | Funciona un recorrido principal y faltan sistemas o actividades importantes | 17 |
+| 50 | Funcionan varias partes principales y se han probado en conjunto | 6 |
 | 75 | Alcance y cantidades cubiertos, pendiente la validación final | 0 |
 | 100 | Todos los requisitos del apartado verificados en la versión de destino | 0 |
 
@@ -28,12 +28,12 @@ Cada apartado pesa lo mismo. La puntuación refleja una valoración del alcance 
 | 3 | 25 | Motor | Forward+, materiales con normales, sombras, cristales, reflejos de la calle en charcos, cielo por capas, nubes en movimiento, ciclo solar, vegetación, agua y fotografía | Iluminación global, mayor naturalidad facial, verificación de niebla volumétrica en GPU y validación de resoluciones en GPU |
 | 4 | 25 | Mundo abierto | Rutas peatonales, simulación común y recorridos interiores por clic con obstáculos fijos | Transporte, acceso continuo y esquiva entre peatones |
 | 5 | 10 | Seis mundos | 6 escenas generadas con 30 agrupaciones y 120 solares | Trazado, servicios y equipamientos distintivos de cada barrio |
-| 6 | 25 | Personajes | Cinco rasgos faciales, cuatro expresiones, altura, complexión, pecas, ocho iris, diez peinados, tres marchas, armario por ocasión y mezcla de rasgos de los padres en dos hijas de Greenvale | Modelado corporal por zonas, genética en cada nacimiento, preferencias, voces y combinación por prenda |
-| 7 | 25 | Etapas | Cumpleaños, jubilación y envejecimiento opcional. Proporciones, rostro, postura y paso por edad comprobados en cinco etapas | Modelos y actividades de las ocho etapas, embarazo, parto, adopción, muerte, funeral y sucesión |
+| 6 | 25 | Personajes | Cinco rasgos faciales, cuatro expresiones, altura, complexión, pecas, ocho iris, diez peinados, tres marchas, armario por ocasión y mezcla de rasgos de los progenitores en los nacimientos | Modelado corporal por zonas, preferencias, voces y combinación por prenda |
+| 7 | 50 | Etapas | Embarazo por trimestres, nacimiento, adopción, cuna, primeros pasos y palabras, crecimiento, cumpleaños, jubilación y envejecimiento opcional | Representar el parto, ampliar las actividades y responsabilidades por edad, muerte, funeral y sucesión |
 | 8 | 25 | Inteligencia artificial | Autonomía, necesidades, horarios y cola | Planificación a largo plazo, decisiones por personalidad y consecuencias |
 | 9 | 50 | Necesidades | 8 indicadores y acciones de recuperación probadas | Probar las respuestas por edad, situación y dificultad en sesiones largas |
 | 10 | 10 | Personalidad y recuerdos | Rasgos, estados de ánimo y diario | Aspiraciones, temores, memoria de eventos y efectos sobre las decisiones |
-| 11 | 25 | Relaciones y familias | Hogares, contactos, matrimonio, divorcio, árbol interactivo, parentesco entre casas y relato compartido por tres generaciones en Greenvale | Mantener el árbol durante nacimientos y fallecimientos. Visitas, reuniones y consecuencias duraderas |
+| 11 | 25 | Relaciones y familias | Hogares, contactos, matrimonio, divorcio, árbol con nacimientos y adopciones, parentesco entre casas y relatos familiares | Mantener el árbol tras los fallecimientos. Visitas, reuniones y consecuencias duraderas |
 | 12 | 10 | Construcción | Cuadrícula, ajuste fino, rotación, previsualización, ocupación básica, deshacer y rehacer | Parcelas, plantas, estancias, escaleras, tejados, terreno, planos y validación de tránsito |
 | 13 | 10 | Compra y decoración | 48 entradas con descripciones, precios, búsqueda y filtros. Diez con poses y reserva de plazas | Catálogo de 1.000 objetos con acabados, categorías, funciones y animaciones |
 | 14 | 25 | Negocios | 20 tipos comparten una simulación de caja, stock, plantilla y demanda | Actividad y atención al cliente diferenciadas por negocio |

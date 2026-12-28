@@ -1,0 +1,83 @@
+extends RefCounted
+
+const Nursery=preload("nursery.gd")
+const Age=preload("age.gd")
+const View=preload("nursery_view.gd")
+var ui
+var sim
+var field
+
+func request(adopt):
+	if Nursery.request(sim,field.text,adopt):
+		if adopt: ui.show_child(sim.s.people.back().id)
+		else: ui.g.screen("Crianza")
+
+func choose(id,verb):
+	if Nursery.care(sim,sim.player(),id,verb):
+		ui.g.screen("")
+		ui.g.go_to_person()
+
+func build(screen,page):
+	ui=screen
+	sim=ui.l
+	var p=sim.player()
+	var h=sim.household()
+	var order=sim.s.get("expected",{}).get(h.id,{})
+	if page=="Ampliar familia":
+		ui.hint("El apellido del hogar es "+h.surname+".")
+		field=ui.input_field("","Nombre del bebé")
+		field.max_length=20
+		var q=Nursery.partner(sim,p)
+		if q:
+			ui.hint("Progenitores · "+p.name+" y "+q.name)
+			if p.age<67 and q.world==p.world:
+				ui.hint("El embarazo dura tres días de juego. El bebé heredará rasgos de ambos.")
+				ui.cmd("Iniciar embarazo",request.bind(false))
+		else:
+			ui.hint("Para iniciar un embarazo hace falta una pareja adulta en tu ciudad.")
+		ui.hint("La adopción incorpora hoy al hogar a un recién nacido con rasgos propios.")
+		ui.cmd("Adoptar",request.bind(true))
+		ui.go("Crianza")
+		return
+	if page=="Crianza":
+		if order:
+			var left=order.due-sim.s.time
+			ui.text_in(ui.pane,"En camino",22,ui.MINT)
+			ui.hint(order.name+" · Embarazo de "+sim.s.people[order.parents[0]].name)
+			ui.fill_bar(ui.meter(ui.pane,348),100.*(1.-float(left)/Nursery.TERM))
+			ui.hint("Trimestre %d de 3   ·   Faltan %d h y %d min"%[1+(Nursery.TERM-left)/1440,left/60,left%60])
+		elif p.age>=18 and h.world==p.world:
+			ui.go("Ampliar familia")
+		else: ui.hint("Elige a un adulto que esté en su ciudad de residencia para ampliar la familia.")
+		for id in h.members:
+			var child=sim.s.people[id]
+			if not Nursery.young(child): continue
+			ui.separator(ui.pane)
+			ui.cmd(child.name,ui.show_child.bind(id))
+			ui.hint(Age.label(child)+"   ·   "+sim.mood(child))
+		ui.cmd("Árbol familiar",ui.family_tree.bind(p.id))
+		ui.go("Hogar")
+		return
+	var child=sim.s.people[ui.child_id]
+	ui.text_in(ui.pane,child.name,23,ui.INK)
+	ui.hint(Age.label(child)+("   ·   Adoptado" if child.adopted else ""))
+	if p.world!=child.world or Nursery.lot(sim,p)<0:
+		ui.hint("Vuelve a tu ciudad para ver los cuidados.")
+		ui.go("Crianza")
+		return
+	ui.cmd("Ver en casa",View.focus_child.bind(ui.g,child.id,true))
+	for need in [["Alimentación",0],["Energía",1],["Higiene",2],["Afecto",5]]:
+		var line=ui.container(ui.pane,true,8)
+		ui.text_in(line,need[0],16,ui.INK,121)
+		ui.fill_bar(ui.meter(line,157,9),child.needs[need[1]])
+		ui.text_in(line,str(roundi(child.needs[need[1]]))+" %",15,ui.MID,55)
+	if child.age:
+		ui.hint("Palabras · %d de %d     Paseos · %d"%[mini(child.words,Nursery.WORDS.size()),Nursery.WORDS.size(),child.steps])
+	var carer=Nursery.caregiver(sim,child.id)
+	if carer: ui.hint(carer.name+" · "+carer.tasks.front().verb)
+	elif p.age<18: ui.hint("Elige a un adulto del hogar para atenderle.")
+	elif p.tasks: ui.hint("Termina o cancela la acción en curso para atenderle.")
+	else:
+		for verb in Nursery.options(child): ui.cmd(verb,choose.bind(child.id,verb))
+	ui.cmd("Árbol familiar",ui.family_tree.bind(child.id))
+	ui.go("Crianza")

@@ -2,6 +2,10 @@
 
 ## Desarrollo interno · sin publicar
 
+- El hogar puede recibir a un bebé por nacimiento o por adopción. El embarazo dura tres días y la ropa se adapta en cada trimestre. El árbol familiar y los diarios registran la llegada.
+- Los adultos pueden dar el biberón, acunar, cambiar el pañal, jugar al cucú y acompañar los primeros pasos y palabras. Los cuidados se guardan en la cola de acciones y se pueden cancelar.
+- La cuna y la zona de juego se reservan en la vivienda. El viaje familiar busca un lugar accesible para los menores en el destino.
+
 - Greenvale estrena una familia con tres generaciones en dos domicilios. El árbol conecta retratos y permite elegir un personaje, consultar su diario y contar historias a los descendientes.
 - Los personajes adaptan su altura, proporciones, expresión y postura a la edad. Al contar una historia miran a su interlocutor y acompañan el relato con gestos.
 - Los pasos siguen la distancia recorrida. Las rodillas se flexionan y las sombras bajo los zapatos se atenúan al levantar el pie. Al cancelar un paseo en la calle se conserva el avance visible.

@@ -17,6 +17,23 @@
 
 El relato terminado suma hasta ocho puntos de afinidad, deja un recuerdo en ambos diarios y concede tres horas de inspiración. Puedes guardar durante la conversación. Si cancelas el relato en **Acciones**, las dos quedan libres y el recuerdo queda sin registrar.
 
+## Ampliar la familia y cuidar a un bebé
+
+1. En una partida nueva de **Greenvale**, abre **Hogar → Conocer a los García → Clara García → Controlar personaje**. Clara y Leo ya son pareja y viven en casas distintas.
+2. En **Hogar → Crianza → Ampliar familia**, escribe el nombre de pila. El apellido será el del hogar activo. Pulsa **Iniciar embarazo** para esperar tres días de juego o **Adoptar** para recibir al bebé en el momento. La adopción también funciona con un solo progenitor.
+3. Vuelve al juego para que avance el tiempo. En **Crianza** puedes consultar el trimestre y el tiempo que falta. Las ventanas de gestión pausan el reloj. El embarazo requiere una pareja adulta en la misma ciudad. Quien lo inicia debe tener entre 18 y 66 años.
+4. Después de la llegada, abre **Hogar → Crianza** y pulsa el nombre del bebé. **Ver en casa** centra la cámara sobre la cuna. Dentro de la vivienda puedes pulsar directamente sobre ella. También puedes abrir **Ver cuidados** en el retrato del árbol.
+5. Elige a un adulto del hogar con la cola de acciones vacía y selecciona un cuidado. Espera a que llegue hasta el bebé. Si guardas la partida durante la acción, podrás retomarla al cargar. Cancelar antes del final deja el cuidado pendiente.
+
+| Edad | Actividades |
+| --- | --- |
+| Primeros tres días | Dar el biberón, acunar o cambiar el pañal |
+| Desde el tercer día hasta el primer cumpleaños | También se puede jugar al cucú. La primera carcajada queda en los diarios. |
+| De uno a cinco años | Practicar los pasos, enseñar palabras, dar la merienda, ayudar a asearse o preparar la siesta |
+| Desde los seis años | Se puede controlar directamente al personaje desde **Hogar** y explorar la ciudad. |
+
+Un año de vida dura 28 días de juego. Desactivar el envejecimiento detiene el crecimiento. El embarazo y las necesidades siguen su curso. Con la autonomía activa, un adulto disponible puede ocuparse de una necesidad baja. Para colocar una cuna hace falta dejar sitio para el mueble y para llegar a él desde la entrada.
+
 ## Pedir un taxi
 
 En una partida nueva de **Metropolis Bay**, abre **Mapa → Casa Azul → Pedir taxi**. También puedes pulsar una fachada. La opción de taxi aparece para destinos alejados e indica el precio. Pulsa **F** para seguir al personaje.

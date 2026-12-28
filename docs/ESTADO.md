@@ -6,7 +6,9 @@ La versión 1.0 está pendiente. Las cantidades siguientes describen lo que cont
 
 Al empezar en Greenvale, Casa Abril reúne a Inés, su hija Clara y sus nietas Ada y Lara. Leo, la pareja de Clara, vive en Casa Jacaranda. Las hijas combinan rasgos físicos de ambos progenitores. El [árbol familiar](CONTROLES.md#tres-generaciones-en-greenvale) enlaza las dos casas y permite contar historias a los descendientes. Las dos personas se miran, gesticulan según su papel y recuerdan el relato al terminar.
 
-Se han comprobado los cambios de etapa entre infancia, adolescencia, juventud, madurez y vejez. Las proporciones, la piel, las canas, la postura y el paso evolucionan sobre cuatro modelos base. Recién nacido, bebé y primera infancia todavía carecen de un recorrido jugable. Faltan embarazo, nacimiento, adopción, actividades por etapa, visitas y reuniones familiares, muerte, funeral, fantasmas y sucesión de la vivienda.
+El panel de [crianza](CONTROLES.md#ampliar-la-familia-y-cuidar-a-un-bebé) permite iniciar el embarazo y adoptar. Los nacimientos combinan rasgos de ambos progenitores. Los menores que llegan por adopción tienen rasgos propios. Recién nacidos, bebés y niños de primera infancia comparten un modelo articulado que cambia de tamaño, postura, ropa y actividad. Hasta los seis años se juega desde la perspectiva del cuidador. A partir de esa edad se utiliza el sistema de cuatro modelos base con cambios en las proporciones, la piel, las canas, la postura y el paso.
+
+El nacimiento se resuelve en el reloj y en los diarios. Falta representar el parto y ampliar la simulación de la adopción. Las cunas usan posiciones predefinidas y el menor permanece en su zona de crianza. Quedan pendientes el movimiento autónomo por la casa, animaciones propias para cada cuidado, visitas, reuniones familiares, muerte, funeral, fantasmas y sucesión de la vivienda.
 
 ## Renderizado y dirección artística
 
@@ -56,7 +58,7 @@ El personaje interpola la entrada y la salida de los asientos y de la cama, incl
 
 El reloj avanza por minutos. Cada residente tiene ocho necesidades, cola de tareas, estado de ánimo, habilidades y relaciones. Existen decisiones autónomas, recuerdos, interacciones sociales, pareja, matrimonio y divorcio. El calendario incluye cumpleaños, jubilación, estaciones, clima y eventos. Las vacaciones permiten desplazarse entre ciudades y volver al origen. Hay gastos del hogar, ingresos y alquileres.
 
-Queda por aplicar la herencia de rasgos a los nuevos nacimientos y conectar el ciclo vital con las rutinas y las decisiones de los demás hogares. Los eventos, la noche, el turismo, la escolarización, los dispositivos, el mercado inmobiliario y los servicios urbanos siguen siendo parciales. Varias acciones se resuelven mediante tiempo y cambios de estado sin la animación específica. La ruta exterior no contempla todas las colisiones con muebles o vehículos.
+Queda por conectar el ciclo vital con las decisiones de los demás hogares. Los eventos, la noche, el turismo, la escolarización, los dispositivos, el mercado inmobiliario y los servicios urbanos siguen siendo parciales. Varias acciones se resuelven mediante tiempo y cambios de estado sin la animación específica. La ruta exterior no contempla todas las colisiones con muebles o vehículos.
 
 ## Condiciones para publicar
 

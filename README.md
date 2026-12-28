@@ -6,6 +6,8 @@ El programa usa Godot 4.7.2 con Forward+. En Windows se solicita Direct3D 12 con
 
 En una partida nueva de **Greenvale**, abre **Hogar → Conocer a los García**. Puedes [contarle una historia a Lara](docs/CONTROLES.md#tres-generaciones-en-greenvale) y ver cómo queda en el diario de las dos. Consulta las [cuatro capturas del ejecutable instalado](docs/CAPTURAS.md#tres-generaciones-en-greenvale). Esta familia se añadió después del instalador de prueba de la revisión `514acff`.
 
+Para [ampliar la familia](docs/CONTROLES.md#ampliar-la-familia-y-cuidar-a-un-bebé), controla a Clara García y elige **Hogar → Crianza → Ampliar familia**. Puedes iniciar un embarazo con Leo o adoptar. El bebé aparece en el árbol familiar y tiene su propia zona de cuidados en la vivienda. [Ver el embarazo, la cuna y los primeros pasos](docs/CAPTURAS.md#crianza-en-greenvale).
+
 En **Hogar → Ver vivienda**, pulsa sobre el suelo para caminar o elige una plaza en el sofá, una cama o el escritorio. Abre el recetario con **R** o selecciona **Hogar → Mascotas → Refugio** para adoptar. Consulta las [capturas recientes](docs/CAPTURAS.md) y la [guía de controles](docs/CONTROLES.md).
 
 La [revisión 514acff](docs/PRUEBAS.md#revisión-514acff-en-windows) permite pedir un taxi en las seis ciudades. Para probarlo en Metropolis Bay, elige **Mapa → Casa Azul → Pedir taxi**. [GitHub Actions](https://github.com/joseteee05/SIMS5/actions/runs/52249245149) comprobó la instalación, el recorrido de seis ciudades sin ventana, la desinstalación y la extracción del ZIP en Windows Server 2025 x64. Ambos formatos del instalador de prueba se conservan en un borrador de acceso restringido.

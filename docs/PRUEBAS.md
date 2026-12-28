@@ -1,5 +1,32 @@
 # Comprobaciones de la compilación interna
 
+## Crianza en Greenvale
+
+La prueba de crianza usa Godot 4.7.2 y una revisión posterior a `ff9458a`. El [recorrido interactivo](CONTROLES.md#ampliar-la-familia-y-cuidar-a-un-bebé) empieza en Casa Abril.
+
+| Prueba | Comprobación |
+| --- | --- |
+| Gestación y nacimiento | Se guardó la partida durante el embarazo y se recuperó la fecha prevista. Al nacer, el bebé apareció una vez en la familia. Sus rasgos continuos estaban entre los de ambos progenitores. |
+| Adopción y viaje | Se adoptó con una sola persona adulta. Dos menores ocuparon posiciones distintas. Un cuidado realizado en otra ciudad persistió al volver a casa. |
+| Crianza | Se comprobó el bloqueo de dos cuidadores a la vez, la carga con un cuidado empezado, la primera carcajada, la primera palabra, los pasos, el sueño y el paso al control directo a los seis años. Esta prueba acerca el reloj a cada cambio de etapa. |
+| Animación | Se comprobó el movimiento del móvil, la subida a los brazos, la posición al pausar, el regreso a la cuna al cancelar y una distancia inferior a 1 mm entre el anclaje del biberón y el de la boca. |
+| Ropa y pelo | Se probaron tres trimestres en 13 entradas de vestuario de los dos cuerpos. Los 39 ajustes conservan los huesos y dejan intacta la malla de origen. Se comprobaron los pesos de las puntas de la trenza en los cuatro modelos base. |
+| Mascotas | La batería detectó que un juego con la mascota podía procesarse como cuidado de un bebé. Tras separar los campos se repitió la prueba con las seis especies y se añadió una casa con bebé y mascota. Cada acción modifica únicamente el vínculo o el cuidado previsto. |
+
+La batería de Linux `bash tools/test.sh` terminó con código 0, incluida la prueba de crianza en un perfil aislado. La prueba prolongada se ejecuta por separado en Linux. Requiere un perfil temporal vacío para el guardado de prueba.
+
+```bash
+XDG_DATA_HOME="$(mktemp -d)" BRISA_TEST_PROFILE=isolated godot --headless --path game --quit-after 2 --script ../tests/first_week.gd
+```
+
+Se simularon seis días completos, minuto a minuto y con autonomía. Durante los primeros 4.320 minutos se comprobó el trimestre en cada paso y se guardó y recuperó la partida. Sol nació en el minuto previsto. En los 4.320 minutos siguientes los adultos completaron 28 cuidados. La transición de recién nacido a bebé dejó 301 residentes en la partida. Los resultados reproducibles son `TERM_OK 4320 AUTONOMY_ON SAVE_OK` y `BABY_OK 4320 CARE_COUNT 28 MEMBERS 301`.
+
+### Instalación y capturas de crianza
+
+La exportación de Windows x64 se empaquetó con NSIS y se instaló en silencio bajo Wine. El ejecutable y los datos instalados coincidieron byte por byte con los exportados. La suma SHA-256 del instalador temporal fue `85942f8839ae23accdd7aebf4f2637f23a038588fac0c9febad956f8ec0f9e57`. Esta compilación interna queda fuera de las descargas públicas.
+
+El juego instalado produjo [siete PNG de 1280 × 720](CAPTURAS.md#crianza-en-greenvale) y devolvió `NURSERY_OK`, `CLOSE_READY` y `SYNC_OK`. Se utilizó OpenGL de Mesa por software con llvmpipe. Wine indicó que no pudo consultar el nivel de blanco SDR. Una segunda ejecución sin ventana completó las seis ciudades, `FIRST_DAY_WIN_OK` y `QA_OK`. Tras desinstalar se comprobó la retirada del ejecutable y los datos. Falta medir el rendimiento y comprobar Direct3D 12 en un PC con Windows y tarjeta gráfica.
+
 ## Tres generaciones en Greenvale
 
 La prueba de esta familia se hizo con Godot 4.7.2. La compilación de desarrollo es posterior a `514acff`. La revisión anterior del instalador conserva su contenido original.

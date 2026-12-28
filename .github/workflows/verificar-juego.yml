@@ -39,6 +39,7 @@ jobs:
           LIBGL_ALWAYS_SOFTWARE: '1'
         run: |
           set -euo pipefail
+          python3 tools/comprobar_avance.py
           bash tools/test.sh
           export BRISA_CAPTURE="$RUNNER_TEMP/nieve"
           mkdir "$BRISA_CAPTURE"
@@ -93,6 +94,10 @@ jobs:
           $tests = [ordered]@{
             weather = 'WEATHER_SIM_OK EXPOSURE_OK REFUGE_OK'
             wardrobe = 'WARDROBE_MESH_OK'
+            generations = 'GENERATIONS_UI_OK GAZE_OK VEHICLE_CAMERA_OK'
+            nursery = 'NURSERY_UI_OK ANIMATION_OK GROWTH_OK'
+            pets = 'PET_CARE_OK 6 VET_OK FAMILY_PET_OK'
+            first_week = 'BABY_OK 4320 CARE_COUNT [1-9][0-9]* MEMBERS 301'
             controls = 'CAMERA_RESTORE_OK SETTINGS_RELOAD_OK'
           }
           foreach ($suite in $tests.Keys) {

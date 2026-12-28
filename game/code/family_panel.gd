@@ -52,7 +52,7 @@ func family_card(id,point,selected):
 	label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	label.position=Vector2(5,82)
 	label.size.x=174
-	var age=ui.text_in(panel,Age.NAMES[Age.stage(person)]+" · "+str(person.age)+" años",14,MINT if selected else SUB,180,false)
+	var age=ui.text_in(panel,Age.label(person),14,MINT if selected else SUB,180,false)
 	age.position=Vector2(2,106)
 	age.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 
@@ -110,7 +110,7 @@ func build(owner):
 	ui.text_in(right,"HISTORIA FAMILIAR",14,MINT)
 	var title=ui.text_in(right,person.name,26,INK,260)
 	title.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-	ui.text_in(right,Age.NAMES[Age.stage(person)]+" · "+str(person.age)+" años",17,SUB)
+	ui.text_in(right,Age.label(person),17,SUB)
 	var h=sim.s.homes[person.family]
 	ui.text_in(right,Atlas.WORLDS[h.world]+" · "+Atlas.SITES[h.world][h.lot],16,SUB)
 	ui.separator(right)
@@ -120,7 +120,12 @@ func build(owner):
 	detail.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	if Family.can_tell(sim,sim.player(),person):
 		ui.icon_button(right,"Contar una historia",ui.story.bind(id),"Diario",true)
-	if id!=sim.s.active:
+	if sim.Nursery.young(person):
+		if person.family==sim.player().family:
+			ui.icon_button(right,"Ver cuidados",ui.show_child.bind(id),"Hogar",true)
+		else:
+			ui.icon_button(right,"Ver contacto",ui.contact.bind(id),"Contactos")
+	elif id!=sim.s.active:
 		ui.icon_button(right,"Ver contacto",ui.contact.bind(id),"Contactos")
 		ui.icon_button(right,"Controlar personaje",sim.switch_to.bind(id),"Personaje",true)
 	else:
