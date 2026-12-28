@@ -2,7 +2,7 @@
 
 ## Visitas y cumpleaños
 
-La [revisión d555617](https://github.com/joseteee05/SIMS5/tree/d55561705bbf1a0b088db2ee4480999f7ce06da1) incluye el recorrido de prueba en Linux y en Windows. Los registros de ambos sistemas se pueden consultar en [GitHub Actions](https://github.com/joseteee05/SIMS5/actions/runs/52409668997).
+La [revisión d555617](https://github.com/joseteee05/SIMS5/tree/d55561705bbf1a0b088db2ee4480999f7ce06da1) superó las [pruebas de GitHub Actions](https://github.com/joseteee05/SIMS5/actions/runs/52409668997) en Linux y Windows Server 2025 x64. El [registro de Windows](https://github.com/joseteee05/SIMS5/actions/runs/52409668997/job/162118282871) confirma el guardado en las cinco etapas, las plazas, la tradición, las interrupciones y el recorrido de la interfaz con gestos, velas y aplausos. En ese mismo trabajo se probaron la instalación, seis ciudades sin ventana y la desinstalación. La prueba acelerada de sucesión terminó con Mar García como heredera y la de 44.640 minutos continuos volvió a registrar 277 cuidados y cero minutos sin alimento.
 
 El [cumpleaños de Lara](CAPTURAS.md#el-cumpleaños-de-lara) se comprobó en Casa Abril y la visita en sentido contrario, en Casa Jacaranda. La batería local de Linux incluye `tests/visits.gd` y exige todos los marcadores de las pruebas. Estos son los resultados de esa partida.
 
