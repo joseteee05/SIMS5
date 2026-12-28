@@ -200,6 +200,7 @@ func reload_world():
 	for p in sim.s.people:
 		if p.world==sim.world() and p.alive: spawn(p)
 	refresh_pets()
+	sync_taxi()
 	var tasks=sim.player().tasks
 	if tasks and tasks.front().has("cook_lot"): tasks.front().resume=true
 	if tasks and tasks.front().has("furn"): tasks.front().reveal=true
@@ -679,6 +680,23 @@ func _process(dt):
 	# Align precipitation and puddles to the camera pose that will be drawn.
 	weather_view(dt)
 
+func sync_taxi():
+	var service={}
+	for id in people:
+		var p=sim.s.people[id]
+		var trip=sim.Taxi.current(p)
+		if trip and trip.phase!=sim.Taxi.EXIT:
+			service=trip
+		var node=people[id]
+		var riding=trip and trip.phase==sim.Taxi.RIDING
+		if riding:
+			node.position=sim.Taxi.sample(trip,lerpf(trip.previous,trip.distance,accum))
+			node.hide()
+		elif not node.visible:
+			node.position=p.pos
+			node.show()
+	city.service(service,accum)
+
 func advance_frame(dt):
 	dt=minf(dt,0.15)
 	if ui.page in ["Portada","Mundos"]:
@@ -705,6 +723,7 @@ func advance_frame(dt):
 			sim.tick()
 			update_sky()
 			ui.refresh()
+		sync_taxi()
 		city.motion(time)
 		reveal_kitchen(sim.player())
 		Use.frame(self,sim.player())
@@ -713,6 +732,7 @@ func advance_frame(dt):
 	for id in people:
 		var p=sim.s.people[id]
 		var node=people[id]
+		if not node.visible: continue
 		var target=p.pos
 		var seat={}
 		var progress=-1.
@@ -1079,6 +1099,15 @@ func close_game(status=0):
 		people.clear()
 		await get_tree().process_frame
 		await get_tree().process_frame
+		# A final draw can queue background shader jobs even after freeing the city.
+		# Stop submitting frames and wait behind queued low-priority work before
+		# Godot asks every worker to detach from the scripting languages.
+		RenderingServer.set_render_loop_enabled(false)
+		RenderingServer.force_sync()
+		var fence=WorkerThreadPool.add_task(func(): pass,false,"Finish rendering")
+		while not WorkerThreadPool.is_task_completed(fence):
+			await get_tree().process_frame
+		WorkerThreadPool.wait_for_task_completion(fence)
 	if OS.get_environment("BRISA_CAPTURE")!="": print("CLOSE_READY")
 	get_tree().quit(status)
 func audio_check():

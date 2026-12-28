@@ -10,6 +10,7 @@ var forecast_panel
 var radio_panel
 var speaker
 var kitchen_panel
+const Taxi=preload("taxi.gd")
 const sections=["Foto","Ficha","Teléfono","Mensajes","Banco","Redes","Guardar","Cargar","Mundos","Portada","Menú","Radio","El tiempo","Hogar","Armario","Acciones","Mapa","Solar","Personaje","Profesión","Universidad","Habilidades","Contactos","Contacto","Negocios","Mascotas","Viajes","Agenda","Diario","Construir","Ajustes","Créditos"]
 var page=""
 var hud
@@ -145,7 +146,14 @@ func refresh():
 	widgets.clock.text=weekday.left(3)+"  "+l.now()
 	widgets.head.tooltip_text=p.name+"   ·   "+l.mood(p)+"   ·   Ver ficha"
 	widgets.task.text=("Cocinar" if p.tasks[0].has("recipe") else p.tasks[0].verb)+"  ·  "+str(p.tasks[0].left)+" min" if p.tasks else "Acciones"
+	var trip=Taxi.current(p)
+	if trip:
+		match trip.phase:
+			Taxi.PICKUP: widgets.task.text="Ir al taxi"
+			Taxi.RIDING: widgets.task.text="Taxi · ~%d min"%p.tasks.front().left
+			Taxi.EXIT: widgets.task.text="Llegando"
 	widgets.task.tooltip_text=widgets.task.text+"   ·   Ver cola"
+	if trip: widgets.task.tooltip_text=Atlas.SITES[p.world][trip.lot]+" · %d € · Ver cola"%trip.fare
 	for n in widgets.bars:
 		var pair=widgets.bars[n]
 		fill_bar(pair[0],p.needs[n])
@@ -319,6 +327,12 @@ func show_screen(id):
 			for j in p.tasks.size():
 				var t=p.tasks[j]
 				var title=Kitchen.recipes()[t.recipe].name if t.has("recipe") else t.verb
+				if t.has("taxi"):
+					var place=Atlas.SITES[p.world][t.taxi.lot]
+					if t.taxi.phase==Taxi.RIDING:
+						hint("En taxi a %s · %d € pagados"%[place,t.taxi.fare])
+						continue
+					title=("Taxi a " if t.taxi.phase==Taxi.PICKUP else "Caminar a ")+place
 				cmd("Cancelar   ·   "+title,cancel.bind(j))
 			for item in ["Comer","Dormir","Ducharse","Usar el baño","Bailar","Descansar","Meditar","Cocinar","Estudiar","Trabajar"]: cmd(item,executed.bind(item))
 			go("Profesión")
@@ -355,6 +369,11 @@ func show_screen(id):
 		"Solar":
 			hint(Atlas.SITES[l.world()][lot]+"   ·   "+Atlas.DISTRICTS[l.world()][lot%5])
 			cmd("Ir andando",walk_to_lot)
+			var quote=Taxi.quote(p.pos if not p.tasks else p.tasks[-1].end,lot)
+			if quote:
+				var reserve=cmd("Pedir taxi   ·   %d €"%quote.fare,call_taxi)
+				reserve.disabled=h.money<quote.fare
+				hint("Se cobra al subir. Puedes cancelar antes de la recogida." if not reserve.disabled else "Saldo insuficiente para el trayecto.")
 			cmd("Centrar cámara",g.visit.bind(lot))
 			if Atlas.kind(l.world(),lot)!="garden":
 				cmd("Ver interior",g.inside.bind(lot))
@@ -437,12 +456,20 @@ func input_field(value,placeholder="Nombre y apellidos"):
 	field.add_theme_stylebox_override("normal",style("173550"))
 	pane.add_child(field)
 	return field
+func call_taxi():
+	if Taxi.reserve(l,lot):
+		g.go_to_person()
+		g.screen("")
+		g.sync_taxi()
+
 func cancel(index):
+	if index==0 and Taxi.current(l.player()).get("phase",-1)==Taxi.RIDING: return
 	for task in l.player().tasks.slice(index):
 		if task.other>=0:
 			var q=l.s.people[task.other]
 			if q.tasks and q.tasks[0].verb=="Escuchar" and q.tasks[0].other==l.s.active: q.tasks.pop_front()
 	l.player().tasks.resize(index)
+	g.sync_taxi()
 	g.screen(page)
 func choose_lot(i):
 	lot=i

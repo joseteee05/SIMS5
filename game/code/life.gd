@@ -7,6 +7,7 @@ const Kitchen=preload("kitchen.gd")
 const Mobile=preload("mobile.gd")
 const Atlas=preload("atlas.gd")
 const D=preload("data.gd")
+const Taxi=preload("taxi.gd")
 const Streets=preload("streets.gd")
 var s={}
 var road={}
@@ -340,6 +341,7 @@ func tick():
 			if budget>=0: t.path.remove_at(0)
 			else: break
 		if not t.path.is_empty(): continue
+		if t.has("taxi") and Taxi.advance(self,p,t): continue
 		# Allow time to reach the furniture before starting the activity.
 		if t.get("approach",0)>0:
 			t.approach-=1
@@ -389,6 +391,10 @@ func trade(f,h):
 func travel(w,days,group):
 	if s.holiday or w==world(): return
 	var people=household().members.duplicate() if group else [s.active]
+	for i in people:
+		if Taxi.current(s.people[i]).get("phase",-1)==Taxi.RIDING:
+			tell("Espera a que termine el trayecto en taxi")
+			return
 	if not spend(125*people.size()+95*days): return
 	s.holiday={"until":s.time+1440*days,"back":{}}
 	for i in people:

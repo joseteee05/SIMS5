@@ -1,4 +1,5 @@
 extends Node3D
+const Vehicle=preload("vehicle.gd")
 const Studio=preload("studio.gd")
 const Atlas=preload("atlas.gd")
 const C="fff4da"
@@ -10,7 +11,10 @@ var camera_trees=[]
 var obscured=[]
 var interiors={}
 var world=0
+const Taxi=preload("taxi.gd")
 var cars=[]
+var service_car
+var previous_metres=0.
 var traffic=1.
 var lamps=[]
 var lighting=preload("street_lighting.gd").new()
@@ -79,11 +83,8 @@ func paint(w,season_id=0):
 		else: building(e,i,type)
 		e.flush()
 		if i%2==1:
-			var auto_node=Node3D.new()
-			add_child(auto_node)
-			var model=Studio.new(auto_node)
-			car(model,d.choose(["eb6c4a","3c93c7","ffcd5b","f2e7ca","599e8b"]))
-			model.flush()
+			var color=d.choose(["eb6c4a","3c93c7","ffcd5b","f2e7ca","599e8b"])
+			var auto_node=car(i in [3,7],color)
 			auto_node.position=Vector3(wrapf(11*i+5,-44,44),0.05,Atlas.center(i).z+facing*9+facing*1.35)
 			auto_node.rotation.y=0 if facing==1 else PI
 			cars.append([auto_node,facing*(2.5+0.12*i)])
@@ -141,19 +142,11 @@ func headlands(d):
 func lamp(d,x,z):
 	lighting.lamp(d.prop("street_lamp_01",Vector3(x,0.09,z),0,1.0))
 	lamps.append(d.origin*Vector3(x,3.28,z))
-func car(d,c):
-	var auto=preload("res://art/props/berlina.glb").instantiate()
-	d.parent.add_child(auto)
-	lighting.beam(auto)
-	for m in auto.find_children("*","MeshInstance3D",true,false):
-		for j in m.mesh.get_surface_count():
-			var base=m.mesh.surface_get_material(j)
-			if base and base.resource_name=="lamp": m.set_surface_override_material(j,lighting.head)
-			elif base and base.resource_name=="tail": m.set_surface_override_material(j,lighting.tail)
-			elif base and base.resource_name=="paint":
-				var mat=base.duplicate()
-				mat.albedo_color=Color(c).darkened(0.27)
-				m.set_surface_override_material(j,mat)
+func car(taxi,color="ffc329"):
+	var auto=Vehicle.new()
+	add_child(auto)
+	auto.build(lighting,"ffb510" if taxi else color,taxi)
+	return auto
 func window(d,x,y,z,width,height,shutter=false):
 	var frame="333535"
 	d.put("plaster",Vector3(x,y,z),Vector3(width+0.28,height+0.29,0.154),"dfd5ba")
@@ -309,10 +302,42 @@ func ocean():
 	mat.shader=preload("res://art/tide.gdshader")
 	water.material_override=mat
 	add_child(water)
+func service(trip,blend):
+	if not trip or trip.phase==Taxi.EXIT:
+		if service_car:
+			service_car.queue_free()
+			service_car=null
+		previous_metres=0.
+		return
+	var metres=lerpf(trip.previous,trip.distance,blend)
+	if not service_car:
+		service_car=car(true)
+		previous_metres=metres
+	var at=Taxi.sample(trip,metres)
+	var heading=Taxi.sample(trip,metres+.92)-Taxi.sample(trip,metres-.92)
+	service_car.position=at
+	service_car.rotation.y=atan2(-heading.z,heading.x)
+	service_car.roll(metres-previous_metres)
+	previous_metres=metres
+
 func motion(delta):
 	for vehicle in cars:
-		vehicle[0].position.x=wrapf(vehicle[0].position.x+delta*vehicle[1]*traffic,-46,46)
-
+		var auto=vehicle[0]
+		var travel=delta*vehicle[1]*traffic
+		var forward=signf(travel)
+		# Keep a gap to stopped taxis, crossing traffic and slower vehicles.
+		var gap=absf(travel)
+		for other in cars:
+			if other==vehicle or absf(other[0].position.z-auto.position.z)>1.: continue
+			var ahead=wrapf((other[0].position.x-auto.position.x)*forward,0.,92.)
+			gap=minf(gap,maxf(0.,ahead-5.3))
+		if service_car:
+			var offset=service_car.position-auto.position
+			if absf(offset.z)<2.33:
+				var ahead=offset.x*forward
+				if ahead>=0.: gap=minf(gap,maxf(0.,ahead-5.3))
+		auto.position.x=wrapf(auto.position.x+gap*forward,-46,46)
+		auto.roll(gap)
 
 func follow_distance(target,axis,desired):
 	var length=desired

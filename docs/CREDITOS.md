@@ -2,7 +2,7 @@
 
 Proyecto independiente con nombre de trabajo SIMS 5. Sin afiliación con Electronic Arts ni Maxis.
 
-El código del juego, el diseño urbano, la interfaz, el automóvil Brisa, la animación, el símbolo y los temas Ventanas, Azotea y Planos se han creado para el proyecto.
+El código del juego, el diseño urbano, la interfaz, la berlina Brisa y el taxi Estela, la animación, el símbolo y los temas Ventanas, Azotea y Planos se han creado para el proyecto.
 
 Godot Engine 4.7.2, licencia MIT y componentes de terceros. Ver Godot-License.txt y Godot-Copyright.txt. Outfit se distribuye bajo SIL Open Font License 1.1 en OFL.txt. Se incluye una instancia de peso 650.
 
