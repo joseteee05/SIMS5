@@ -8,7 +8,9 @@ Al empezar en Greenvale, Casa Abril reúne a Inés, su hija Clara y sus nietas A
 
 El panel de [crianza](CONTROLES.md#ampliar-la-familia-y-cuidar-a-un-bebé) permite iniciar el embarazo y adoptar. Los nacimientos combinan rasgos de ambos progenitores. Los menores que llegan por adopción tienen rasgos propios. Recién nacidos, bebés y niños de primera infancia comparten un modelo articulado que cambia de tamaño, postura, ropa y actividad. Hasta los seis años se juega desde la perspectiva del cuidador. A partir de esa edad se utiliza el sistema de cuatro modelos base con cambios en las proporciones, la piel, las canas, la postura y el paso.
 
-El nacimiento se resuelve en el reloj y en los diarios. Falta representar el parto y ampliar la simulación de la adopción. Las cunas usan posiciones predefinidas y el menor permanece en su zona de crianza. Quedan pendientes el movimiento autónomo por la casa, animaciones propias para cada cuidado, visitas, reuniones familiares, muerte, funeral, fantasmas y sucesión de la vivienda.
+En [Legado](CONTROLES.md#testamento-y-despedida) se elige a un conviviente como heredero de la casa. La muerte por vejez interrumpe las actividades, modifica el estado de ánimo de la familia y deja el retrato en el árbol. Hay una despedida en la entrada de la vivienda y una aparición nocturna. La [simulación acelerada](PRUEBAS.md#el-legado-de-inés) ha recorrido las ocho etapas desde el nacimiento de Sol hasta la herencia de Mar. Queda por probar una vida completa sin saltos de tiempo. La sucesión individual se limita a la vivienda del hogar y a su economía compartida.
+
+El nacimiento se resuelve en el reloj y en los diarios. Falta representar el parto y ampliar la simulación de la adopción. Las cunas usan posiciones predefinidas y el menor permanece en su zona de crianza. Quedan pendientes el movimiento autónomo por la casa, animaciones propias para cada cuidado, visitas entre hogares, reuniones familiares más allá del funeral y consecuencias específicas de cada etapa.
 
 ## Renderizado y dirección artística
 

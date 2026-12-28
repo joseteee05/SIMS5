@@ -159,6 +159,7 @@ static func arrive(sim,plan):
 	for parent in child.parents:
 		var who=sim.s.people[parent]
 		Family.bond(who,child,72)
+		if not who.alive: continue
 		sim.emotion(who,"Felicidad",18)
 		sim.memory(who,("Hemos adoptado a " if plan.adopted else "Ha nacido ")+child.name)
 	if sim.player().family==h.id: sim.tell(child.name+" ha llegado · Hogar → Crianza")
@@ -254,7 +255,8 @@ static func tick(sim):
 		p.age=p.days_old/28
 		var event="Ya sonrío al jugar al cucú" if p.age==0 else "Cumpleaños · %d %s"%[p.age,"año" if p.age==1 else "años"]
 		sim.memory(p,event)
-		for parent in p.parents: sim.memory(state.people[parent],p.name+" · "+event)
+		for parent in p.parents:
+			if state.people[parent].alive: sim.memory(state.people[parent],p.name+" · "+event)
 		if p.age==6:
 			state.little_ones.erase(id)
 			p.erase("nursery_at")

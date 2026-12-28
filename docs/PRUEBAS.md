@@ -1,8 +1,50 @@
 # Comprobaciones de la compilación interna
 
+## El legado de Inés
+
+La [guía de juego](CONTROLES.md#testamento-y-despedida) describe cómo elegir heredero, reunir a la familia y evocar a un familiar de noche. Las [cuatro capturas](CAPTURAS.md#el-legado-de-inés) corresponden a una prueba visual distinta de la simulación larga.
+
+### Una vida en Casa Abril
+
+`tests/lifespan.gd` se ejecuta en una partida nueva. El reloj avanza hasta el nacimiento de Sol y luego recorre cada medianoche, saltando minutos rutinarios entre los cambios de día y de etapa. Las llamadas, el desplazamiento para casarse y los cumpleaños se procesan con la lógica del juego. En la primera ejecución se intentó elegir pareja en un minuto en que todos los candidatos estaban ocupados. La prueba ahora espera hasta que haya una persona disponible y usa llamadas para establecer la relación.
+
+| Hito | Resultado observado |
+| --- | --- |
+| Infancia | Sol García nació en casa de Clara y pasó por recién nacido, bebé, primera infancia, infantil y adolescente. El control directo estuvo disponible a partir de los seis años. |
+| Descendencia | A los 25 años, durante la etapa de joven adulto, Sol formó pareja y tuvo a Mar. Los colores de pelo, ojos y piel provenían de los progenitores. Se comprobaron los cinco parámetros faciales entre los valores de ambos. |
+| Edad adulta y vejez | Sol atravesó las etapas de adulto y anciano. Falleció a los 88 años. El contador de días transcurridos marcaba 2.467. |
+| Vivienda | La titularidad de Casa Abril pasó de Inés a Clara, de Clara a Sol y de Sol a Mar. Se comprobó el solar, la persona activa y la conservación de los ascendientes después de guardar y cargar. Los 100 hogares tenían titular vivo y sus miembros seguían en su hogar. |
+
+El resultado esperado es `EIGHT_STAGES_OK GENETICS_OK DEEDS_OK 3 AGE 88 DAYS 2467 HEIR Mar García`. El ensayo valida las reglas en los instantes indicados. Queda pendiente simular todos los minutos de una vida, observar la economía a largo plazo y completar ese recorrido de forma interactiva en Windows.
+
+### Casos de sucesión y animación
+
+`tests/legacy.gd` comprueba la elección y revocación del testamento, la congelación de la edad, la huella de la pérdida en el ánimo, el alquiler y los gastos diarios sin duplicar el saldo. Si fallece un heredero antes de recibir la casa se anula la designación. También se ensayan la tutela de un bebé, la llegada de un nuevo residente cuando no quedan convivientes, el fin de las respuestas de móvil, el viaje que cancela una reunión y un nacimiento después de fallecer uno de los progenitores.
+
+En la ceremonia se comprueban tres asistentes, la cancelación, la recuperación de la partida a mitad del acto y el cambio en afinidad. La prueba de interfaz recorre los botones del hogar y el árbol, verifica la pausa de la animación, las cinco velas y la aparición nocturna. Cancelar la visita deja disponible otra evocación. El personaje fallecido conserva su sitio en el árbol y queda fuera de los residentes controlables.
+
+La batería completa de Linux `bash tools/test.sh` terminó con código 0 e incluye ambas pruebas. Para ejecutarlas por separado tras importar el proyecto con Godot 4.7.2 en Linux se puede usar un perfil temporal vacío.
+
+```bash
+XDG_DATA_HOME="$(mktemp -d)" BRISA_TEST_PROFILE=isolated godot --headless --path game --quit-after 600 --script ../tests/legacy.gd
+XDG_DATA_HOME="$(mktemp -d)" BRISA_TEST_PROFILE=isolated godot --headless --path game --quit-after 3 --script ../tests/lifespan.gd
+```
+
+### Seis mapas de inicio
+
+`tests/succession_worlds.gd` fuerza el último cumpleaños de los 100 titulares a la misma medianoche y designa de antemano al segundo residente de cada hogar. El ensayo se repite una vez por cada mapa de inicio. Después de guardar y cargar se comparan la persona titular, la persona activa, el saldo tras los gastos, el mundo, el solar y el historial de cada casa. Se obtuvieron las seis marcas `ESTATES_MAP_OK` y `ESTATES_TOTAL_OK 600`. Son 600 casos de prueba sobre la misma distribución base de hogares.
+
+```bash
+XDG_DATA_HOME="$(mktemp -d)" BRISA_TEST_PROFILE=isolated godot --headless --path game --quit-after 3 --script ../tests/succession_worlds.gd
+```
+
+### Instalación de la revisión con legado
+
+El instalador interno se generó con Godot 4.7.2 y NSIS y se probó en Wine. Su SHA-256 fue `af4e37d57a6fb642c967e747cd363bf0b19cc596008828de84c26486d8904e95`. El ejecutable de Windows x64 y los datos coincidieron con los exportados. En la instalación se capturaron cuatro imágenes de 1280 × 720 con OpenGL y llvmpipe. Apareció un aviso sobre el nivel de blanco SDR. El recorrido visual terminó con `LEGACY_OK`, `CLOSE_READY` y `SYNC_OK`. La prueba sin ventana devolvió seis marcas `CITY_OK`, `FIRST_DAY_WIN_OK` y `QA_OK`. Se desinstaló el juego y se verificó la retirada del ejecutable y sus datos. Esta prueba en software deja pendientes la GPU, Direct3D 12 y el rendimiento en Windows.
+
 ## Crianza en Greenvale
 
-La prueba de crianza usa Godot 4.7.2 y una revisión posterior a `ff9458a`. El [recorrido interactivo](CONTROLES.md#ampliar-la-familia-y-cuidar-a-un-bebé) empieza en Casa Abril.
+La prueba de crianza usa Godot 4.7.2 y la [revisión bb4be04](https://github.com/joseteee05/SIMS5/tree/bb4be04c8140391ff22b0c9cb57a26de175cebb9). [GitHub Actions](https://github.com/joseteee05/SIMS5/actions/runs/52349185283) superó los trabajos de Linux y Windows Server 2025 x64. En Windows se ejecutaron también las pruebas de crianza, los seis días de simulación, la exportación, la instalación, el recorrido sin ventana por las seis ciudades y la desinstalación. El [recorrido interactivo](CONTROLES.md#ampliar-la-familia-y-cuidar-a-un-bebé) empieza en Casa Abril.
 
 | Prueba | Comprobación |
 | --- | --- |

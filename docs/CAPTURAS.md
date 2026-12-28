@@ -2,6 +2,16 @@
 
 Imágenes reales de desarrollo tomadas durante las pruebas. Las de Godot en Linux miden 1440 × 810, salvo las comparaciones de renderizado a 960 × 540. Las series de Windows de las revisiones `dc5655c`, `9e9aeab` y `0bfea17` miden 1280 × 720.
 
+## El legado de Inés
+
+El [recorrido de Casa Abril](CONTROLES.md#testamento-y-despedida) muestra a Clara, Ada y Lara dando el último adiós a Inés. El juego conserva el retrato en el árbol y registra quién heredó la vivienda. Las capturas proceden de una instalación de Windows x64 bajo Wine, en modo Compatibilidad y a 1280 × 720. La prueba adelanta la edad de Inés y la hora del día. Los personajes se desplazan a la entrada de la casa con sus propias rutas.
+
+[![La familia García ante el retrato de Inés](capturas/130-Despedida.png)](capturas/130-Despedida.png)
+
+| [Testamento](capturas/129-Testamento.png) | [La casa pasa a Clara](capturas/131-Herencia.png) | [Visita nocturna](capturas/132-Recuerdo.png) |
+| --- | --- | --- |
+| ![Inés deja la casa a Clara](capturas/129-Testamento.png) | ![El árbol conserva el retrato de Inés y muestra quién heredó](capturas/131-Herencia.png) | ![Clara recuerda a Inés por la noche](capturas/132-Recuerdo.png) |
+
 ## Crianza en Greenvale
 
 Clara y Sol en Casa Abril. Las siete imágenes salen del juego de Windows x64 instalado con NSIS y ejecutado bajo Wine en modo Compatibilidad, a 1280 × 720. Para reproducirlas, [el recorrido de prueba](TECNICA.md#embarazo-y-crianza) adelanta el tiempo entre etapas, coloca la cámara y oculta los controles salvo en las dos pantallas de gestión.

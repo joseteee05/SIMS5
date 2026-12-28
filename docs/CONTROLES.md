@@ -34,6 +34,16 @@ El relato terminado suma hasta ocho puntos de afinidad, deja un recuerdo en ambo
 
 Un año de vida dura 28 días de juego. Desactivar el envejecimiento detiene el crecimiento. El embarazo y las necesidades siguen su curso. Con la autonomía activa, un adulto disponible puede ocuparse de una necesidad baja. Para colocar una cuna hace falta dejar sitio para el mueble y para llegar a él desde la entrada.
 
+## Testamento y despedida
+
+1. Empieza en **Greenvale**. Abre **Hogar → Conocer a los García → Inés García → Controlar personaje**. En **Hogar → Legado** aparece la titular de Casa Abril.
+2. Pulsa **Nombrar a Clara García**. Puedes elegir otro conviviente o pulsar **Revocar testamento**. En ausencia de testamento, el juego propone un sucesor según parentesco, edad y afinidad. El panel muestra la elección prevista.
+3. Con el envejecimiento activo, los fallecimientos por vejez se producen en un cumpleaños entre los 85 y los 96 años. Si controlabas a quien fallece, el juego continúa con el nuevo titular o con un adulto que pueda cuidar al menor. El presupuesto, los ahorros y las obligaciones siguen en el hogar. Puedes comprobar el cambio en **Legado** y visitar el retrato de Inés en **Árbol familiar**.
+4. De vuelta en la ciudad de residencia, deja vacía la cola de acciones y elige **Hogar → Legado → Celebrar funeral**. Hasta tres convivientes disponibles de seis años o más pueden acompañarte. La despedida dura 24 minutos de juego desde la llegada del grupo. Cancelarla desde el personaje que la convocó permite intentarlo de nuevo.
+5. Tras el funeral, entre las 20:00 y las 06:00, usa **Evocar su recuerdo**. La aparición dura unos instantes. El recuerdo queda en el diario de quien lo evocó. La opción se renueva al cambiar de día y requiere que siga siendo de noche.
+
+El juego permite una sola persona heredera del mismo hogar. A los menores de seis años se les puede dejar la vivienda. Para cuidarlos se juega con un adulto. Los mensajes de una persona fallecida se conservan como conversación archivada.
+
 ## Pedir un taxi
 
 En una partida nueva de **Metropolis Bay**, abre **Mapa → Casa Azul → Pedir taxi**. También puedes pulsar una fachada. La opción de taxi aparece para destinos alejados e indica el precio. Pulsa **F** para seguir al personaje.

@@ -2,6 +2,9 @@
 
 ## Desarrollo interno · sin publicar
 
+- La vivienda tiene titular y testamento. Al fallecer un personaje mayor, su familia conserva el parentesco en el árbol y se puede consultar el historial de la casa. Si hereda un menor y se queda sin adultos, se incorpora una persona cuidadora.
+- En la despedida los familiares caminan hacia la entrada, se reúnen ante el retrato y guardan el recuerdo. Tras la ceremonia, el fantasma puede volver de noche junto a las flores.
+
 - El hogar puede recibir a un bebé por nacimiento o por adopción. El embarazo dura tres días y la ropa se adapta en cada trimestre. El árbol familiar y los diarios registran la llegada.
 - Los adultos pueden dar el biberón, acunar, cambiar el pañal, jugar al cucú y acompañar los primeros pasos y palabras. Los cuidados se guardan en la cola de acciones y se pueden cancelar.
 - La cuna y la zona de juego se reservan en la vivienda. El viaje familiar busca un lugar accesible para los menores en el destino.

@@ -1,4 +1,5 @@
 extends RefCounted
+const Legacy=preload("legacy.gd")
 const Nursery=preload("nursery.gd")
 const Family=preload("family.gd")
 const Age=preload("age.gd")
@@ -16,6 +17,7 @@ var s={}
 var road={}
 var notice=""
 var notices=[]
+signal resident_lost(id,first_new)
 signal nursery_changed(id)
 signal changed
 signal new_day
@@ -135,7 +137,7 @@ func walk_preview(p,task,fraction):
 
 func queue(p,verb,to=null,duration=15,target=-1,skill=-1):
 	var path=PackedVector3Array()
-	if p.tasks.size()>=10 or Nursery.young(p): return false
+	if not p.alive or p.tasks.size()>=10 or Nursery.young(p): return false
 	var start=p.pos if p.tasks.is_empty() else p.tasks.back().end
 	if to!=null:
 		if not road.has(p.world): road[p.world]=Streets.new(p.world)
@@ -144,7 +146,7 @@ func queue(p,verb,to=null,duration=15,target=-1,skill=-1):
 	p.tasks.append({"verb":verb,"path":path,"end":finish,"left":duration,"other":target,"skill":skill})
 	return true
 func action(verb,other=-1):
-	if other>=0 and Nursery.young(s.people[other]): return false
+	if other>=0 and (other>=s.people.size() or not s.people[other].alive or Nursery.young(s.people[other])): return false
 	var p=player()
 	if verb in ["Dormir","Descansar"] and s.homes[p.family].world==p.world:
 		if Use.home(self,p,verb): return true
@@ -340,9 +342,10 @@ func tick():
 		for h in s.homes:
 			h.money-=16+h.members.size()*3+h.pets.size()*4
 			h.money+=h.rentals.size()*65
-		for p in s.people:
+		for p in s.people.duplicate():
 			if p.alive and s.aging and not Nursery.young(p) and p.birthday==day()%28:
 				p.age+=1
+				if Legacy.depart(self,p): continue
 				memory(p,"Cumpleaños · %d años"%p.age)
 				if p.world==world(): clothes_changed.emit(p.id)
 				if p.age==67:
@@ -384,7 +387,7 @@ func tick():
 			var weather=condition(p.world)
 			if s.time%10==0: Climate.expose(p,weather,Wardrobe.auto_coat(p,s.active,season()))
 			p.pos=walk_segment(p.pos,t,walking_budget(p,weather),true)
-		if not t.path.is_empty(): continue
+		if not t.path.is_empty() or t.has("vigil"): continue
 		if t.has("taxi") and Taxi.advance(self,p,t): continue
 		# Allow time to reach the furniture before starting the activity.
 		if t.get("approach",0)>0:
@@ -397,6 +400,7 @@ func tick():
 		if t.left<=0:
 			p.tasks.pop_front()
 			finish(p,t)
+	if s.get("vigils",{}): Legacy.advance(self)
 func spend(cost):
 	if household().money<cost:
 		tell("Faltan %d € en el presupuesto familiar"%(cost-household().money))
@@ -471,7 +475,7 @@ func return_trip():
 	s.weather=condition(world())
 	relocated.emit()
 func switch_to(i):
-	if Nursery.young(s.people[i]): return
+	if i<0 or i>=s.people.size() or not s.people[i].alive or Nursery.young(s.people[i]): return
 	s.active=i
 	s.weather=condition(world())
 	relocated.emit()

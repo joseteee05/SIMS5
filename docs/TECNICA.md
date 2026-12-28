@@ -112,6 +112,16 @@ El cuidador usa la ruta de calle hasta la vivienda y la cuadrícula interior de 
 
 Para reproducir la serie de crianza, en el comando de capturas anterior cambia `--generations` por `--nursery`. El guion de prueba de `nursery_photos.gd` adelanta el reloj a los hitos de la partida, elige el encuadre y utiliza la simulación para resolver el nacimiento, el cuidado y los cambios de etapa.
 
+## Sucesión y despedida
+
+`legacy.gd` se ejecuta en cada cumpleaños con envejecimiento activo. La edad de fallecimiento se deriva del identificador estable y varía entre 85 y 96 años. La primera persona de un hogar antiguo es su titular inicial. El campo `holder` toma prioridad tras una sucesión. El campo opcional `heir` registra el testamento. La transmisión registra en `succession` la fecha, los identificadores, la vivienda y el saldo. El dinero sigue en la cuenta compartida. Los fallecidos salen de `members`, conservan su índice en `people` y mantienen las relaciones de ascendencia.
+
+Si solo quedan menores, el juego añade una persona cuidadora y guarda el identificador en `guardian`. Si el hogar se queda vacío, se registran el cierre, el inventario, las empresas y los alquileres anteriores. Un nuevo residente entra con 3.800 € de presupuesto inicial. Los muebles instalados y las mascotas permanecen en la dirección. Este caso aún simplifica la sucesión entre domicilios.
+
+`vigils` guarda la convocatoria, el anfitrión, el grupo, sus desplazamientos a la entrada y el minuto de inicio de la despedida. Las rutas permanecen en la cola de cada participante. El grupo espera hasta 180 minutos para reunirse. Cancelar antes del final libera las tareas sin generar el recuerdo del funeral. `memorial.gd` compone el retrato, las flores y la luz de las velas en la calle. La aparición usa el esqueleto y el vestuario del familiar con cobertura gradual en `echo.gdshader`. La figura es visual y queda separada de los residentes activos.
+
+El argumento de captura `--legacy` sustituye a `--nursery` en la prueba de Windows. El guion acerca la fecha al último cumpleaños de Inés y cambia la hora para fotografiar la ceremonia y la aparición en una única sesión.
+
 ## Materiales del personaje y escaparates
 
 El generador de modelos añade 26 mechones de sección elíptica con extremos afinados al peinado largo. Al cargar el armario, las raíces siguen la cabeza y las puntas largas reparten su peso entre la cabeza y la espalda. El ajuste también se aplica a la trenza y a la coleta. No se simulan colisiones de cada mechón. Las caras comparten un atlas de textura para el color de la piel y los matices de mejillas y labios. La escena usa dispersión subsuperficial y el retrato del panel tiene una variante compatible con fondo transparente. El iris se calcula sobre la malla de cada ojo. La camiseta de punto tiene una paleta propia. Las capas de los escaparates simulan profundidad al moverse frente al cristal.

@@ -244,6 +244,48 @@ func hint(title):
 	var label=text_in(pane,title,16,MID)
 	label.custom_minimum_size.x=355
 	label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+func set_heir(id):
+	if l.Legacy.name_heir(l,id): g.screen("Legado")
+
+func gather(id,visit):
+	if l.Legacy.begin(l,id,visit):
+		if g.room: g.outside()
+		g.screen("")
+		g.go_to_person()
+
+func legacy_panel():
+	var h=l.household()
+	var holder=l.s.people[l.Legacy.owner(h)]
+	text_in(pane,Atlas.SITES[h.world][h.lot],23,INK)
+	hint("Titular · "+holder.name)
+	var beneficiary=l.Legacy.next_in_line(l,h,holder)
+	if beneficiary>=0:
+		hint(("Testamento · " if h.has("heir") else "Sucesión prevista · ")+l.s.people[beneficiary].name)
+		hint("La vivienda, los ahorros y las deudas se conservan en el hogar.")
+	else: hint("Vive una sola persona en este hogar.")
+	if holder.id==l.s.active and holder.age>=18:
+		for id in l.Legacy.candidates(l,h,holder):
+			if id!=h.get("heir",-1): cmd("Nombrar a "+l.s.people[id].name,set_heir.bind(id))
+		if h.has("heir"): cmd("Revocar testamento",set_heir.bind(-1))
+	else: hint("La persona titular puede elegir a su heredero al cumplir los 18 años.")
+	for entry in h.get("succession",[]):
+		if entry.to>=0: hint("Día %d · %s heredó la casa de %s"%[entry.time/1440+1,l.s.people[entry.to].name,l.s.people[entry.from].name])
+	for id in h.get("memorials",[]):
+		separator(pane)
+		var lost=l.s.people[id]
+		cmd("Recordar a "+lost.name,family_tree.bind(id))
+		if h.id in l.s.get("vigils",{}):
+			hint("Hay una reunión en curso.")
+		elif not lost.has("funeral"):
+			hint("El hogar se reunirá a la entrada de la casa. Pueden acompañarte hasta tres personas disponibles.")
+			cmd("Celebrar funeral",gather.bind(id,false))
+		else:
+			hint("Despedida · Día %d · Asistentes %d"%[lost.funeral/1440+1,lost.mourners.size()])
+			if l.Legacy.night(l) and lost.get("last_visit",-1)!=l.day():
+				cmd("Evocar su recuerdo",gather.bind(id,true))
+			else: hint("Vuelve otra noche entre las 20:00 y las 06:00 para evocar su recuerdo.")
+	go("Hogar")
+
 func show_child(id):
 	child_id=id
 	g.screen("Cuidados")
@@ -361,6 +403,7 @@ func show_screen(id):
 			hint("Familia "+h.surname+"   ·   "+str(h.money)+" €")
 			cmd("Árbol familiar",family_tree.bind(p.id))
 			go("Crianza")
+			go("Legado")
 			if l.s.has("greenvale_family") and p.world==0 and l.s.people[l.s.greenvale_family].family!=p.family:
 				cmd("Conocer a los García",family_tree.bind(l.s.greenvale_family))
 			cmd("Ver vivienda",g.inside.bind(h.lot))
@@ -383,7 +426,9 @@ func show_screen(id):
 				var change=cmd("Cambiarse · "+l.Wardrobe.OCCASIONS[i],dress_for.bind(i))
 				change.disabled=p.get("occasion",0)==i and not p.tasks
 		"Otros hogares":
-			for family in l.s.homes: cmd("%s  /  %s  ·  %d"%( [family.surname,Atlas.WORLDS[family.world],family.id+1]),l.switch_to.bind(family.members[0]))
+			for family in l.s.homes:
+				var active=family.members.filter(func(who): return l.s.people[who].age>=6 and l.s.people[who].alive)
+				if active: cmd("%s  /  %s  ·  %d"%[family.surname,Atlas.WORLDS[family.world],family.id+1],l.switch_to.bind(active.front()))
 		"Mapa":
 			cmd("Vista cenital",overhead)
 			go("Viajes")
@@ -440,17 +485,22 @@ func show_screen(id):
 				var track=meter(skill,116,11)
 				fill_bar(track,100 if level>=10 else p.skills.get(i,0)%100)
 				track.get_theme_stylebox("fill").bg_color=Color(MINT)
+		"Legado":
+			legacy_panel()
 		"Crianza","Cuidados","Ampliar familia":
 			nursery_panel=preload("nursery_panel.gd").new()
 			nursery_panel.build(self,id)
 		"Contactos":
 			for q in l.s.people:
-				if q.id!=p.id and (q.world==p.world or p.links.has(q.id)):
+				if q.alive and q.id!=p.id and (q.world==p.world or p.links.has(q.id)):
 					cmd(q.name+"   ·   "+str(p.links.get(q.id,0)),contact.bind(q.id))
 		"Contacto":
 			var q=l.s.people[other]
 			hint("%s   ·   Afinidad %d"%[q.name,p.links.get(q.id,0)])
 			cmd("Árbol familiar",family_tree.bind(other))
+			if not q.alive:
+				hint(l.Age.label(q))
+				return
 			if l.Nursery.young(q):
 				hint(l.Age.label(q))
 				if q.family==p.family: cmd("Ver cuidados",show_child.bind(q.id))
@@ -510,6 +560,8 @@ func cancel(index):
 			var q=l.s.people[task.other]
 			if q.tasks and q.tasks[0].verb=="Escuchar" and q.tasks[0].other==l.s.active: q.tasks.pop_front()
 	l.player().tasks.resize(index)
+	if index==0 and l.s.get("vigils",{}).get(l.household().id,{}).get("host",-1)==l.s.active:
+		l.Legacy.cancel(l,l.household().id)
 	g.sync_taxi()
 	g.screen(page)
 func choose_lot(i):
@@ -826,13 +878,17 @@ func mobile_page(id,p,h):
 					cmd(q.name,chat_with.bind(q.id))
 		"Chat":
 			hint("Conversación con "+l.s.people[other].name)
-			var field=input_field("","Escribe un mensaje")
-			field.max_length=160
-			field.text_submitted.connect(func(_value): send_message(field))
-			var row=container(pane,true)
-			icon_button(row,"Enviar",send_message.bind(field),"Viajes",true)
-			icon_button(row,"Llamar",executed.bind("Llamar",other),"Teléfono")
-			icon_button(row,"Bandeja",g.screen.bind("Mensajes"),"Mensajes")
+			if l.s.people[other].alive:
+				var field=input_field("","Escribe un mensaje")
+				field.max_length=160
+				field.text_submitted.connect(func(_value): send_message(field))
+				var row=container(pane,true)
+				icon_button(row,"Enviar",send_message.bind(field),"Viajes",true)
+				icon_button(row,"Llamar",executed.bind("Llamar",other),"Teléfono")
+				icon_button(row,"Bandeja",g.screen.bind("Mensajes"),"Mensajes")
+			else:
+				hint("Conversación archivada")
+				go("Mensajes")
 			for msg in p.get("messages",[]):
 				if other!=msg.from and other!=msg.to: continue
 				separator(pane)

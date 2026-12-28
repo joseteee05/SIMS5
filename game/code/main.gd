@@ -1,6 +1,7 @@
 extends Node3D
 const NurseryView=preload("nursery_view.gd")
 var nursery_views={}
+var memorial
 const Ground=preload("grounding.gd")
 const City=preload("city.gd")
 const Atlas=preload("atlas.gd")
@@ -64,6 +65,7 @@ func _ready():
 	sim.clothes_changed.connect(redress)
 	sim.new_day.connect(dawn)
 	sim.nursery_changed.connect(update_child)
+	sim.resident_lost.connect(remove_resident)
 	sim.start()
 	add_child(ui)
 	ui.init(self)
@@ -72,6 +74,8 @@ func _ready():
 	if "--audio-check" in OS.get_cmdline_user_args():
 		await audio_check()
 	elif "--qa" in OS.get_cmdline_user_args(): run_qa()
+	if "--legacy" in OS.get_cmdline_user_args() and OS.get_environment("BRISA_CAPTURE")!="" and DisplayServer.get_name()!="headless":
+		await preload("legacy_photos.gd").run(self)
 	if "--nursery" in OS.get_cmdline_user_args() and OS.get_environment("BRISA_CAPTURE")!="" and DisplayServer.get_name()!="headless":
 		await preload("nursery_photos.gd").run(self)
 	if "--generations" in OS.get_cmdline_user_args() and OS.get_environment("BRISA_CAPTURE")!="" and DisplayServer.get_name()!="headless":
@@ -180,6 +184,7 @@ func dawn():
 	if sim.day()%sim.s.length==0: reload_world()
 	Save.save(0,sim.s,"Guardado automático")
 func reload_world():
+	memorial=null
 	cover.restore(self)
 	if portrait: unpose()
 	if city:
@@ -216,6 +221,14 @@ func reload_world():
 	go_to_person()
 	update_sky(true)
 	screen("")
+func remove_resident(id,first_new):
+	if people.has(id):
+		people[id].queue_free()
+		people.erase(id)
+	for index in range(first_new,sim.s.people.size()):
+		var p=sim.s.people[index]
+		if p.world==sim.world(): spawn(p)
+
 func update_child(id):
 	var p=sim.s.people[id]
 	if nursery_views.has(id):
@@ -736,6 +749,20 @@ func sync_taxi():
 			node.show()
 	city.service(service,accum)
 
+func display_memorial(dt):
+	var rite=sim.s.get("vigils",{}).get(sim.household().id,{})
+	if room or sim.household().world!=sim.world() or rite.get("start",-1)<0:
+		if memorial:
+			memorial.queue_free()
+			memorial=null
+		return
+	if not memorial or memorial.departed!=rite.id:
+		if memorial: memorial.queue_free()
+		memorial=preload("memorial.gd").new()
+		city.add_child(memorial)
+		memorial.setup(self,rite)
+	memorial.perform(self,rite,dt)
+
 func advance_frame(dt):
 	dt=minf(dt,0.15)
 	if ui.page in ["Portada","Mundos"]:
@@ -852,6 +879,7 @@ func advance_frame(dt):
 	if room:
 		room.activity(beds,studying)
 		for model in nursery_views.values(): model.animate(self,minf(time,dt*2.))
+	display_memorial(minf(time,dt*2))
 	update_pets(minf(time,dt*2))
 	if follow: focus=people[sim.s.active].position+Vector3.UP*1.19
 	view()

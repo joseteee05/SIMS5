@@ -13,6 +13,7 @@ static func stage(p):
 	return ELDER
 
 static func label(p):
+	if not p.get("alive",true): return "Falleció a los %d años"%p.age
 	if p.age==0:
 		var days=p.get("days_old",0)
 		return NAMES[stage(p)]+" · "+str(days)+(" día" if days==1 else " días")

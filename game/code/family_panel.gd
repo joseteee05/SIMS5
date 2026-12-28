@@ -120,7 +120,12 @@ func build(owner):
 	detail.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	if Family.can_tell(sim,sim.player(),person):
 		ui.icon_button(right,"Contar una historia",ui.story.bind(id),"Diario",true)
-	if sim.Nursery.young(person):
+	if not person.alive:
+		if person.has("successor"):
+			var successor=sim.s.people[person.successor]
+			ui.icon_button(right,"Heredó "+successor.name,ui.family_tree.bind(successor.id),"Hogar",true)
+		ui.icon_button(right,"Legado del hogar",ui.g.screen.bind("Legado"),"Diario")
+	elif sim.Nursery.young(person):
 		if person.family==sim.player().family:
 			ui.icon_button(right,"Ver cuidados",ui.show_child.bind(id),"Hogar",true)
 		else:

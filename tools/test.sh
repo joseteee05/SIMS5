@@ -34,6 +34,11 @@ grep -Fq "BIRTH_OK GENES_OK CARE_SAVE_OK EARLY_YEARS_OK" "$logs/nursery.log"
 grep -Fq "ADOPTION_OK SIBLINGS_OK AUTONOMOUS_CARE_OK TRAVEL_OK" "$logs/nursery.log"
 grep -Fq "PET_AND_BABY_OK" "$logs/nursery.log"
 grep -Fq "MATERNITY_MESH_OK 39" "$logs/nursery.log"
+XDG_DATA_HOME="$logs/legacy" BRISA_TEST_PROFILE=isolated check legacy "LEGACY_UI_OK MEMORIAL_OK SPIRIT_OK" --script ../tests/legacy.gd
+grep -Fq "DEED_OK WILL_OK BEREAVEMENT_OK ESTATE_SAVE_OK" "$logs/legacy.log"
+grep -Fq "FUNERAL_OK CANCEL_OK GROUP_OK VISIT_OK" "$logs/legacy.log"
+grep -Fq "GUARDIAN_OK" "$logs/legacy.log"
+XDG_DATA_HOME="$logs/lifespan" BRISA_TEST_PROFILE=isolated check lifespan "EIGHT_STAGES_OK GENETICS_OK DEEDS_OK 3" --script ../tests/lifespan.gd
 check systems "NEEDS_OK" --script ../tests/systems.gd
 check kitchen "KITCHEN_OK" --script ../tests/kitchen.gd
 check preferences "PREFERENCES_OK" --script ../tests/preferences.gd
