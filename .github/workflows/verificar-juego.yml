@@ -99,6 +99,8 @@ jobs:
             legacy = 'LEGACY_UI_OK MEMORIAL_OK SPIRIT_OK'
             lifespan = 'EIGHT_STAGES_OK GENETICS_OK DEEDS_OK 3'
             succession_worlds = 'ESTATES_TOTAL_OK 600'
+            care_priority = 'RESERVE_OK AUTO_WAKE_OK PLAYER_QUEUE_OK'
+            first_birthday = 'FIRST_BIRTHDAY_OK 44640 CARE [1-9][0-9]* LOW .* ZERO 0$'
             pets = 'PET_CARE_OK 6 VET_OK FAMILY_PET_OK'
             first_week = 'BABY_OK 4320 CARE_COUNT [1-9][0-9]* MEMBERS 301'
             controls = 'CAMERA_RESTORE_OK SETTINGS_RELOAD_OK'

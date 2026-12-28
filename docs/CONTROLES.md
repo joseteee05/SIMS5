@@ -32,7 +32,7 @@ El relato terminado suma hasta ocho puntos de afinidad, deja un recuerdo en ambo
 | De uno a cinco años | Practicar los pasos, enseñar palabras, dar la merienda, ayudar a asearse o preparar la siesta |
 | Desde los seis años | Se puede controlar directamente al personaje desde **Hogar** y explorar la ciudad. |
 
-Un año de vida dura 28 días de juego. Desactivar el envejecimiento detiene el crecimiento. El embarazo y las necesidades siguen su curso. Con la autonomía activa, un adulto disponible puede ocuparse de una necesidad baja. Para colocar una cuna hace falta dejar sitio para el mueble y para llegar a él desde la entrada.
+Un año de vida dura 28 días de juego. Desactivar el envejecimiento detiene el crecimiento. El embarazo y las necesidades siguen su curso. Con la autonomía activa, un adulto disponible puede ocuparse de una necesidad baja. Busca comida cuando la alimentación del menor baja al 50 % para tener tiempo de volver a casa. Al 33 % o menos, si todos están ocupados, puede despertarse quien se hubiera acostado por su cuenta. Las órdenes del jugador se mantienen. Para colocar una cuna hace falta dejar sitio para el mueble y para llegar a él desde la entrada.
 
 ## Testamento y despedida
 

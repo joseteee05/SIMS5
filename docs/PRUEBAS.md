@@ -1,5 +1,27 @@
 # Comprobaciones de la compilación interna
 
+## Alimentación hasta el primer cumpleaños
+
+`tests/first_birthday.gd` inicia un embarazo en Casa Abril al controlar a Clara. Deja actuar a los residentes con autonomía, envejecimiento y dificultad normal. Recorre los tres días de embarazo y los 28 días del primer año sin saltar minutos ni rellenar las necesidades desde la prueba. Se guarda y recupera la partida al terminar los días 1, 6, 17, 25 y 31. En ambas ejecuciones Sol llegó a la primera infancia y pudo practicar los pasos tras la última recarga.
+
+| Medida en la misma partida inicial | [Revisión 6e147a2](https://github.com/joseteee05/SIMS5/tree/6e147a277cc420a17b7e675b47c12d57019e946a) | Con aviso anticipado |
+| --- | ---: | ---: |
+| Minutos simulados | 44.640 | 44.640 |
+| Cuidados autónomos completados | 261 | 277 |
+| Mínimo del indicador de alimentación | 0 % | 9,28 % |
+| Minutos con la alimentación a cero | 57 | 0 |
+| Partidas recuperadas correctamente | 5 de 5 | 5 de 5 |
+
+La prueba de seis días había terminado antes del primer fallo. En el recorrido largo, al final del día 17 se habían acumulado 17 minutos con alimentación a cero. La respuesta anticipada y la posibilidad de despertar a un adulto que dormía por su cuenta eliminaron esos intervalos en esta partida. Quedan por estudiar otras dificultades, hogares con un solo adulto y varios menores a la vez.
+
+`tests/care_priority.gd` cubre el inicio de la toma, la protección de órdenes manuales y colas con varias acciones, y el respeto al interruptor de autonomía. La batería de Linux ejecuta la prueba corta. Para repetir la comparación larga sobre el código actual se puede usar un perfil temporal vacío.
+
+```bash
+XDG_DATA_HOME="$(mktemp -d)" BRISA_TEST_PROFILE=isolated godot --headless --path game --quit-after 3 --script ../tests/first_birthday.gd
+```
+
+El control de Windows busca la marca `FIRST_BIRTHDAY_OK 44640` con `ZERO 0` al final de la línea. Las capturas de las secciones siguientes proceden de las revisiones en las que se introdujeron esas escenas.
+
 ## El legado de Inés
 
 La [guía de juego](CONTROLES.md#testamento-y-despedida) describe cómo elegir heredero, reunir a la familia y evocar a un familiar de noche. Las [cuatro capturas](CAPTURAS.md#el-legado-de-inés) corresponden a una prueba visual distinta de la simulación larga.
@@ -40,7 +62,7 @@ XDG_DATA_HOME="$(mktemp -d)" BRISA_TEST_PROFILE=isolated godot --headless --path
 
 ### Instalación de la revisión con legado
 
-El instalador interno se generó con Godot 4.7.2 y NSIS y se probó en Wine. Su SHA-256 fue `af4e37d57a6fb642c967e747cd363bf0b19cc596008828de84c26486d8904e95`. El ejecutable de Windows x64 y los datos coincidieron con los exportados. En la instalación se capturaron cuatro imágenes de 1280 × 720 con OpenGL y llvmpipe. Apareció un aviso sobre el nivel de blanco SDR. El recorrido visual terminó con `LEGACY_OK`, `CLOSE_READY` y `SYNC_OK`. La prueba sin ventana devolvió seis marcas `CITY_OK`, `FIRST_DAY_WIN_OK` y `QA_OK`. Se desinstaló el juego y se verificó la retirada del ejecutable y sus datos. Esta prueba en software deja pendientes la GPU, Direct3D 12 y el rendimiento en Windows.
+La [revisión 6e147a2](https://github.com/joseteee05/SIMS5/tree/6e147a277cc420a17b7e675b47c12d57019e946a) superó [GitHub Actions en Linux y Windows Server 2025 x64](https://github.com/joseteee05/SIMS5/actions/runs/52351739860). En Windows se incluyeron el recorrido de las ocho etapas, los casos de sucesión, la instalación y las seis ciudades sin ventana. Para obtener las capturas se generó un instalador local con Godot 4.7.2 y NSIS y se probó en Wine. Su SHA-256 fue `af4e37d57a6fb642c967e747cd363bf0b19cc596008828de84c26486d8904e95`. El ejecutable de Windows x64 y los datos coincidieron con los exportados. En la instalación se capturaron cuatro imágenes de 1280 × 720 con OpenGL y llvmpipe. Apareció un aviso sobre el nivel de blanco SDR. El recorrido visual terminó con `LEGACY_OK`, `CLOSE_READY` y `SYNC_OK`. La prueba sin ventana devolvió seis marcas `CITY_OK`, `FIRST_DAY_WIN_OK` y `QA_OK`. Se desinstaló el juego y se verificó la retirada del ejecutable y sus datos. Esta prueba en software deja pendientes la GPU, Direct3D 12 y el rendimiento en Windows.
 
 ## Crianza en Greenvale
 
@@ -61,7 +83,7 @@ La batería de Linux `bash tools/test.sh` terminó con código 0, incluida la pr
 XDG_DATA_HOME="$(mktemp -d)" BRISA_TEST_PROFILE=isolated godot --headless --path game --quit-after 2 --script ../tests/first_week.gd
 ```
 
-Se simularon seis días completos, minuto a minuto y con autonomía. Durante los primeros 4.320 minutos se comprobó el trimestre en cada paso y se guardó y recuperó la partida. Sol nació en el minuto previsto. En los 4.320 minutos siguientes los adultos completaron 28 cuidados. La transición de recién nacido a bebé dejó 301 residentes en la partida. Los resultados reproducibles son `TERM_OK 4320 AUTONOMY_ON SAVE_OK` y `BABY_OK 4320 CARE_COUNT 28 MEMBERS 301`.
+En la revisión `bb4be04` se simularon seis días completos, minuto a minuto y con autonomía. Durante los primeros 4.320 minutos se comprobó el trimestre en cada paso y se guardó y recuperó la partida. Sol nació en el minuto previsto. En los 4.320 minutos siguientes los adultos completaron 28 cuidados. La transición de recién nacido a bebé dejó 301 residentes en la partida. En esa revisión se obtuvieron `TERM_OK 4320 AUTONOMY_ON SAVE_OK` y `BABY_OK 4320 CARE_COUNT 28 MEMBERS 301`.
 
 ### Instalación y capturas de crianza
 

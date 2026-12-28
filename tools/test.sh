@@ -39,6 +39,7 @@ grep -Fq "DEED_OK WILL_OK BEREAVEMENT_OK ESTATE_SAVE_OK" "$logs/legacy.log"
 grep -Fq "FUNERAL_OK CANCEL_OK GROUP_OK VISIT_OK" "$logs/legacy.log"
 grep -Fq "GUARDIAN_OK" "$logs/legacy.log"
 XDG_DATA_HOME="$logs/lifespan" BRISA_TEST_PROFILE=isolated check lifespan "EIGHT_STAGES_OK GENETICS_OK DEEDS_OK 3" --script ../tests/lifespan.gd
+check care_priority "RESERVE_OK AUTO_WAKE_OK PLAYER_QUEUE_OK" --script ../tests/care_priority.gd
 check systems "NEEDS_OK" --script ../tests/systems.gd
 check kitchen "KITCHEN_OK" --script ../tests/kitchen.gd
 check preferences "PREFERENCES_OK" --script ../tests/preferences.gd

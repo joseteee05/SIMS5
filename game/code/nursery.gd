@@ -225,11 +225,37 @@ static func finish(sim,p,t):
 		sim.memory(child,(milestone if milestone else "Mi primer cuidado")+" con "+p.name)
 		sim.memory(p,child.name+" · "+(milestone if milestone else t.verb))
 
+# Allow for the time it takes to finish an activity, walk home and give
+# a bottle. If the household is busy, only wake an autonomous sleeper.
+const MEAL_RESERVE=50.
+const WAKE_AT=33.
+
+static func wake(sim,child):
+	if child.needs[0]>WAKE_AT or caregiver(sim,child.id): return
+	if not sim.s.autonomy and child.family==sim.player().family: return
+	var sleeper=null
+	for id in sim.s.homes[child.family].members:
+		var adult=sim.s.people[id]
+		if not adult.alive or adult.age<18 or adult.world!=child.world: continue
+		if not adult.tasks: return
+		if adult.tasks.size()!=1: continue
+		var task=adult.tasks.front()
+		if not task.get("automatic",false) or task.verb not in ["Dormir","Descansar"]: continue
+		if sleeper==null or adult.needs[1]>sleeper.needs[1]: sleeper=adult
+	if sleeper==null: return
+	var nap=sleeper.tasks.pop_front()
+	if not care(sim,sleeper,child.id,SNACK if child.age else FEED,false):
+		sleeper.tasks.push_front(nap)
+
 static func help(sim,p):
 	if p.age<18 or not sim.s.get("little_ones",[]): return false
 	for id in sim.s.little_ones:
 		var child=sim.s.people[id]
-		if child.family!=p.family or child.needs.min()>=35: continue
+		if child.family!=p.family: continue
+		if child.needs[0]<=MEAL_RESERVE:
+			if care(sim,p,id,SNACK if child.age else FEED,false): return true
+			continue
+		if child.needs.min()>=35: continue
 		var verb=PLAY if Age.stage(child)==Age.BABY else (TEACH if child.age else SOOTHE)
 		match child.needs.find(child.needs.min()):
 			0: verb=SNACK if child.age else FEED
@@ -245,6 +271,7 @@ static func tick(sim):
 		var p=state.people[id]
 		if state.time%10==0:
 			for n in 8: sim.soothe(p,n,-[1.68,1.34,.92,1.3,.73,.82,.59,.56][n]*state.difficulty)
+			wake(sim,p)
 		if not state.aging: continue
 		p.minutes_old+=1
 		if p.minutes_old%DAY: continue

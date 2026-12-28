@@ -372,7 +372,9 @@ func tick():
 			for n in 8:
 				soothe(p,n,-D.DECAY[n]*s.difficulty/6.0)
 		if p.tasks.is_empty():
-			if (s.time+p.id)%13==0: plan(p)
+			if (s.time+p.id)%13==0:
+				plan(p)
+				if p.tasks: p.tasks.front().automatic=true
 			continue
 		var t=p.tasks[0]
 		if t.has("listening") or t.has("story"):

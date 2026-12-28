@@ -2,6 +2,8 @@
 
 ## Desarrollo interno · sin publicar
 
+- Los adultos anticipan la siguiente toma del bebé. Si todos están ocupados, puede despertarse quien hubiera elegido dormir por su cuenta. Las órdenes manuales quedan protegidas.
+
 - La vivienda tiene titular y testamento. Al fallecer un personaje mayor, su familia conserva el parentesco en el árbol y se puede consultar el historial de la casa. Si hereda un menor y se queda sin adultos, se incorpora una persona cuidadora.
 - En la despedida los familiares caminan hacia la entrada, se reúnen ante el retrato y guardan el recuerdo. Tras la ceremonia, el fantasma puede volver de noche junto a las flores.
 

@@ -112,6 +112,8 @@ El cuidador usa la ruta de calle hasta la vivienda y la cuadrícula interior de 
 
 Para reproducir la serie de crianza, en el comando de capturas anterior cambia `--generations` por `--nursery`. El guion de prueba de `nursery_photos.gd` adelanta el reloj a los hitos de la partida, elige el encuadre y utiliza la simulación para resolver el nacimiento, el cuidado y los cambios de etapa.
 
+El planificador marca las tareas que inicia con `automatic`. Cuando el indicador de alimentación de un menor llega al 50 %, un adulto disponible puede iniciar el biberón o la merienda. Si el nivel baja al 33 % y nadie está libre, el juego intenta despertar al adulto con más energía de entre quienes solo tienen una acción de descanso automático. El cambio se revierte si no hay ruta válida. El sistema respeta las órdenes manuales y la opción de desactivar la autonomía del hogar.
+
 ## Sucesión y despedida
 
 `legacy.gd` se ejecuta en cada cumpleaños con envejecimiento activo. La edad de fallecimiento se deriva del identificador estable y varía entre 85 y 96 años. La primera persona de un hogar antiguo es su titular inicial. El campo `holder` toma prioridad tras una sucesión. El campo opcional `heir` registra el testamento. La transmisión registra en `succession` la fecha, los identificadores, la vivienda y el saldo. El dinero sigue en la cuenta compartida. Los fallecidos salen de `members`, conservan su índice en `people` y mantienen las relaciones de ascendencia.
