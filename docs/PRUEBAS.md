@@ -2,6 +2,8 @@
 
 ## Alimentación hasta el primer cumpleaños
 
+La [revisión bbe7dd8](https://github.com/joseteee05/SIMS5/tree/bbe7dd82e7f41545c0176ed128062bde40552660) superó [GitHub Actions en Linux y Windows Server 2025 x64](https://github.com/joseteee05/SIMS5/actions/runs/52352631704). El [registro de Windows](https://github.com/joseteee05/SIMS5/actions/runs/52352631704/job/161923936562) coincide con los resultados locales en las ocho etapas, las 600 sucesiones y los 44.640 minutos del primer cumpleaños. El resultado fue `FIRST_BIRTHDAY_OK 44640 CARE 277 LOW 9.28000000000001 ZERO 0` en ambos equipos. El trabajo de Windows compiló e instaló el juego, recorrió las seis ciudades sin ventana y comprobó la desinstalación. No se distribuyeron binarios. Quedan pendientes la partida interactiva en Windows, la tarjeta gráfica y Direct3D 12.
+
 `tests/first_birthday.gd` inicia un embarazo en Casa Abril al controlar a Clara. Deja actuar a los residentes con autonomía, envejecimiento y dificultad normal. Recorre los tres días de embarazo y los 28 días del primer año sin saltar minutos ni rellenar las necesidades desde la prueba. Se guarda y recupera la partida al terminar los días 1, 6, 17, 25 y 31. En ambas ejecuciones Sol llegó a la primera infancia y pudo practicar los pasos tras la última recarga.
 
 | Medida en la misma partida inicial | [Revisión 6e147a2](https://github.com/joseteee05/SIMS5/tree/6e147a277cc420a17b7e675b47c12d57019e946a) | Con aviso anticipado |
@@ -12,7 +14,7 @@
 | Minutos con la alimentación a cero | 57 | 0 |
 | Partidas recuperadas correctamente | 5 de 5 | 5 de 5 |
 
-La prueba de seis días había terminado antes del primer fallo. En el recorrido largo, al final del día 17 se habían acumulado 17 minutos con alimentación a cero. La respuesta anticipada y la posibilidad de despertar a un adulto que dormía por su cuenta eliminaron esos intervalos en esta partida. Quedan por estudiar otras dificultades, hogares con un solo adulto y varios menores a la vez.
+La prueba de seis días había terminado antes del primer fallo. En el recorrido largo, al final del día 17 se habían acumulado 17 minutos con alimentación a cero. La respuesta anticipada y la posibilidad de despertar a un adulto que dormía por su cuenta eliminaron esos intervalos en esta partida. Este resultado corresponde a los García en dificultad normal. Quedan por estudiar hogares con un solo adulto y las situaciones de varios menores a largo plazo.
 
 `tests/care_priority.gd` cubre el inicio de la toma, la protección de órdenes manuales y colas con varias acciones, y el respeto al interruptor de autonomía. La batería de Linux ejecuta la prueba corta. Para repetir la comparación larga sobre el código actual se puede usar un perfil temporal vacío.
 
@@ -21,6 +23,25 @@ XDG_DATA_HOME="$(mktemp -d)" BRISA_TEST_PROFILE=isolated godot --headless --path
 ```
 
 El control de Windows busca la marca `FIRST_BIRTHDAY_OK 44640` con `ZERO 0` al final de la línea. Las capturas de las secciones siguientes proceden de las revisiones en las que se introdujeron esas escenas.
+
+### Adopciones en las tres dificultades
+
+`tests/care_difficulty.gd` empieza en el hogar inicial de Greenvale con dos adultos y adopta a uno o dos recién nacidos. Cada prueba dura seis días completos, con autonomía y sin adelantar el reloj. Se mide el mínimo del indicador de alimentación entre los menores y cada uno de los minutos con el indicador vacío. El número de cuidados incluye todas las actividades de crianza completadas, también las de higiene, juego y descanso.
+
+| Dificultad | Bebés | Cuidados por menor | Alimentación mínima | Minutos a cero |
+| --- | ---: | --- | ---: | ---: |
+| Relajado | 1 | 40 | 32,30 % | 0 |
+| Relajado | 2 | 41 y 40 | 30,11 % | 0 |
+| Normal | 1 | 60 | 27,76 % | 0 |
+| Normal | 2 | 60 y 60 | 27,76 % | 0 |
+| Difícil | 1 | 81 | 20,03 % | 0 |
+| Difícil | 2 | 82 y 81 | 15,33 % | 0 |
+
+Para repetir la prueba en Linux, ejecuta el comando siguiente. La salida completa contiene seis líneas con `EMPTY_MIN 0` y la marca final `CASES_OK 6`. Los resultados de la tabla proceden de una única partida inicial por configuración con el código de `bbe7dd8`.
+
+```bash
+XDG_DATA_HOME="$(mktemp -d)" godot --headless --path game --quit-after 3 --script ../tests/care_difficulty.gd
+```
 
 ## El legado de Inés
 
