@@ -2,6 +2,10 @@
 
 ## Desarrollo interno · sin publicar
 
+- Se puede reservar el taxi Estela desde un solar, consultar el precio, cancelar antes de subir y guardar la partida durante el viaje.
+- Los coches tienen reflejos en la carrocería y sombra de contacto. Las ruedas del taxi giran durante el trayecto.
+- Al salir, el juego sincroniza el renderizado y espera a que termine una tarea de los hilos de trabajo. Dos pruebas de cierre con Vulkan por software terminaron correctamente.
+
 - Las copas de los árboles conservan grupos de hojas al alejar la cámara. Las flores tienen pétalos modelados y cada jardinera se dibuja por separado.
 - Las fachadas ocultan objetos que quedan detrás de ellas. El reflejo de la calzada se ajusta al tamaño de la ventana y las sombras de la luna se desvanecen cuando la tapan las nubes.
 

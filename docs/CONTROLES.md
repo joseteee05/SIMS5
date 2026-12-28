@@ -8,6 +8,12 @@
 4. Abre **Hogar** para ver la vivienda, seleccionar otro miembro o cambiar de familia. **Acciones** permite consultar y cancelar la cola. **Mapa** agrupa los solares por barrio.
 5. Para colocar mobiliario, abre **Construir** y entra en tu vivienda. Elige un color, selecciona un objeto y haz clic sobre el suelo de la estancia. Cada colocación válida se cobra por separado. Puedes buscar por nombre, uso o descripción, filtrar por categoría y limitar la lista a lo que puedes pagar con **A mi alcance**.
 
+## Pedir un taxi
+
+En una partida nueva de **Metropolis Bay**, abre **Mapa → Casa Azul → Pedir taxi**. También puedes pulsar una fachada. La opción de taxi aparece para destinos alejados e indica el precio. Pulsa **F** para seguir al personaje.
+
+Puedes cancelar en **Acciones** antes de subir. Si en el momento de la recogida ya no tienes saldo suficiente, el personaje sigue a pie sin pagar. Una vez en marcha, puedes pausar, guardar y reanudar el viaje.
+
 ## Cara y armario
 
 En **Cara**, arrastra los ojos, los pómulos, la nariz, los labios o la mandíbula. También puedes usar los deslizadores y graduar las pecas. **Estilo** cambia el corte, el color de pelo y los ojos. En **Cuerpo** puedes elegir cómo camina el personaje.

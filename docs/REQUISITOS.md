@@ -4,15 +4,15 @@ Cada fila resume un apartado del encargo. El criterio pendiente es una condició
 
 ## Avance estimado
 
-**Alrededor del 20 % hacia la versión 1.0.** La revisión de los 43 apartados suma 840 puntos de 4.300 posibles (19,5 %). Ningún apartado ha superado todavía todas sus condiciones de cierre.
+**Alrededor del 20 % hacia la versión 1.0.** La revisión de los 43 apartados suma 855 puntos de 4.300 posibles (19,9 %). Ningún apartado ha superado todavía todas sus condiciones de cierre.
 
 Cada apartado pesa lo mismo. La puntuación refleja una valoración del alcance funcional. Las horas restantes y el nivel de realismo visual pueden evolucionar a otro ritmo. La tabla de inventario recoge por separado las cantidades observables en el juego.
 
 | Puntos | Criterio de revisión | Apartados |
 | ---: | --- | ---: |
 | 0 | Falta una implementación específica o la entrega solicitada | 3 |
-| 10 | Existen componentes iniciales, datos o un recorrido muy limitado | 19 |
-| 25 | Funciona un recorrido principal y faltan sistemas o actividades importantes | 16 |
+| 10 | Existen componentes iniciales, datos o un recorrido muy limitado | 18 |
+| 25 | Funciona un recorrido principal y faltan sistemas o actividades importantes | 17 |
 | 50 | Funcionan varias partes principales y se han probado en conjunto | 5 |
 | 75 | Alcance y cantidades cubiertos, pendiente la validación final | 0 |
 | 100 | Todos los requisitos del apartado verificados en la versión de destino | 0 |
@@ -43,7 +43,7 @@ Cada apartado pesa lo mismo. La puntuación refleja una valoración del alcance 
 | 20 | 25 | Mascotas | 6 especies con modelos, cuidados y vínculos individuales | Navegación autónoma, clínica visitable, interacciones y animaciones específicas de cada truco |
 | 21 | 25 | Estaciones | Cuatro estaciones, nueve estados de tiempo regionales, previsión de cinco días, lluvia, nieve con espesor variable, granizo, vegetación, tráfico, refugio y desgaste por exposición | Cultivos, huellas persistentes, tormenta eléctrica, gestión del calor en interiores y reacciones individuales |
 | 22 | 10 | Calendario | Agenda, paso de días y eventos | Celebraciones con reglas y contenido específico |
-| 23 | 10 | Transporte | Una berlina propia y circulación ambiental | 50 modelos, propiedad, conducción, transporte público y rutas |
+| 23 | 25 | Transporte | Berlina Brisa, taxi Estela, reservas y trayectos de pago en las seis ciudades | 50 modelos, propiedad, conducción, transporte público, tráfico y rutas entre ciudades |
 | 24 | 25 | Dispositivos | Móvil, llamadas, mensajes con respuesta, red local ficticia, cámara, banca y ordenador para estudiar | Transporte, reservas y dispositivos interactivos con más servicios |
 | 25 | 10 | Música | Tres instrumentales cortos propios, cinco contextos, rotación y fundido entre dos reproductores | 60 composiciones distintas con mezcla, duración y distribución adecuadas |
 | 26 | 25 | Radio | Brisa con tres temas, biblioteca personal, selector, volumen y altavoces con acciones de escuchar y bailar. Diez emisoras configurables | Dotar de repertorio a cada emisora, audio espacial por aparato, vehículos y locales |
@@ -82,7 +82,7 @@ El comando `godot --headless --path game --script ../tests/content.gd` examina l
 | Tipos de negocio | 20 | 20 definiciones que comparten lógica |
 | Habilidades | 23 | 23 progresiones de nivel |
 | Recetas | 150 | 150 nombres únicos, 10 categorías, niveles, ingredientes, costes, tiempo, calidad y raciones. Las animaciones son compartidas |
-| Vehículos | 50 | Una berlina. Las pinturas comparten geometría |
+| Vehículos | 50 | 2 modelos distintos, la berlina Brisa y el taxi Estela |
 | Pistas musicales | 60 | 3 piezas cortas. Ventanas dura 21,57 s, Planos dura 18,64 s y Azotea dura 15,48 s |
 | Emisoras | 10 | Brisa reproduce los tres temas. Las diez emisoras temáticas configuradas aún no tienen repertorio y no se contabilizan |
 | Mascotas | Varias especies | 6 especies con modelos animados y simulación parcial. Peces y hámsteres se ven en la vivienda |

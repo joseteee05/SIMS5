@@ -2,6 +2,16 @@
 
 Imágenes reales de desarrollo tomadas durante las pruebas. Las de Godot en Linux miden 1440 × 810, salvo las comparaciones de renderizado a 960 × 540. Las series de Windows de las revisiones `dc5655c`, `9e9aeab` y `0bfea17` miden 1280 × 720.
 
+## Taxi en Metropolis Bay
+
+En este recorrido, el personaje pide un taxi a Casa Azul por 16 €. El saldo pasa de 12.850 € a 12.834 € al subir. Las dos primeras imágenes proceden de la misma partida con OpenGL. Las de Vulkan muestran el tráfico ambiental en otras condiciones de luz y visibilidad.
+
+[![Taxi Estela durante el trayecto](capturas/117-En-marcha.png)](capturas/117-En-marcha.png)
+
+| [Reserva](capturas/115-Reserva.png) | [Tormenta con Vulkan](capturas/100-Noche-Forward.png) | [Niebla con Vulkan](capturas/101-Niebla-Forward.png) |
+| --- | --- | --- |
+| ![Tarifa mostrada antes de subir](capturas/115-Reserva.png) | ![Faros en la calle mojada](capturas/100-Noche-Forward.png) | ![Niebla al amanecer](capturas/101-Niebla-Forward.png) |
+
 ## Tormenta en Metropolis Bay
 
 La misma esquina a las 21:38 del primer día, con la cámara a ras de calle y el perfil alto. Ambas capturas proceden de Godot 4.7.2 sobre Mesa en Linux. El [recuento de geometría](PRUEBAS.md#geometría-de-la-calle) incluye el reflejo del pavimento.

@@ -1,5 +1,22 @@
 # Comprobaciones de la compilación interna
 
+## Revisión 514acff en Windows
+
+[GitHub Actions](https://github.com/joseteee05/SIMS5/actions/runs/52249245149) compiló la [revisión 514acff](https://github.com/joseteee05/SIMS5/tree/514acff396b806e62818b83b6133546fe9c08edf) en Windows Server 2025 x64. El borrador de GitHub contiene el instalador sin firma digital, la suma del instalador y un ZIP. Para instalar desde el ZIP, usa **Extraer todo** y abre el EXE. Guarda antes una copia de las partidas.
+
+| Archivo | SHA-256 |
+| --- | --- |
+| `SIMS5_Setup_Windows_514acff.exe` (379,1 MiB) | `a44eb6551a96a75352c2e769ef5d23547f37dd019918f60d56f86121acd1f40b` |
+| `SIMS5_514acff.zip` | `65d1408dea8d681427f1c303cd3c3597ab69e647e239fe590800d97557c31ec3` |
+
+La instalación silenciosa conservó el ejecutable y los datos exportados sin cambios. Se comprobó el acceso de compatibilidad. El juego instalado superó las pruebas sin ventana de las seis ciudades, el hogar, el armario, el invierno, la cámara, la cocina, las mascotas y la radio. La desinstalación conservó la pista personal y el marcador de partidas. Se extrajo el ZIP en Windows y se compararon los archivos. También se descargó el ZIP desde el borrador y se verificaron las huellas, la integridad del instalador y las descargas reanudables del servidor de prueba.
+
+### Taxi y cierre del juego
+
+Antes de exportar, se probaron 780 combinaciones de origen y destino en la red compartida de calles. Se verificaron cobros y saldos en las seis ciudades. La prueba de interfaz cubrió la cancelación sin cargo, el giro de las ruedas, la pausa, el guardado y la carga durante el viaje y la llegada al destino. En Linux se ejecutó `bash tools/test.sh` con código 0.
+
+Al cerrar el juego se detiene el envío de fotogramas y se sincroniza el renderizado. En Linux con Mesa llvmpipe y `GALLIVM_PERF=nopt`, el ensayo de la calle a 560 × 315 y el de tormenta y niebla a 960 × 540 terminaron con código 0 usando Vulkan. Las [capturas del taxi](CAPTURAS.md#taxi-en-metropolis-bay) a 1440 × 810 se tomaron con OpenGL. Falta validar la salida gráfica, el cierre y el rendimiento en una GPU de Windows con Direct3D 12 o Vulkan, la salida de audio física, las actualizaciones y las partidas largas.
+
 ## Revisión 0b3c18e en Windows
 
 [GitHub Actions](https://github.com/joseteee05/SIMS5/actions/runs/52246008253) probó las mallas de la [revisión 0b3c18e](https://github.com/joseteee05/SIMS5/tree/0b3c18ec0e1f72f9aeb4a20388ffcf9cde365de3) y exportó el juego en Windows Server 2025 x64. El instalador de prueba permanece en un borrador de GitHub con acceso restringido.
@@ -50,7 +67,7 @@ En Linux con Mesa llvmpipe, la prueba aislada `tests/snow_materials.gd` terminó
 | OpenGL, Compatibilidad | 0,396 → 0,659 | 0,544 → 0,633 |
 | Vulkan, Forward+ | 0,404 → 0,680 | 0,557 → 0,652 |
 
-El recorrido completo de tormenta y niebla de `tools/weather_forward.gd` con Vulkan por software a 960 × 540 agotó los 400 segundos sin guardar la primera imagen. Terminó con código 124. Sigue pendiente aislar la causa y comprobar el recorrido en una GPU física. La prueba de dos materiales solo comprueba que la cobertura modifica el color de las dos superficies.
+El recorrido completo de tormenta y niebla de `tools/weather_forward.gd` con Vulkan por software a 960 × 540 agotó los 400 segundos sin guardar la primera imagen. Terminó con código 124. En la revisión 514acff el recorrido se completó con Vulkan por software. Falta repetirlo en una GPU física. La prueba de dos materiales solo comprueba que la cobertura modifica el color de las dos superficies.
 
 ## Tiempo y estaciones
 

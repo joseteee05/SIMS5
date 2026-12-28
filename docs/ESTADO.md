@@ -18,6 +18,10 @@ La previsión se puede consultar desde el reloj y el teléfono. Los desplazamien
 
 El espesor de la nieve condiciona el tráfico, las hojas y la cobertura del pavimento, la hierba y los tejados inclinados. Los residentes sin conjuntos propios de las cuatro ciudades frías llevan chaqueta, botas y bufanda en invierno. El personaje activo conserva el control del vestuario. Faltan pisadas, acumulación volumétrica y la regulación del calor en interiores.
 
+## Desplazamientos en taxi
+
+El taxi espera junto a la acera, sigue los carriles de la ciudad y deja al viajero cerca de la puerta. La lluvia y la nieve pueden alargar el viaje. La tarifa se calcula por distancia y se cobra al subir. Hay una reserva activa por ciudad. El coche aparece en la recogida y se retira al terminar. Faltan el conductor visible, las animaciones de entrada y salida y la coordinación del tráfico para prevenir colisiones.
+
 ## Vida dentro de la vivienda
 
 Los clics en el suelo permiten caminar por las habitaciones. Las rutas evitan obstáculos fijos. Diez tipos de mueble tienen plazas y posturas de uso. El sofá dispone de tres plazas y la cama de dos. Al compartir sofá los ocupantes pueden mirarse. El estudio en el portátil concede experiencia y, si hay matrícula, un crédito.
@@ -35,7 +39,7 @@ El personaje interpola la entrada y la salida de los asientos y de la cama, incl
 | Trabajo y estudio | 30 profesiones con turnos y pagos, 23 habilidades y 13 titulaciones con créditos | Profesiones activas, centros especializados, clases, ramas, minijuegos y progresión diferenciada |
 | Comercio | 20 tipos con lógica común de inventario, plantilla, demanda, precio y horario | Locales y servicios gestionables con flujos específicos por tipo, personal individualizado y clientes presenciales |
 | Animales | 6 especies con modelos animados, adopción, alimentación, necesidades, entrenamiento, vínculo individual, paseos, consulta veterinaria y crías | Navegación independiente con obstáculos, más especies, interacción física y visita al veterinario en un edificio propio |
-| Transporte | Un automóvil propio con variantes de pintura y circulación ambiental | 50 modelos distintos, tráfico simulado, transporte público, propiedad y conducción |
+| Transporte | Dos modelos propios, circulación ambiental y trayectos de pago en taxi con guardado en ruta | 50 modelos distintos, tráfico simulado, transporte público, propiedad y conducción |
 | Móvil | Doce accesos, mensajes diferidos, publicaciones y reacciones, consultas y traspasos de ahorro | Transporte, reservas, compras completas y servicios por dispositivo |
 | Cocina | 150 recetas en 10 categorías con ingredientes, niveles, costes, tiempo, calidad, despensa y raciones con caducidad | Utensilios y platos modelados por receta, elaboración por etapas y comidas familiares |
 | Audio | Tres instrumentales propios, clic, fundidos, temas por escena, biblioteca local, selector de pistas y altavoces | 60 pistas, repertorio para las diez emisoras temáticas, sonido posicional, voces, ambientes y efectos sincronizados |

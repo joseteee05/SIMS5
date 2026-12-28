@@ -102,6 +102,19 @@ Con suelo mojado, la calidad alta activa una cámara reflejada respecto a un pla
 
 Para repetir la serie, crea una carpeta vacía y ejecuta `BRISA_CAPTURE=/ruta/capturas godot --path game --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --script ../tools/weather.gd`.
 
+## Taxi Estela
+
+El modelo exportado se incluye en el repositorio. Para regenerarlo desde la raíz con Blender 4.3.2 y para reproducir la toma con una sesión gráfica de Godot, usa los comandos siguientes.
+
+```bash
+blender -b -t 1 --factory-startup --python-exit-code 1 --python tools/taxi.py -- "$PWD/game/art/props/taxi.glb"
+godot --headless --path game --import
+mkdir -p "$PWD/capturas-taxi"
+BRISA_CAPTURE="$PWD/capturas-taxi" godot --path game --rendering-method gl_compatibility --rendering-driver opengl3 --resolution 1440x810 --script ../tools/taxi.gd
+```
+
+El grafo de calles de `game/code/taxi.gd` distingue sentidos y redondea las esquinas con curvas de Bézier. El trayecto guarda las posiciones, la distancia recorrida, la fase y el precio en la cola de acciones. La tarifa en euros es 4 más el resultado de multiplicar los metros por 0,135 y redondear hacia arriba. La prueba `tests/taxi.gd` forma parte de `bash tools/test.sh`.
+
 ## Geometría urbana
 
 El importador de los dos árboles en `game/addons/canopy/import.gd` agrupa los triángulos conectados de cada hoja. En las copas distantes conserva la hoja de mayor área de cada celda y adapta su tamaño. El tronco mantiene sus niveles de detalle de Godot. Las flores de `flower_bed.gd` se agrupan en mallas locales de 336 triángulos. La cámara del reflejo excluye las flores pequeñas y reduce el detalle de las mallas lejanas.
