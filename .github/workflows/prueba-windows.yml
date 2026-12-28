@@ -6,7 +6,7 @@ on:
     paths: ['.github/workflows/prueba-windows.yml']
 
 permissions: {}
-concurrency: instalador-interno-0b3c18e
+concurrency: instalador-interno-514acff
 jobs:
   windows:
     if: github.repository == 'joseteee05/SIMS5' && github.ref == 'refs/heads/main'
@@ -18,7 +18,7 @@ jobs:
       - name: Obtener la revisión del borrador
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
-          ref: 0b3c18ec0e1f72f9aeb4a20388ffcf9cde365de3
+          ref: 514acff396b806e62818b83b6133546fe9c08edf
           persist-credentials: false
       - name: Verificar Godot y preparar las herramientas
         shell: pwsh
@@ -51,6 +51,11 @@ jobs:
           if ($LASTEXITCODE) { throw 'Fallo en la prueba de geometría' }
           $lines = Get-Content $log
           if ($lines -match 'SCRIPT ERROR:|^ERROR:|Assertion failed' -or !($lines -match 'SCENERY_OK')) { throw 'Geometría urbana sin verificar' }
+          $log = Join-Path $env:RUNNER_TEMP 'taxi.log'
+          & $godot --headless --path game --log-file $log --quit-after 600 --script ../tests/taxi.gd
+          if ($LASTEXITCODE) { throw 'Fallo en los trayectos de taxi' }
+          $lines = Get-Content $log
+          if ($lines -match 'SCRIPT ERROR:|^ERROR:|Assertion failed' -or !($lines -match 'TAXI_UI_OK TAXI_SAVE_OK WHEELS_OK') -or !($lines -match 'LANES_OK 780') -or !($lines -match 'TAXI_FARES_OK WORLDS_OK')) { throw 'Taxi sin verificar' }
           Remove-Item Env:\BRISA_TEST_PROFILE
           & $godot --headless --path game --export-release "Windows Desktop" ../build/SIMS5.exe
           if ($LASTEXITCODE) { throw 'Error de exportación' }
@@ -105,9 +110,15 @@ jobs:
           if (!(Test-Path $song) -or (Get-FileHash $song).Hash -ne $songHash) { throw 'No se conservó la música personal' }
           Write-Host "PERSONAL_MUSIC_PRESERVED_OK"
           if (Test-Path $link) { throw 'No se retiró el acceso Compatibilidad' }
-          Rename-Item build\SIMS5_Setup.exe SIMS5_Setup_Windows_0b3c18e.exe
-          $hash = (Get-FileHash 'build\SIMS5_Setup_Windows_0b3c18e.exe').Hash.ToLowerInvariant()
-          "$hash  SIMS5_Setup_Windows_0b3c18e.exe" | Set-Content build\SHA256-Windows.txt -Encoding ascii
+          Rename-Item build\SIMS5_Setup.exe SIMS5_Setup_Windows_514acff.exe
+          $hash = (Get-FileHash 'build\SIMS5_Setup_Windows_514acff.exe').Hash.ToLowerInvariant()
+          "$hash  SIMS5_Setup_Windows_514acff.exe" | Set-Content build\SHA256-Windows.txt -Encoding ascii
+          $zip = 'build\SIMS5_514acff.zip'
+          Compress-Archive -LiteralPath 'build\SIMS5_Setup_Windows_514acff.exe','build\SHA256-Windows.txt' -DestinationPath $zip -CompressionLevel NoCompression
+          $check = Join-Path $env:RUNNER_TEMP 'zip-check'
+          Expand-Archive -LiteralPath $zip -DestinationPath $check
+          if ((Get-FileHash "$check\SIMS5_Setup_Windows_514acff.exe").Hash -ne $hash -or (Get-FileHash "$check\SHA256-Windows.txt").Hash -ne (Get-FileHash 'build\SHA256-Windows.txt').Hash) { throw 'Error al verificar el ZIP de descarga' }
+          Write-Host "WINDOWS_ZIP_OK $((Get-FileHash $zip).Hash)"
           Write-Host "WINDOWS_INSTALL_QA_UNINSTALL_OK $hash"
       - name: Adjuntar únicamente al borrador interno
         shell: pwsh
@@ -115,7 +126,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $repo = 'joseteee05/SIMS5'
-          $draft = gh api "repos/$repo/releases/500487147" | ConvertFrom-Json
-          if (!$draft.draft -or $draft.tag_name -ne 'prueba-0b3c18e' -or $draft.target_commitish -ne '0b3c18ec0e1f72f9aeb4a20388ffcf9cde365de3') { throw 'El borrador no coincide' }
-          gh release upload prueba-0b3c18e build/SIMS5_Setup_Windows_0b3c18e.exe build/SHA256-Windows.txt --repo $repo
+          $draft = gh api "repos/$repo/releases/500507811" | ConvertFrom-Json
+          if (!$draft.draft -or $draft.tag_name -ne 'prueba-514acff' -or $draft.target_commitish -ne '514acff396b806e62818b83b6133546fe9c08edf') { throw 'El borrador no coincide' }
+          gh release upload prueba-514acff build/SIMS5_Setup_Windows_514acff.exe build/SHA256-Windows.txt build/SIMS5_514acff.zip --repo $repo
           if ($LASTEXITCODE) { throw 'No se pudieron adjuntar los archivos al borrador' }
