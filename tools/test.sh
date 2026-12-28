@@ -25,6 +25,10 @@ XDG_DATA_HOME="$logs/scenery" BRISA_TEST_PROFILE=isolated check scenery "SCENERY
 XDG_DATA_HOME="$logs/taxi" BRISA_TEST_PROFILE=isolated check taxi "TAXI_UI_OK TAXI_SAVE_OK WHEELS_OK" --script ../tests/taxi.gd
 grep -Fq "LANES_OK 780" "$logs/taxi.log"
 grep -Fq "TAXI_FARES_OK WORLDS_OK" "$logs/taxi.log"
+XDG_DATA_HOME="$logs/generations" BRISA_TEST_PROFILE=isolated check generations "GENERATIONS_UI_OK GAZE_OK VEHICLE_CAMERA_OK" --script ../tests/generations.gd
+grep -Fq "BIRTHDAYS_OK RETIREMENT_OK AGING_TOGGLE_OK" "$logs/generations.log"
+grep -Fq "FAMILY_TREE_OK STORY_SAVE_OK INHERITANCE_OK" "$logs/generations.log"
+grep -Fq "STRIDE_SUPPORT_OK 20 CORNERS_OK" "$logs/generations.log"
 check systems "NEEDS_OK" --script ../tests/systems.gd
 check kitchen "KITCHEN_OK" --script ../tests/kitchen.gd
 check preferences "PREFERENCES_OK" --script ../tests/preferences.gd

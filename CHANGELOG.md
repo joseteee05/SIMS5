@@ -2,6 +2,11 @@
 
 ## Desarrollo interno · sin publicar
 
+- Greenvale estrena una familia con tres generaciones en dos domicilios. El árbol conecta retratos y permite elegir un personaje, consultar su diario y contar historias a los descendientes.
+- Los personajes adaptan su altura, proporciones, expresión y postura a la edad. Al contar una historia miran a su interlocutor y acompañan el relato con gestos.
+- Los pasos siguen la distancia recorrida. Las rodillas se flexionan y las sombras bajo los zapatos se atenúan al levantar el pie. Al cancelar un paseo en la calle se conserva el avance visible.
+- Casa Abril tiene un porche con luz, valla y jardineras. La cámara de seguimiento oculta los vehículos ambientales que tapan al personaje.
+
 - Se puede reservar el taxi Estela desde un solar, consultar el precio, cancelar antes de subir y guardar la partida durante el viaje.
 - Los coches tienen reflejos en la carrocería y sombra de contacto. Las ruedas del taxi giran durante el trayecto.
 - Al salir, el juego sincroniza el renderizado y espera a que termine una tarea de los hilos de trabajo. Dos pruebas de cierre con Vulkan por software terminaron correctamente.

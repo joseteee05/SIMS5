@@ -8,6 +8,15 @@
 4. Abre **Hogar** para ver la vivienda, seleccionar otro miembro o cambiar de familia. **Acciones** permite consultar y cancelar la cola. **Mapa** agrupa los solares por barrio.
 5. Para colocar mobiliario, abre **Construir** y entra en tu vivienda. Elige un color, selecciona un objeto y haz clic sobre el suelo de la estancia. Cada colocación válida se cobra por separado. Puedes buscar por nombre, uso o descripción, filtrar por categoría y limitar la lista a lo que puedes pagar con **A mi alcance**.
 
+## Tres generaciones en Greenvale
+
+1. Empieza una partida nueva en **Greenvale**. Tras confirmar el personaje, abre **Hogar → Conocer a los García**. Las partidas anteriores conservan sus habitantes.
+2. Selecciona el retrato de **Inés García** y pulsa **Controlar personaje**. En **Hogar → Árbol familiar**, selecciona a su nieta **Lara García**.
+3. Pulsa **Contar una historia** y deja correr el reloj. Si están ocupadas, espera a que ambas terminen sus acciones. Inés se acerca a Lara y la niña levanta la mirada y asiente.
+4. Vuelve al árbol y pulsa sobre cada una para leer su último recuerdo. **Mi rama** vuelve al personaje que controlas. Para leer el diario completo de un familiar, toma el control de ese personaje y pulsa **Ver diario** en su retrato.
+
+El relato terminado suma hasta ocho puntos de afinidad, deja un recuerdo en ambos diarios y concede tres horas de inspiración. Puedes guardar durante la conversación. Si cancelas el relato en **Acciones**, las dos quedan libres y el recuerdo queda sin registrar.
+
 ## Pedir un taxi
 
 En una partida nueva de **Metropolis Bay**, abre **Mapa → Casa Azul → Pedir taxi**. También puedes pulsar una fachada. La opción de taxi aparece para destinos alejados e indica el precio. Pulsa **F** para seguir al personaje.

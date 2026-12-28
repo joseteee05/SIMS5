@@ -1,4 +1,5 @@
 extends Node3D
+const Ground=preload("grounding.gd")
 const City=preload("city.gd")
 const Atlas=preload("atlas.gd")
 var city
@@ -68,6 +69,8 @@ func _ready():
 	if "--audio-check" in OS.get_cmdline_user_args():
 		await audio_check()
 	elif "--qa" in OS.get_cmdline_user_args(): run_qa()
+	if "--generations" in OS.get_cmdline_user_args() and OS.get_environment("BRISA_CAPTURE")!="" and DisplayServer.get_name()!="headless":
+		await preload("generation_photos.gd").run(self)
 	if "--living" in OS.get_cmdline_user_args() and OS.get_environment("BRISA_CAPTURE")!="":
 		await living_photos()
 	if "--daily" in OS.get_cmdline_user_args() and OS.get_environment("BRISA_CAPTURE")!="":
@@ -214,6 +217,8 @@ func redress(id):
 	spawn(sim.s.people[id])
 	people[id].transform=at
 	people[id].phase=old.phase
+	people[id].stride_cycle.steps=old.stride_cycle.steps
+	people[id].visible=old.visible
 	people[id].face_time=old.face_time
 
 func spawn(p):
@@ -225,6 +230,8 @@ func spawn(p):
 	actor.dress(sim.Wardrobe.for_season(p,sim.s.active,city.season))
 	actor.position=p.pos
 	actor.rotation.y=1.07 if p.id==0 else (-1.22 if p.id==1 else p.id*2.7)
+	Ground.attach(actor)
+	Ground.settle(actor,city.sea)
 func refresh_pets():
 	pet_camera=-1
 	for model in companions:
@@ -733,6 +740,7 @@ func advance_frame(dt):
 		var p=sim.s.people[id]
 		var node=people[id]
 		if not node.visible: continue
+		var previous=node.position
 		var target=p.pos
 		var seat={}
 		var progress=-1.
@@ -766,10 +774,13 @@ func advance_frame(dt):
 				var destination=p.tasks[0]
 				var lot=destination.get("cook_lot",destination.get("item_lot",destination.get("furn",{}).get("lot",-1)))
 				if lot==city.open_lot: target=destination.indoors
+		var street=not room and not seat
+		var on_route=street and task and not task.path.is_empty()
+		if on_route: target=sim.walk_preview(p,task,accum)
 		var delta=target-node.position
-		var walking=delta.length()>0.05
+		var walking=delta.length_squared()>(.0000001 if street else .0025)
 		if walking and time>0:
-			node.position=node.position.move_toward(target,time*3.35)
+			node.position=node.position.move_toward(target,time*(2.15 if on_route else 3.35))
 			node.rotation.y=lerp_angle(node.rotation.y,atan2(delta.x,delta.z),minf(1,dt*11))
 		elif not seat and not stepping and room and p.tasks and p.tasks[0].has("facing") and time>0:
 			node.rotation.y=lerp_angle(node.rotation.y,p.tasks[0].facing,minf(1,dt*7))
@@ -783,10 +794,24 @@ func advance_frame(dt):
 			node.feeling=sim.mood(p)
 			if p.tasks and p.tasks[0].has("recipe"): node.course=sim.Kitchen.recipes()[p.tasks[0].recipe].category
 			var verb=p.tasks[0].verb if p.tasks else ""
+			var look=Vector2.ZERO
+			if not walking and task and task.other in people:
+				var peer=people[task.other]
+				var eyes=peer.position-node.position
+				if peer.visible and eyes.length_squared()<9.:
+					var height_diff=sim.Age.height(p)-sim.Age.height(sim.s.people[task.other])
+					look.x=clampf(atan2(.86*height_diff,maxf(.4,eyes.length())),float(-.54),.54)
+					look.y=clampf(wrapf(atan2(eyes.x,eyes.z)-node.rotation.y,-PI,PI),-.62,.62)
+			node.attention=node.attention.lerp(look,1.-exp(-9.*visual_time))
+			if task.get("listening",false) and task.other in people and node.position.distance_to(people[task.other].position)<1.9: verb="Escuchar un relato"
+			if walking or on_route: verb=""
 			if verb=="Cocinar" and (room==null or p.id!=sim.s.active or p.tasks[0].get("cook_lot",-1)!=city.open_lot or not p.tasks[0].path.is_empty()): verb=""
 			if verb=="Dormir" and not seat: verb=""
 			if seat and not Use.ready(p): verb=Interior.ITEMS[seat.kind][2]
-			node.animate(visual_time,walking or stepping,verb,seat,task.get("left",0),progress)
+			var metres=previous.distance_to(node.position) if street or stepping else -1.
+			node.animate(visual_time,walking or stepping,verb,seat,task.get("left",0),progress,metres)
+			if street: Ground.settle(node,city.sea)
+			else: node.contact_shade.hide()
 	if room: room.activity(beds,studying)
 	update_pets(minf(time,dt*2))
 	if follow: focus=people[sim.s.active].position+Vector3.UP*1.19

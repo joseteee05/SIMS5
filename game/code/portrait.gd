@@ -71,8 +71,8 @@ func rebuild(actor):
 	model.express(0,"")
 	reframe()
 func reframe():
-	var height=(1.68 if target.style%2 else 1.82)*target.height*(0.72 if target.age<13 else 1.0)
-	var span=0.59 if close else 1.32*height
+	var height=Actor.Age.height(target)
+	var span=.59*Actor.Age.head_scale(target.age)*Actor.Age.stature(target.age) if close else 1.32*height
 	lens.fov=28
 	lens.position=Vector3(-0.233*span,height*(0.87 if close else 0.482),span*2.08)
 	lens.rotation=Vector3.ZERO

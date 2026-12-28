@@ -28,6 +28,7 @@ var shelf
 var slot_id
 var dresser
 var family_filter=0
+var tree_id= -1
 func init(game):
 	g=game
 	l=g.sim
@@ -241,6 +242,14 @@ func hint(title):
 	var label=text_in(pane,title,16,MID)
 	label.custom_minimum_size.x=355
 	label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+func family_tree(id):
+	tree_id=id
+	g.screen("Familia")
+func follow_relative():
+	g.screen("")
+	g.go_to_person()
+func story(id):
+	if l.Family.tell_story(l,id): follow_relative()
 func show_screen(id):
 	if g.portrait: g.unpose()
 	dresser=null
@@ -294,6 +303,11 @@ func show_screen(id):
 		bg.material.shader=preload("mobile_blur.gdshader")
 		phone()
 		return
+	if id=="Familia":
+		bg.material=ShaderMaterial.new()
+		bg.material.shader=preload("mobile_blur.gdshader")
+		preload("family_panel.gd").new().build(self)
+		return
 	if id=="Ficha":
 		bg.hide()
 		profile()
@@ -339,6 +353,9 @@ func show_screen(id):
 			go("Habilidades")
 		"Hogar":
 			hint("Familia "+h.surname+"   ·   "+str(h.money)+" €")
+			cmd("Árbol familiar",family_tree.bind(p.id))
+			if l.s.has("greenvale_family") and p.world==0 and l.s.people[l.s.greenvale_family].family!=p.family:
+				cmd("Conocer a los García",family_tree.bind(l.s.greenvale_family))
 			cmd("Ver vivienda",g.inside.bind(h.lot))
 			for i in h.members: cmd(l.s.people[i].name+"   ·   "+str(l.s.people[i].age)+" años",l.switch_to.bind(i))
 			cmd("Recetario y despensa",recipes)
@@ -421,6 +438,8 @@ func show_screen(id):
 		"Contacto":
 			var q=l.s.people[other]
 			hint("%s   ·   Afinidad %d"%[q.name,p.links.get(q.id,0)])
+			cmd("Árbol familiar",family_tree.bind(other))
+			if l.Family.can_tell(l,p,q): cmd("Contar una historia",story.bind(other))
 			cmd("Llamar",executed.bind("Llamar",other))
 			cmd("Enviar mensaje",chat_with.bind(other))
 			if q.world==p.world:
@@ -432,6 +451,7 @@ func show_screen(id):
 			cmd("Controlar a "+q.name,l.switch_to.bind(other))
 		"Diario":
 			hint(p.name+"   ·   "+D.TRAITS[p.trait])
+			cmd("Árbol familiar",family_tree.bind(p.id))
 			for msg in p.diary: hint(msg)
 			if p.diary.is_empty(): hint("Aún no hay recuerdos.")
 			for i in p.parents: hint("Progenitor · "+l.s.people[i].name)
@@ -464,6 +484,10 @@ func call_taxi():
 
 func cancel(index):
 	if index==0 and Taxi.current(l.player()).get("phase",-1)==Taxi.RIDING: return
+	# Keep the visual fraction of the current segment when cancelling outdoors.
+	if index==0 and not g.room and l.player().tasks and l.player().tasks[0].path:
+		var actor=g.people[l.s.active]
+		if actor.visible and actor.position.distance_to(l.player().pos)<1.25: l.player().pos=actor.position
 	for task in l.player().tasks.slice(index):
 		if task.other>=0:
 			var q=l.s.people[task.other]

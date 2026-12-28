@@ -1,4 +1,6 @@
 extends RefCounted
+const Family=preload("family.gd")
+const Age=preload("age.gd")
 const Climate=preload("climate.gd")
 const Wardrobe=preload("wardrobe.gd")
 const Use=preload("domestic.gd")
@@ -77,6 +79,8 @@ func start(w=0,initial=0):
 				p.gait=id%3
 			s.people.append(p)
 			home.members.append(id)
+	if w==0: Family.greenvale(self)
+	Family.spread(self)
 	household().money=12850
 	player().merge({"age":26,"height":1.02,"width":1.0,"style":1,"hair":1,"shirt":0,"skin":1,"trait":0,"job":-1,"pos":Vector3(-0.54,0.14,-3.47),"needs":[76.0,89.0,67.0,82.0,54.0,73.0,94.0,81.0]},true)
 	s.people[1].merge({"age":28,"height":0.97,"width":0.96,"style":0,"hair":2,"shirt":2,"pos":Vector3(0.88,0.14,-3.45)},true)
@@ -101,6 +105,32 @@ func mood(p):
 	if low<35: return ["Hambre","Cansancio","Incomodidad","Urgencia","Aburrimiento","Soledad","Incomodidad","Tristeza"][p.needs.find(low)]
 	if low>56: return "Inspiración"
 	return "Felicidad"
+# Metres per game minute. A minute lasts 2/3 s at the default speed.
+static func walking_budget(p,weather):
+	var gait=clampi(p.get("gait",0),0,2)
+	return [.96,.81,1.14][gait]*Climate.WALKING[weather]*Age.speed(p.age)
+
+# Both the simulation tick and the displayed fraction follow every corner,
+# including short segments traversed within a single minute.
+static func walk_segment(start,task,budget,commit=false):
+	var at=start
+	var count=0
+	for dest in task.path:
+		if budget<=0.: break
+		var distance=at.distance_to(dest)
+		if distance>budget:
+			at=at.move_toward(dest,budget)
+			break
+		at=dest
+		budget-=distance
+		count+=1
+	if commit and count: task.path=task.path.slice(count)
+	return at
+
+func walk_preview(p,task,fraction):
+	var weather=Climate.front(p.world,(climate_time()+1)/Climate.FRONT,s.length)
+	return walk_segment(p.pos,task,walking_budget(p,weather)*clampf(fraction,0.,1.))
+
 func queue(p,verb,to=null,duration=15,target=-1,skill=-1):
 	var path=PackedVector3Array()
 	if p.tasks.size()>=10: return false
@@ -124,7 +154,7 @@ func action(verb,other=-1):
 			var last=p.pos
 			for task in p.tasks:
 				for stop in task.path:
-					wait+=ceili(last.distance_to(stop)/2.1)
+					wait+=ceili(last.distance_to(stop)/walking_budget(p,condition(p.world)))
 					last=stop
 				if task!=p.tasks.back(): wait+=task.left
 			queue(q,"Escuchar",null,wait,p.id)
@@ -179,6 +209,11 @@ func change_outfit(occasion):
 func finish(p,t):
 	var h=s.homes[p.family]
 	var verb=t.verb
+	if t.has("story"):
+		var q=s.people[t.other]
+		if Family.can_tell(self,p,q) and p.pos.distance_to(q.pos)<=1.85 and q.tasks and q.tasks[0].get("listening",false) and q.tasks[0].other==p.id:
+			Family.finish_story(self,p,q)
+		return
 	if t.has("outfit"):
 		if p.get("looks",{}).has(t.outfit):
 			Wardrobe.wear(p,t.outfit)
@@ -261,7 +296,7 @@ func finish(p,t):
 			soothe(p,4,24)
 			if p.id==s.active: tell("Progreso en "+D.SKILLS[t.skill])
 func romance(p,q):
-	return p.family!=q.family and p.age>=18 and q.age>=18 and p.id not in q.parents and q.id not in p.parents
+	return p.family!=q.family and p.alive and q.alive and p.age>=18 and q.age>=18 and not Family.related(self,p,q)
 func plan(p):
 	var h=s.homes[p.family]
 	if not s.autonomy and p.family==player().family: return
@@ -301,6 +336,7 @@ func tick():
 			if p.alive and s.aging and p.birthday==day()%28:
 				p.age+=1
 				memory(p,"Cumpleaños · %d años"%p.age)
+				if p.world==world(): clothes_changed.emit(p.id)
 				if p.age==67:
 					p.job=-1
 					memory(p,"Jubilación")
@@ -327,19 +363,18 @@ func tick():
 			if (s.time+p.id)%13==0: plan(p)
 			continue
 		var t=p.tasks[0]
+		if t.has("listening") or t.has("story"):
+			var peer=s.people[t.other]
+			var other=peer.tasks.front() if peer.tasks else {}
+			if other.get("other",-1)!=p.id or p.world!=peer.world or not other.has("story" if t.has("listening") else "listening"):
+				p.tasks.pop_front()
+				continue
+			if t.has("listening"): continue
 		if t.path or t.has("cook_lot") or t.has("item_lot"): p.erase("rest_lot")
-		var budget=2.1
 		if t.path:
 			var weather=condition(p.world)
-			budget*=Climate.WALKING[weather]
 			if s.time%10==0: Climate.expose(p,weather,Wardrobe.auto_coat(p,s.active,season()))
-		while t.path.size()>0 and budget>0:
-			var dest=t.path[0]
-			var dist=p.pos.distance_to(dest)
-			p.pos=p.pos.move_toward(dest,budget)
-			budget-=dist
-			if budget>=0: t.path.remove_at(0)
-			else: break
+			p.pos=walk_segment(p.pos,t,walking_budget(p,weather),true)
 		if not t.path.is_empty(): continue
 		if t.has("taxi") and Taxi.advance(self,p,t): continue
 		# Allow time to reach the furniture before starting the activity.

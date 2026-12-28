@@ -9,6 +9,7 @@ var shells=[]
 var sight_boxes=[]
 var camera_trees=[]
 var obscured=[]
+var hidden_cars=[]
 var interiors={}
 var world=0
 const Taxi=preload("taxi.gd")
@@ -264,11 +265,27 @@ func building(d,i,type):
 	else:
 		d.b(0,2.89,3.05,3.37,0.22,1.82,roof,Vector3(0.13,0,0))
 		for u in [-1.39,1.39]:
-			d.b(u,1.49,3.72,0.17,2.73,0.17,C)
-			d.b(u,0.48,3.72,0.41,0.8,0.41,BRICK)
+			d.put("oak",Vector3(u,1.49,3.72),Vector3(.17,2.73,.17),"ebe7dd")
+			d.put("brick",Vector3(u,.48,3.72),Vector3(.41,.8,.41),"e5c4aa")
+			d.put("plaster",Vector3(u,.9,3.72),Vector3(.46,.065,.46),"cbbfa9")
 			d.flowers(u*1.92,0.45,2.83,1.76,"ffbb48")
-			for j in 11: d.b(u*(1.14+j*0.257),0.58,4.48,0.184,0.94,0.1,C)
+			for j in 11:
+				var x=u*(1.14+j*.257)
+				d.put("oak",Vector3(x,.58,4.48),Vector3(.184,.94,.10),"dbcdb3")
+				d.put("oak",Vector3(x,1.065,4.48),Vector3(.20,.044,.118),"e9dec6")
 			for y in [0.39,0.79]: d.b(u*2.43,y,4.43,3.8,0.09,0.08,C)
+			if world==0 and i==6:
+				d.put("oak",Vector3(u*2.08,.72,4.58),Vector3(1.46,.21,.23),"88553a")
+				d.put("oak",Vector3(u*2.08,.835,4.58),Vector3(1.49,.044,.256),"bc7548")
+				d.flowers(u*2.08,.86,4.58,1.39,"e66f67" if u>0 else "ffbf67")
+				for k in 4:
+					d.b(u*2.08-.55+.36*k,.725,4.708,.042,.25,.034,"483831")
+		if world==0 and i==6:
+			d.b(.0,2.82,2.51,1.44,.32,.045,"214443")
+			d.signboard("Casa Abril",Vector3(0,2.82,2.54),1.32)
+			for side in [-1,1]:
+				d.pole(side*1.12,2.21,2.58,.18,.27,"49352b","cap")
+				d.o(side*1.12,2.01,2.57,.14,.22,.14,"ffdaa0")
 func garden(d,i):
 	var title=Atlas.SITES[world][i]
 	d.b(0,0.129,0,10,0.03,1.45,C)
@@ -346,6 +363,9 @@ func follow_distance(target,axis,desired):
 		if hit!=null: length=minf(length,maxf(.32,target.distance_to(hit)-.11))
 	return length
 func place_camera(eye,target,tracking):
+	for car_node in hidden_cars:
+		if is_instance_valid(car_node): car_node.show()
+	hidden_cars.clear()
 	# A tree between the camera and its subject must not mask the player's next step.
 	if not tracking:
 		for tree in obscured: tree.show()
@@ -354,6 +374,13 @@ func place_camera(eye,target,tracking):
 	var between=eye-target
 	var span=between.length_squared()
 	if span<.01: return
+	if target.y<2.8:
+		for vehicle in cars:
+			var body=vehicle[0]
+			var box=AABB(body.position-Vector3(2.42,.0,.98),Vector3(4.84,1.63,1.96))
+			if box.intersects_segment(target,eye)!=null:
+				body.hide()
+				hidden_cars.append(body)
 	for tree in camera_trees:
 		var trunk=tree.position
 		var point=Vector3(trunk.x,clampf(target.y,.1,5.6*tree.scale.x),trunk.z)

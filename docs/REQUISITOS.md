@@ -4,15 +4,17 @@ Cada fila resume un apartado del encargo. El criterio pendiente es una condició
 
 ## Avance estimado
 
-**Alrededor del 20 % hacia la versión 1.0.** La revisión de los 43 apartados suma 855 puntos de 4.300 posibles (19,9 %). Ningún apartado ha superado todavía todas sus condiciones de cierre.
+**Alrededor del 20 % hacia la versión 1.0.** La revisión de los 43 apartados suma 870 puntos de 4.300 posibles (20,2 %). Ningún apartado ha superado todavía todas sus condiciones de cierre.
+
+La fase 1 sigue abierta. El apartado 7 pasa de 10 a 25 por las cuatro transiciones de edad verificadas desde la etapa infantil hasta la vejez, con cambios en el aspecto y la marcha. El árbol de los García y la herencia de rasgos de Ada y Lara son parciales. La estimación deja fuera los nacimientos, las tres primeras etapas y la sucesión hasta que se puedan jugar. [Pruebas de Greenvale](PRUEBAS.md#tres-generaciones-en-greenvale).
 
 Cada apartado pesa lo mismo. La puntuación refleja una valoración del alcance funcional. Las horas restantes y el nivel de realismo visual pueden evolucionar a otro ritmo. La tabla de inventario recoge por separado las cantidades observables en el juego.
 
 | Puntos | Criterio de revisión | Apartados |
 | ---: | --- | ---: |
 | 0 | Falta una implementación específica o la entrega solicitada | 3 |
-| 10 | Existen componentes iniciales, datos o un recorrido muy limitado | 18 |
-| 25 | Funciona un recorrido principal y faltan sistemas o actividades importantes | 17 |
+| 10 | Existen componentes iniciales, datos o un recorrido muy limitado | 17 |
+| 25 | Funciona un recorrido principal y faltan sistemas o actividades importantes | 18 |
 | 50 | Funcionan varias partes principales y se han probado en conjunto | 5 |
 | 75 | Alcance y cantidades cubiertos, pendiente la validación final | 0 |
 | 100 | Todos los requisitos del apartado verificados en la versión de destino | 0 |
@@ -26,12 +28,12 @@ Cada apartado pesa lo mismo. La puntuación refleja una valoración del alcance 
 | 3 | 25 | Motor | Forward+, materiales con normales, sombras, cristales, reflejos de la calle en charcos, cielo por capas, nubes en movimiento, ciclo solar, vegetación, agua y fotografía | Iluminación global, mayor naturalidad facial, verificación de niebla volumétrica en GPU y validación de resoluciones en GPU |
 | 4 | 25 | Mundo abierto | Rutas peatonales, simulación común y recorridos interiores por clic con obstáculos fijos | Transporte, acceso continuo y esquiva entre peatones |
 | 5 | 10 | Seis mundos | 6 escenas generadas con 30 agrupaciones y 120 solares | Trazado, servicios y equipamientos distintivos de cada barrio |
-| 6 | 25 | Personajes | Arrastre de cinco rasgos, cuatro expresiones, altura, complexión, pecas, ocho iris, diez peinados, tres formas de caminar y armario por ocasión | Modelado corporal por zonas, genética, preferencias, voces y combinación por prenda |
-| 7 | 10 | Etapas | Edad, cumpleaños y jubilación configurables mediante el envejecimiento | Ocho etapas con modelos, actividades, maternidad, adopción, muerte y sucesión |
+| 6 | 25 | Personajes | Cinco rasgos faciales, cuatro expresiones, altura, complexión, pecas, ocho iris, diez peinados, tres marchas, armario por ocasión y mezcla de rasgos de los padres en dos hijas de Greenvale | Modelado corporal por zonas, genética en cada nacimiento, preferencias, voces y combinación por prenda |
+| 7 | 25 | Etapas | Cumpleaños, jubilación y envejecimiento opcional. Proporciones, rostro, postura y paso por edad comprobados en cinco etapas | Modelos y actividades de las ocho etapas, embarazo, parto, adopción, muerte, funeral y sucesión |
 | 8 | 25 | Inteligencia artificial | Autonomía, necesidades, horarios y cola | Planificación a largo plazo, decisiones por personalidad y consecuencias |
 | 9 | 50 | Necesidades | 8 indicadores y acciones de recuperación probadas | Probar las respuestas por edad, situación y dificultad en sesiones largas |
 | 10 | 10 | Personalidad y recuerdos | Rasgos, estados de ánimo y diario | Aspiraciones, temores, memoria de eventos y efectos sobre las decisiones |
-| 11 | 25 | Relaciones y familias | Hogares, contactos, relación, matrimonio y divorcio | Parentesco multigeneracional y árbol familiar, visitas y reuniones |
+| 11 | 25 | Relaciones y familias | Hogares, contactos, matrimonio, divorcio, árbol interactivo, parentesco entre casas y relato compartido por tres generaciones en Greenvale | Mantener el árbol durante nacimientos y fallecimientos. Visitas, reuniones y consecuencias duraderas |
 | 12 | 10 | Construcción | Cuadrícula, ajuste fino, rotación, previsualización, ocupación básica, deshacer y rehacer | Parcelas, plantas, estancias, escaleras, tejados, terreno, planos y validación de tránsito |
 | 13 | 10 | Compra y decoración | 48 entradas con descripciones, precios, búsqueda y filtros. Diez con poses y reserva de plazas | Catálogo de 1.000 objetos con acabados, categorías, funciones y animaciones |
 | 14 | 25 | Negocios | 20 tipos comparten una simulación de caja, stock, plantilla y demanda | Actividad y atención al cliente diferenciadas por negocio |
@@ -74,7 +76,7 @@ El comando `godot --headless --path game --script ../tests/content.gd` examina l
 | Mundos | 6 | 6 escenarios con geometría y reglas comunes |
 | Barrios | 30 | 30 divisiones con nombre, aún con trazados repetidos |
 | Solares | 120 a 240 | 120 ubicaciones de la escena, incluidas las viviendas compartidas |
-| Familias prediseñadas | 100 | 100 hogares generados que comparten 28 direcciones. Pendiente el diseño individual |
+| Familias prediseñadas | 100 | 100 hogares comparten 28 direcciones. Al comenzar en Greenvale hay una rama familiar escrita a mano entre dos hogares. Faltan los domicilios y las historias individuales |
 | Personajes no activos | 300 | 299 residentes al margen del personaje activo |
 | Mobiliario y decoración | 1.000 | 48 entradas del catálogo pendientes de aceptación individual |
 | Prendas y accesorios | 500 | 12 conjuntos completos, 3 modelos de calzado y 1 bufanda. La chaqueta compartida cuenta una sola vez. Los seis acabados de calzado no cuentan como modelos adicionales. Falta separar cada prenda |

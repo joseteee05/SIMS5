@@ -7,7 +7,15 @@ const MODELS=["male1","female1","male2","female2"]
 static var materials={}
 static var templates={}
 const Wardrobe=preload("wardrobe.gd")
+const Age=preload("age.gd")
+var maturity=0.
+var youth=0.
+var attention=Vector2.ZERO
+var story_weight=0.
+var story_role=""
+var contact_shade
 var gait=0
+var stride_cycle=preload("stride.gd").new()
 const Posture=preload("posture.gd")
 var figure
 var seated=0.
@@ -45,7 +53,7 @@ func express(dt,activity):
 		face.set_instance_shader_parameter("gaze",tracking)
 	var blink_time=fmod(t,period)
 	var blink=1.-smoothstep(.012,.103,absf(blink_time-1.54))
-	var talking=activity in ["Conversar","Coquetear","Discutir","Llamar"]
+	var talking=activity in ["Contar una historia","Conversar","Coquetear","Discutir","Llamar"]
 	var happy=activity in ["Bailar","Coquetear","Conversar"] or feeling in ["Felicidad","Inspiración","Confianza"]
 	var low=activity=="Discutir" or feeling in ["Estrés","Tristeza","Cansancio","Soledad"]
 	var smile=.76 if happy else .38
@@ -66,13 +74,17 @@ func dress(who,allow_scatter=true):
 	rig=model.find_children("*","Skeleton3D",true,false)[0]
 	Wardrobe.mount(rig,who,templates)
 	gait=clampi(who.get("gait",0),0,2)
-	model.scale=Vector3(who.width,who.height,who.width)*(0.72 if who.age<13 else 1.0)
+	Age.adapt_rig(self,who)
+	stride_cycle.prepare(self,Wardrobe.shoe(who))
 	var colors={"limbs":SKINS[who.skin],"locks":HAIR[who.hair],"face":SKINS[who.skin],"hair":HAIR[who.hair],"garment":WEAR[who.shirt],"eyes":Wardrobe.IRIS[Wardrobe.iris(who)],"brows":HAIR[who.hair],"lashes":"26151a","cornea":"ffffff"}
 	for body in model.find_children("*","MeshInstance3D",true,false):
 		body.visibility_range_end=38
 		if body.mesh.get_blend_shape_count():
 			face=body
 			var values=traits(who)
+			values[0]=clampf(values[0]+youth*.27-maturity*.17,-1.,1.)
+			values[3]=clampf(values[3]-.24*youth+.12*maturity,-1.,1.)
+			values[4]=clampf(values[4]+.18*youth,-1.,1.)
 			for k in FEATURES.size(): shape(FEATURES[k],values[k])
 		for i in body.mesh.get_surface_count():
 			var base=body.mesh.surface_get_material(i)
@@ -123,8 +135,14 @@ func dress(who,allow_scatter=true):
 					materials[id]=tint
 				if key=="face":
 					complexion=materials[id].duplicate()
+					complexion.set_shader_parameter("maturity",maturity)
+					complexion.set_shader_parameter("youth",youth)
 					set_freckles(who.get("freckles",0.))
 					body.set_surface_override_material(i,complexion)
+				elif key in ["hair","locks"] and who.age>41:
+					var hairs=materials[id].duplicate()
+					hairs.set_shader_parameter("silver",Age.greying(who.age))
+					body.set_surface_override_material(i,hairs)
 				else: body.set_surface_override_material(i,materials[id])
 	if who.get("occasion",0)==7: preload("scarf.gd").put_on(rig,who,templates)
 	animate(0,false,"")
@@ -147,7 +165,7 @@ func settling(seat,approach,dt,leaving=false,resume=false):
 
 	return next
 
-func animate(dt,walking,activity,seat={},remaining=0,progress=-1.):
+func animate(dt,walking,activity,seat={},remaining=0,progress=-1.,metres=-1.):
 	figure.position=Vector3.ZERO
 	figure.rotation=Vector3.ZERO
 	if seat.is_empty():
@@ -160,14 +178,16 @@ func animate(dt,walking,activity,seat={},remaining=0,progress=-1.):
 		seated=0.
 	express(dt,activity)
 	pace=move_toward(pace,1. if walking else 0.,dt*5.45)
-	if seat or activity in ["Cocinar","Bailar"]: pace=0.
+	if seat or (activity in ["Cocinar","Bailar"] and not walking): pace=0.
 	var cadence=[8.1,7.35,9.12][gait]
 	phase+=dt*lerpf(2.4,cadence,pace)
-	var wave=sin(phase)
-	var dance=activity=="Bailar"
+	var grounded=metres>=0. and pace>0.
+	if grounded: stride_cycle.advance(metres)
+	var wave=-cos(stride_cycle.steps*PI) if grounded else sin(phase)
+	var dance=activity=="Bailar" and not walking
 	var talk=activity in ["Conversar","Coquetear","Discutir"]
-	var stride=.25 if dance else lerpf(.012,[.413,.333,.462][gait],pace)
-	var roll=cos(phase)*pace
+	var stride=.25 if dance else lerpf(.012,[.413,.333,.462][gait]*(1.-.25*maturity+.11*youth),pace)
+	var roll=(sin(stride_cycle.steps*PI) if grounded else cos(phase))*pace
 	var bounce=(.008+.017*absf(wave))*pace
 	figure.position=Vector3(.019*roll,bounce,0.)
 	for signum in [-1,1]:
@@ -193,9 +213,18 @@ func animate(dt,walking,activity,seat={},remaining=0,progress=-1.):
 			for digit in ["index","middle","ring","pinky"]:
 				rotate_joint(digit+"_02"+suffix,.11,0,signum*-.14)
 				rotate_joint(digit+"_03"+suffix,.12,0,signum*-.08)
+	if grounded: stride_cycle.solve(self)
 	rotate_joint("spine_02",0.018*cos(phase)+pace*[.045,.017,.106][gait],wave*stride*.265,.017*wave+.029*roll)
-	rotate_joint("head",0.026*wave,sin(phase*0.38)*0.165,0.035*wave)
+	rotate_joint("head",0.026*wave+attention.x*.69-.064*maturity,sin(phase*0.38)*.09+attention.y*.48,.035*wave)
+	if not seat: Age.walk(self)
+	else:
+		for bone in ["spine_01","spine_03","neck_01"]: rotate_joint(bone,0.,0.,0.)
 
+	var telling=activity in ["Contar una historia","Escuchar un relato"] and not walking and not seat
+	if telling: story_role="Escuchar" if activity=="Escuchar un relato" else activity
+	story_weight=move_toward(story_weight,1. if telling else 0.,dt*3.1)
+	if story_weight>0. and not seat and not walking:
+		preload("story_pose.gd").perform(self,story_role,story_weight)
 	if not walking and activity=="Cocinar":
 		tend_stove()
 	elif utensils and utensils.visible:

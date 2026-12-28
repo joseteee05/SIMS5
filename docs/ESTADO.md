@@ -2,6 +2,12 @@
 
 La versión 1.0 está pendiente. Las cantidades siguientes describen lo que contiene el código y delimitan lo que se ha comprobado. Una entrada en el catálogo, una localización o una prueba de lógica no acreditan por sí solas una experiencia jugable completa.
 
+## Fase 1 en curso · La vida
+
+Al empezar en Greenvale, Casa Abril reúne a Inés, su hija Clara y sus nietas Ada y Lara. Leo, la pareja de Clara, vive en Casa Jacaranda. Las hijas combinan rasgos físicos de ambos progenitores. El [árbol familiar](CONTROLES.md#tres-generaciones-en-greenvale) enlaza las dos casas y permite contar historias a los descendientes. Las dos personas se miran, gesticulan según su papel y recuerdan el relato al terminar.
+
+Se han comprobado los cambios de etapa entre infancia, adolescencia, juventud, madurez y vejez. Las proporciones, la piel, las canas, la postura y el paso evolucionan sobre cuatro modelos base. Recién nacido, bebé y primera infancia todavía carecen de un recorrido jugable. Faltan embarazo, nacimiento, adopción, actividades por etapa, visitas y reuniones familiares, muerte, funeral, fantasmas y sucesión de la vivienda.
+
 ## Renderizado y dirección artística
 
 Se ha trabajado sobre la escena 3D en tiempo real. Hay materiales con textura de color, mapas de normales y rugosidad, cielo panorámico, sol y sombras dinámicas, iluminación de farolas e interiores, oclusión ambiental y reflejos en espacio de pantalla en calidad alta. Los cristales usan también panoramas de entorno. La costa incorpora pendiente, arena húmeda, espuma, agua en movimiento, acantilados e islas de fondo. Las hojas se mueven con el viento. En los interiores se puede mirar al exterior a través del cristal. La cámara retira el techo y la parte superior de las paredes al subir. Las cortinas y el edredón tienen pliegues modelados. En la ciudad financiera hay edificios de fondo sin acceso y ventanas iluminadas por la noche.
@@ -33,7 +39,7 @@ El personaje interpola la entrada y la salida de los asientos y de la cama, incl
 | Área | Implementación interna | Pendiente para la versión definitiva |
 | --- | --- | --- |
 | Geografía | Greenvale, Sunset Shores, Metropolis Bay, Westbridge, Pinewood y Golden Islands. Cada ciudad agrupa 20 solares en 5 barrios | Las 6 ciudades comparten la cuadrícula base. Faltan 30 barrios con diseño propio, más variedad de edificios y actividades específicas |
-| Habitantes | Se generan 100 hogares y 300 residentes en total, incluido el personaje activo. Se puede cambiar de hogar | Familias escritas individualmente, domicilios independientes, diversidad física y trayectorias personales completas |
+| Habitantes | 100 hogares y 300 residentes en total, incluido el personaje activo. En Greenvale una rama de tres generaciones tiene vínculos y recuerdos propios | Familias escritas individualmente, domicilios independientes, diversidad física y trayectorias personales completas |
 | Personajes | Cuatro modelos articulados, edición directa de cinco rasgos faciales, pestañas, pecas, iris, diez peinados, doce conjuntos distribuidos entre dos tipos de cuerpo, seis acabados de calzado y memoria de once ocasiones por persona | Editor corporal y facial avanzado, modelos propios por etapa y catálogo de 500 prendas y accesorios |
 | Construcción | 48 entradas con descripción, precio, búsqueda, filtros, giro, previsualización, anclaje, deshacer y rehacer | 1.000 objetos, herramientas de parcela, plantas, tejados, validación completa de colisiones, circulación interior y adaptación del mobiliario |
 | Trabajo y estudio | 30 profesiones con turnos y pagos, 23 habilidades y 13 titulaciones con créditos | Profesiones activas, centros especializados, clases, ramas, minijuegos y progresión diferenciada |
@@ -50,7 +56,7 @@ El personaje interpola la entrada y la salida de los asientos y de la cama, incl
 
 El reloj avanza por minutos. Cada residente tiene ocho necesidades, cola de tareas, estado de ánimo, habilidades y relaciones. Existen decisiones autónomas, recuerdos, interacciones sociales, pareja, matrimonio y divorcio. El calendario incluye cumpleaños, jubilación, estaciones, clima y eventos. Las vacaciones permiten desplazarse entre ciudades y volver al origen. Hay gastos del hogar, ingresos y alquileres.
 
-Se necesitan ciclos vitales completos, genética, nacimiento y fallecimiento, dinámicas familiares de varias generaciones, rutinas más complejas y consecuencias persistentes. Los eventos, la noche, el turismo, la escolarización, los dispositivos, el mercado inmobiliario y los servicios urbanos siguen siendo parciales. Varias acciones se resuelven mediante tiempo y cambios de estado sin la animación específica. La ruta exterior no contempla todas las colisiones con muebles o vehículos.
+Queda por aplicar la herencia de rasgos a los nuevos nacimientos y conectar el ciclo vital con las rutinas y las decisiones de los demás hogares. Los eventos, la noche, el turismo, la escolarización, los dispositivos, el mercado inmobiliario y los servicios urbanos siguen siendo parciales. Varias acciones se resuelven mediante tiempo y cambios de estado sin la animación específica. La ruta exterior no contempla todas las colisiones con muebles o vehículos.
 
 ## Condiciones para publicar
 

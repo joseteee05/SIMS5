@@ -80,7 +80,25 @@ Los datos de referencia de MPFB del generador corresponden a la revisión [30c15
 
 Para capturar el editor y el cambio en la calle, usa una carpeta de salida vacía y ejecuta `BRISA_CAPTURE=/ruta/capturas godot --path game --script ../tools/looks.gd`.
 
-Las cinco dimensiones de edición son pómulos, nariz, labios, mandíbula y ojos. Las cuatro formas de animación se combinan con esas dimensiones para sonrisa, parpadeo, cejas y habla. La mirada se actualiza en el material de los ojos. La versión actual carece de sincronización fonética, captura facial y mirada dirigida a un interlocutor.
+Las cinco dimensiones de edición son pómulos, nariz, labios, mandíbula y ojos. Las cuatro formas de animación se combinan con esas dimensiones para sonrisa, parpadeo, cejas y habla. Durante el relato familiar, la orientación del torso, el cuello y la cabeza responde a la posición y estatura del interlocutor. Quedan pendientes la captura facial y la sincronización fonética.
+
+## Tres generaciones en Greenvale
+
+`family.gd` usa los identificadores de progenitores para buscar ascendientes, descendientes y antepasados comunes entre hogares. La partida nueva de Greenvale crea los vínculos de los García. Una semilla por hija determina el color del pelo, la piel y los ojos, y la mezcla de los cinco rasgos faciales, la altura, la complexión y las pecas. `family_panel.gd` representa la rama seleccionada con retratos. Cada participante en un relato conserva una tarea enlazada con la del otro. Al terminar el relato se registran ambos recuerdos.
+
+`age.gd` ajusta las proporciones, el color del pelo, las líneas de expresión y la velocidad. `life.gd` aplica el mismo recorrido al avance de un minuto y a la interpolación entre minutos. En seco, con marcha normal y sin ajuste por edad, son 0,96 m por minuto simulado, equivalentes a 1,44 m por segundo real a velocidad normal.
+
+`stride.gd` mide las piernas en reposo y calcula los ángulos de cadera, rodilla y tobillo según la distancia recorrida. `grounding.gd` aproxima la altura de la calle a partir de la geometría del barrio. La sombra de cada pie pierde intensidad según sube el tobillo. La prueba de apoyo mide un tramo recto. Siguen pendientes los giros cerrados, los desniveles complejos y las transiciones con mobiliario.
+
+Para repetir las tomas de la galería desde la carpeta del ejecutable instalado, abre PowerShell con un perfil de prueba. La secuencia de `generation_photos.gd` usa la cámara y el reloj del juego.
+
+```powershell
+$env:BRISA_CAPTURE = Join-Path $env:TEMP ("greenvale-" + [guid]::NewGuid().ToString())
+New-Item -ItemType Directory -Path $env:BRISA_CAPTURE
+Start-Process -FilePath .\SIMS5.exe -ArgumentList '--rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --resolution 1280x720 -- --generations' -Wait
+Get-ChildItem -Path $env:BRISA_CAPTURE -Filter *.png
+Remove-Item Env:BRISA_CAPTURE
+```
 
 ## Materiales del personaje y escaparates
 

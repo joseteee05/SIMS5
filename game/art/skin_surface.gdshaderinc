@@ -1,6 +1,8 @@
 uniform sampler2D skin_map : source_color,filter_linear_mipmap_anisotropic;
 uniform vec3 tone : source_color;
 uniform float blush;
+uniform float maturity=0.;
+uniform float youth=0.;
 uniform float freckles = 0.0;
 float dots(vec2 coord) {
 	vec2 cell=floor(coord);
@@ -33,7 +35,16 @@ void fragment(){
 	paint*=mix(vec3(1.),vec3(1.09,.70,.65),blush*accent);
 	paint*=mix(vec3(1.),vec3(1.,.4,.48),blush*lips);
 	paint*=mix(vec3(1.),vec3(.49,.31,.31),eyelid*blush);
-	paint*=1.-.16*socket;
+	paint*=1.-(.16+.13*maturity)*socket;
+	paint*=mix(vec3(1.),vec3(1.11,.94,.88),youth*cheeks);
+	// Subtle contrast along the eyelid, the nasolabial fold and forehead.
+	float eye_line=oval(p,vec2(.846,.034),vec2(.0028,.015));
+	float fold=p.y-.013-1.11*(p.x-.872);
+	float smile_line=exp(-pow(abs(fold)*423.,2.))*oval(p,vec2(.887,.029),vec2(.011,.013));
+	float crease=pow(max(0.,cos(p.x*995.+2.24*cos(p.y*40.))),6.)*oval(p,vec2(.803,.0),vec2(.011,.035));
+	float near_face=1.-smoothstep(.00052,.0031,length(fwidth(UV)));
+	paint*=1.-maturity*near_face*(.24*eye_line+.22*smile_line+.09*crease);
+	paint*=1.-maturity*.16*oval(p,vec2(.851,.034),vec2(.009,.029));
 	// Model UVs hold the pattern still during expressions and head turns.
 	float freckles_zone=oval(p,vec2(.858,.037),vec2(.014,.028))+.64*oval(p,vec2(.859,.0),vec2(.008,.025));
 	float detail=1.-smoothstep(.0007,.003,length(fwidth(UV)));
@@ -45,7 +56,7 @@ void fragment(){
 		paint *= vec3(.91,.888,.875);
 	}
 	ALBEDO=paint;
-	ROUGHNESS=.63-.19*lips-.093*nose-.043*forehead;
+	ROUGHNESS=.63+.046*maturity-.027*youth-.19*lips-.093*nose-.043*forehead;
 	SPECULAR=.19+.055*lips;
 #ifdef SKIN_SCATTER
 	SSS_STRENGTH=.075;

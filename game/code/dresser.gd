@@ -72,7 +72,7 @@ func build(parent):
 	var value=ui.text_in(age_row,str(int(draft.age))+" años",16,DARK,103)
 	var ages=ui.slider(6,89,draft.age,1,age_row)
 	ages.value_changed.connect(func(v):
-		var changes_size=(draft.age<13)!=(v<13)
+		var changes_size=draft.age!=int(v)
 		draft.age=int(v)
 		value.text=str(int(v))+" años"
 		if changes_size: lens.rebuild(draft))

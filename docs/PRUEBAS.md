@@ -1,5 +1,25 @@
 # Comprobaciones de la compilación interna
 
+## Tres generaciones en Greenvale
+
+La prueba de esta familia se hizo con Godot 4.7.2. La compilación de desarrollo es posterior a `514acff`. La revisión anterior del instalador conserva su contenido original.
+
+| Comprobación | Resultado observado |
+| --- | --- |
+| Cumpleaños | Se verificaron los cambios al cumplir 13, 18, 35 y 67 años, el aviso para actualizar el modelo, la jubilación y el bloqueo de los cumpleaños al desactivar el envejecimiento. |
+| Parentesco | Ada y Lara tienen dos progenitores y una abuela registrada. Los rasgos continuos están dentro del intervalo de los padres. Se comprobó el bloqueo de vínculos románticos entre parientes de hogares distintos. |
+| Relato | Se guardó la partida a mitad del relato y se cargó de nuevo. Los dos diarios y los dos valores de afinidad cambiaron al terminar. Cancelar la segunda historia dejó un solo relato completado. |
+| Marcha | Se cruzaron cuatro modelos con 8, 15, 26, 43 y 71 años. En el tramo recto de apoyo completo el tobillo izquierdo se desplazó menos de 1,2 cm y en el balanceo subió más de 4,6 cm respecto al apoyo. |
+| Escena | Se probaron el botón de relato, la inclinación de las miradas, el movimiento de la mano, la pausa y la cancelación al caminar. El coche que tapaba al personaje volvió a verse al dejar el seguimiento. |
+
+La ejecución completa de `bash tools/test.sh` en Linux terminó con código 0, incluidos `tests/generations.gd` en perfil aislado, las seis ciudades, los controles y la prueba de empaquetado. Se repitió la batería por separado tras agotar el espacio temporal durante una instalación concurrente y actualizar el guion de pruebas durante otra ejecución. Los cumpleaños se comprueban en el límite de cada etapa. Falta probar en una misma partida una vida completa desde el nacimiento hasta la sucesión.
+
+### Ejecutable de prueba instalado
+
+Se exportó para Windows x64 y se instaló el paquete NSIS bajo Wine. El ejecutable y el archivo de datos instalados coincidieron byte por byte con los exportados. La suma SHA-256 del instalador local de prueba fue `58590d32fe62b538fe4ab289ca38403b7ab6e4d2b22efc9284b2e2dcf372dcec`.
+
+El ejecutable instalado generó [cuatro PNG de 1280 × 720](CAPTURAS.md#tres-generaciones-en-greenvale) y finalizó con `GENERATIONS_OK` y `SYNC_OK`. Se utilizó OpenGL de Mesa por software. El registro señaló la recompilación de un sombreador en caché y un aviso de Wine sobre el nivel de blanco SDR. La prueba sin ventana emitió seis marcas `CITY_OK`, `FIRST_DAY_WIN_OK` y `QA_OK`. Tras la desinstalación se verificó la retirada del ejecutable y de los datos. Quedan pendientes la prueba en Windows nativo y la revisión en una tarjeta gráfica con Direct3D 12.
+
 ## Revisión 514acff en Windows
 
 [GitHub Actions](https://github.com/joseteee05/SIMS5/actions/runs/52249245149) compiló la [revisión 514acff](https://github.com/joseteee05/SIMS5/tree/514acff396b806e62818b83b6133546fe9c08edf) en Windows Server 2025 x64. El borrador de GitHub contiene el instalador sin firma digital, la suma del instalador y un ZIP. Para instalar desde el ZIP, usa **Extraer todo** y abre el EXE. Guarda antes una copia de las partidas.

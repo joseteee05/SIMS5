@@ -2,6 +2,16 @@
 
 Imágenes reales de desarrollo tomadas durante las pruebas. Las de Godot en Linux miden 1440 × 810, salvo las comparaciones de renderizado a 960 × 540. Las series de Windows de las revisiones `dc5655c`, `9e9aeab` y `0bfea17` miden 1280 × 720.
 
+## Tres generaciones en Greenvale
+
+Las cuatro imágenes proceden del ejecutable de Windows x64 instalado con NSIS y ejecutado bajo Wine en modo Compatibilidad, a 1280 × 720. La prueba de captura coloca la cámara y oculta los controles en las tres tomas de calle. En la última se ve el recuerdo que guarda Inés después de contarle una historia a Lara.
+
+[![Lara mira a su abuela Inés durante el relato frente a Casa Abril](capturas/119-Relato.png)](capturas/119-Relato.png)
+
+| [Gestos de Inés](capturas/120-Ines.png) | [Paso y sombra de contacto](capturas/121-Paseo.png) | [Árbol con tres generaciones](capturas/122-Familia.png) |
+| --- | --- | --- |
+| ![Inés durante el relato](capturas/120-Ines.png) | ![Inés caminando por la acera](capturas/121-Paseo.png) | ![Retratos, parentesco y diario de Inés](capturas/122-Familia.png) |
+
 ## Taxi en Metropolis Bay
 
 En este recorrido, el personaje pide un taxi a Casa Azul por 16 €. El saldo pasa de 12.850 € a 12.834 € al subir. Las dos primeras imágenes proceden de la misma partida con OpenGL. Las de Vulkan muestran el tráfico ambiental en otras condiciones de luz y visibilidad.
