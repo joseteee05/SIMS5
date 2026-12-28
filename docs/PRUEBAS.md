@@ -1,5 +1,26 @@
 # Comprobaciones de la compilación interna
 
+## Visitas y cumpleaños
+
+La [revisión d555617](https://github.com/joseteee05/SIMS5/tree/d55561705bbf1a0b088db2ee4480999f7ce06da1) incluye el recorrido de prueba en Linux y en Windows. Los registros de ambos sistemas se pueden consultar en [GitHub Actions](https://github.com/joseteee05/SIMS5/actions/runs/52409668997).
+
+El [cumpleaños de Lara](CAPTURAS.md#el-cumpleaños-de-lara) se comprobó en Casa Abril y la visita en sentido contrario, en Casa Jacaranda. La batería local de Linux incluye `tests/visits.gd` y exige todos los marcadores de las pruebas. Estos son los resultados de esa partida.
+
+| Prueba | Resultado |
+| --- | --- |
+| Ida y vuelta entre hogares | Leo llega a pie y vuelve a menos de un metro de su puerta. La visita de Clara termina con el camino de vuelta en la cola. |
+| Guardado | Cinco recargas en una sola reunión, en la calle, el saludo, la entrada, la merienda y la despedida. Un recuerdo por asistente al terminar. |
+| Plazas y cancelación | Cuatro personas sentadas en posiciones distintas. Se impiden reservas incompatibles en otra familia del mismo solar, se detecta un mueble en la entrada y se recupera el mobiliario al cancelar. |
+| Cumpleaños | Se comprueban los nueve años de Lara, el límite de una celebración, el movimiento de las manos al saludar y aplaudir, la inclinación, las velas y la pausa. |
+| Persistencia entre días | Cuatro meriendas en tres días suman tres encuentros por pareja. El vínculo de Clara y Lara gana 21 puntos. El tercer día activa una hora extra de felicidad. |
+| Interrupciones | Se protege el turno de trabajo, se bloquea el viaje mientras hay una visita y se libera al grupo si falta un participante o vence el plazo. |
+
+La primera ejecución de las capturas coincidió con la batería de Linux y el entorno de 8 GiB cerró el proceso por falta de memoria. Se repitió la prueba por separado sobre la misma instalación tras retirar los duplicados de la exportación en memoria y limitar a dos los hilos de llvmpipe. Las cinco tomas proceden de esta segunda ejecución.
+
+El instalador interno de Windows x64 se ejecutó en Wine. Su SHA-256 fue `20dc2fb172698f46a399204d2c458d29b8a6f8abea42d726aa9013b23b6d176f`. La copia instalada de `SIMS5.exe` y `SIMS5.pck` coincidió byte a byte con la exportación. La prueba gráfica de cinco capturas terminó con `VISITS_OK`, el recorrido sin ventana cargó las seis ciudades y la desinstalación retiró ambos archivos. Se usó OpenGL con Mesa llvmpipe y resolución de 1280 × 720. Wine avisó de que no podía leer el nivel de blanco SDR del monitor virtual.
+
+Estas pruebas usan el calendario adelantado hasta el cumpleaños y no miden el rendimiento en una tarjeta gráfica. El salón admite cuatro asistentes, carece de esquiva entre personas y puede mostrar intersecciones de ropa con las piernas al sentarse. Faltan la validación interactiva en Windows con Direct3D 12 y el recorrido continuo de una vida completa. El instalador es privado y de prueba.
+
 ## Alimentación hasta el primer cumpleaños
 
 La [revisión bbe7dd8](https://github.com/joseteee05/SIMS5/tree/bbe7dd82e7f41545c0176ed128062bde40552660) superó [GitHub Actions en Linux y Windows Server 2025 x64](https://github.com/joseteee05/SIMS5/actions/runs/52352631704). El [registro de Windows](https://github.com/joseteee05/SIMS5/actions/runs/52352631704/job/161923936562) coincide con los resultados locales en las ocho etapas, las 600 sucesiones y los 44.640 minutos del primer cumpleaños. El resultado fue `FIRST_BIRTHDAY_OK 44640 CARE 277 LOW 9.28000000000001 ZERO 0` en ambos equipos. El trabajo de Windows compiló e instaló el juego, recorrió las seis ciudades sin ventana y comprobó la desinstalación. No se distribuyeron binarios. Quedan pendientes la partida interactiva en Windows, la tarjeta gráfica y Direct3D 12.

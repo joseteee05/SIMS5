@@ -100,6 +100,14 @@ Get-ChildItem -Path $env:BRISA_CAPTURE -Filter *.png
 Remove-Item Env:BRISA_CAPTURE
 ```
 
+## Visitas y cumpleaños
+
+`visits.gd` guarda cada reunión bajo el identificador de su hogar anfitrión. `domestic.gd` contrasta también ciudad y solar para evitar que dos hogares que comparten una dirección reserven el mismo asiento. Se comprueba el paso desde la puerta a cada plaza antes de poner a nadie en camino. Se respeta una tarea autónoma previa, se protege la cola manual y se interrumpe la reunión si falta una tarea, fallece un asistente o la espera supera doce horas. La cancelación libera las plazas y envía a los visitantes de vuelta a su casa.
+
+`visit_panel.gd` muestra los invitados disponibles. `visit_view.gd` reconstruye el saludo, la mesa, los gestos y las velas a partir de la etapa, el minuto guardado y la fracción del reloj. Los turnos de conversación duran cuatro minutos simulados. Las velas se apagan en el minuto 14 de la merienda. Tras 36 minutos se escriben los recuerdos y se inicia la salida. Los datos de cada pareja se actualizan como máximo una vez al día. La marca del cumpleaños se conserva para impedir una segunda celebración.
+
+Para reproducir las cinco tomas del [cumpleaños de Lara](CAPTURAS.md#el-cumpleaños-de-lara), usa el comando de la sección anterior con `--visits` en lugar de `--generations`. Utiliza un perfil de prueba aislado, ya que el cambio de día escribe el autoguardado. La prueba adelanta el reloj hasta el cumpleaños y después hasta la tarde. Desde la invitación, el desplazamiento y la merienda transcurren al ritmo de la simulación. El resultado correcto termina con `VISITS_OK`.
+
 ## Embarazo y crianza
 
 `nursery.gd` lleva las solicitudes de embarazo por hogar en `expected`. El estado conserva nombre, progenitores, semilla, ubicación de la cuna y minuto previsto para el nacimiento. `maternity.gd` adapta la ropa y la geometría visible del torso en coordenadas de reposo sobre una copia de la malla. El ajuste conserva los huesos y sus pesos y se retira al nacer el bebé.

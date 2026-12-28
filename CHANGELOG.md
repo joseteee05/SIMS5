@@ -2,6 +2,9 @@
 
 ## Desarrollo interno · sin publicar
 
+- Se puede visitar otro hogar o invitar a casa a familiares y amigos. Las reuniones incluyen el trayecto, el saludo, los turnos de conversación, la merienda y la despedida.
+- Los cumpleaños permiten soplar las velas y recibir aplausos. Las reuniones en tres días distintos crean una tradición entre parientes y alargan el efecto de felicidad. La ficha de contacto conserva el recuento.
+
 - Los adultos anticipan la siguiente toma del bebé. Si todos están ocupados, puede despertarse quien hubiera elegido dormir por su cuenta. Las órdenes manuales quedan protegidas.
 
 - La vivienda tiene titular y testamento. Al fallecer un personaje mayor, su familia conserva el parentesco en el árbol y se puede consultar el historial de la casa. Si hereda un menor y se queda sin adultos, se incorpora una persona cuidadora.

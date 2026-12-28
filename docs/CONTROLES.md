@@ -17,6 +17,16 @@
 
 El relato terminado suma hasta ocho puntos de afinidad, deja un recuerdo en ambos diarios y concede tres horas de inspiración. Puedes guardar durante la conversación. Si cancelas el relato en **Acciones**, las dos quedan libres y el recuerdo queda sin registrar.
 
+## Visitas y cumpleaños
+
+1. En una partida nueva de Greenvale, abre **Hogar → Conocer a los García → Clara García → Controlar personaje**.
+2. En **Hogar → Reunión familiar**, elige hasta tres personas. Prueba con Inés, Lara y Leo. Pueden participar convivientes, parejas, familiares y amistades con al menos 35 de afinidad. Deben tener seis años o más y vivir en la misma ciudad. Espera a que terminen las órdenes manuales.
+3. Pulsa **Reunirse para merendar**. Para una visita individual, abre **Contactos → Leo Castro** y elige **Invitar a casa** o **Visitar en su casa**. El primer destino es Casa Abril y el segundo, Casa Jacaranda. La persona que reciba la visita también participa.
+4. Deja correr el reloj. Cada invitado termina su rutina y camina hasta la entrada. Tras el saludo, el grupo pasa al salón. Pulsa **F** para volver al grupo. Puedes guardar en cualquier momento. En **Acciones** puedes cancelar la reunión para todos. Si lo haces antes de terminar la merienda, no se registrará en el diario.
+5. Con el envejecimiento activado, Lara cumple nueve años al empezar el día 15. Invítala ese día y pulsa **Celebrar el cumpleaños de Lara**. La opción de la tarta dura un día de juego y se puede completar una vez por cumpleaños. La edad cambia a medianoche aunque no se celebre.
+
+Tras la merienda, consulta **Diario** y abre la ficha de otro asistente desde **Contactos**. La afinidad aumenta una vez por pareja y día de reunión. Al compartir la mesa en tres días distintos, dos parientes forman una **Tradición familiar**. A partir de entonces, cada uno suma una hora extra de felicidad al merendar con el otro.
+
 ## Ampliar la familia y cuidar a un bebé
 
 1. En una partida nueva de **Greenvale**, abre **Hogar → Conocer a los García → Clara García → Controlar personaje**. Clara y Leo ya son pareja y viven en casas distintas.

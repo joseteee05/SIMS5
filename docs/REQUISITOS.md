@@ -4,9 +4,11 @@ Cada fila resume un apartado del encargo. El criterio pendiente es una condició
 
 ## Avance estimado
 
-**Alrededor del 21 % hacia la versión 1.0.** La revisión de los 43 apartados suma 895 puntos de 4.300 posibles (20,8 %). Ningún apartado ha superado todavía todas sus condiciones de cierre.
+**Alrededor del 21 % hacia la versión 1.0.** La revisión de los 43 apartados suma 920 puntos de 4.300 posibles (21,4 %). Ningún apartado ha superado todavía todas sus condiciones de cierre.
 
 La fase 1 sigue abierta. El apartado 7 recibe 50 puntos por embarazo, nacimiento, adopción, crianza, crecimiento, jubilación y sucesión. La [prueba acelerada de cuatro generaciones](PRUEBAS.md#el-legado-de-inés) comprueba las ocho etapas y la transmisión de Casa Abril. Se han simulado [31 días consecutivos hasta el primer cumpleaños](PRUEBAS.md#alimentación-hasta-el-primer-cumpleaños). Faltan actividades propias de cada etapa y una vida completa sin saltos. Los [ajustes por trimestre y el crecimiento de un modelo](PRUEBAS.md#crianza-en-greenvale) quedan fuera del recuento de prendas y personajes adicionales.
+
+El apartado 11 pasa de 25 a 50 por la prueba conjunta de dos hogares, tres generaciones, parentesco, invitaciones, cumpleaños y afinidad persistente. La [prueba de visitas](PRUEBAS.md#visitas-y-cumpleaños) conserva el grupo al guardar y volver a cargar la partida. El cambio suma 25 puntos en una sola fila. La tarta, las animaciones y las variantes de ropa no se suman al catálogo ni a las cantidades de personajes.
 
 Cada apartado pesa lo mismo. La puntuación refleja una valoración del alcance funcional. Las horas restantes y el nivel de realismo visual pueden evolucionar a otro ritmo. La tabla de inventario recoge por separado las cantidades observables en el juego. Desde la raíz del proyecto, `python3 tools/comprobar_avance.py` verifica la numeración, las puntuaciones permitidas, el reparto de apartados y la suma.
 
@@ -14,8 +16,8 @@ Cada apartado pesa lo mismo. La puntuación refleja una valoración del alcance 
 | ---: | --- | ---: |
 | 0 | Falta una implementación específica o la entrega solicitada | 3 |
 | 10 | Existen componentes iniciales, datos o un recorrido muy limitado | 17 |
-| 25 | Funciona un recorrido principal y faltan sistemas o actividades importantes | 17 |
-| 50 | Funcionan varias partes principales y se han probado en conjunto | 6 |
+| 25 | Funciona un recorrido principal y faltan sistemas o actividades importantes | 16 |
+| 50 | Funcionan varias partes principales y se han probado en conjunto | 7 |
 | 75 | Alcance y cantidades cubiertos, pendiente la validación final | 0 |
 | 100 | Todos los requisitos del apartado verificados en la versión de destino | 0 |
 
@@ -33,7 +35,7 @@ Cada apartado pesa lo mismo. La puntuación refleja una valoración del alcance 
 | 8 | 25 | Inteligencia artificial | Autonomía, necesidades, horarios y cola | Planificación a largo plazo, decisiones por personalidad y consecuencias |
 | 9 | 50 | Necesidades | 8 indicadores y acciones de recuperación probadas | Probar las respuestas por edad, situación y dificultad en sesiones largas |
 | 10 | 10 | Personalidad y recuerdos | Rasgos, estados de ánimo y diario | Aspiraciones, temores, memoria de eventos y efectos sobre las decisiones |
-| 11 | 25 | Relaciones y familias | Hogares, contactos, matrimonio, divorcio, árbol con nacimientos y adopciones, parentesco entre casas, relatos, luto y árbol persistente tras el fallecimiento | Visitas entre hogares, otros tipos de reunión y consecuencias duraderas de la convivencia |
+| 11 | 50 | Relaciones y familias | Hogares, llamadas, pareja, matrimonio, divorcio, árbol con nacimientos y adopciones, parentesco tras el fallecimiento, relatos, duelo, visitas, cumpleaños y tradiciones | Mejores amigos, enemistades, celos, reconciliaciones, convivencia con cambios de hogar y encuentros entre ciudades |
 | 12 | 10 | Construcción | Cuadrícula, ajuste fino, rotación, previsualización, ocupación básica, deshacer y rehacer | Parcelas, plantas, estancias, escaleras, tejados, terreno, planos y validación de tránsito |
 | 13 | 10 | Compra y decoración | 48 entradas con descripciones, precios, búsqueda y filtros. Diez con poses y reserva de plazas | Catálogo de 1.000 objetos con acabados, categorías, funciones y animaciones |
 | 14 | 25 | Negocios | 20 tipos comparten una simulación de caja, stock, plantilla y demanda | Actividad y atención al cliente diferenciadas por negocio |

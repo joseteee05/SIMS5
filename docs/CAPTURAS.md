@@ -2,6 +2,20 @@
 
 Imágenes reales de desarrollo tomadas durante las pruebas. Las de Godot en Linux miden 1440 × 810, salvo las comparaciones de renderizado a 960 × 540. Las series de Windows de las revisiones `dc5655c`, `9e9aeab` y `0bfea17` miden 1280 × 720.
 
+## El cumpleaños de Lara
+
+Lara cumple nueve años. Su madre, Clara, invita a la abuela Inés y a Leo, que llega desde Casa Jacaranda. La familia se reúne en la entrada de Casa Abril y pasa al salón. En la mesa hay una tarta de fruta, tres velas y cuatro tazas.
+
+[![La merienda en el salón de Casa Abril](capturas/135-Merienda.png)](capturas/135-Merienda.png)
+
+| [Invitación](capturas/133-Invitar.png) | [Bienvenida en Casa Abril](capturas/134-Bienvenida.png) |
+| --- | --- |
+| ![Clara invita a Lara, Inés y Leo](capturas/133-Invitar.png) | ![Los García reciben a Leo en la entrada](capturas/134-Bienvenida.png) |
+| [Lara sopla las velas](capturas/136-Velas.png) | [Aplausos](capturas/137-Aplausos.png) |
+| ![Lara se inclina hacia la tarta](capturas/136-Velas.png) | ![La familia aplaude y cae confeti](capturas/137-Aplausos.png) |
+
+Imágenes directas del juego instalado con NSIS para Windows x64, ejecutado con Wine y Mesa por software, en modo Compatibilidad y a 1280 × 720. El [recorrido de captura](TECNICA.md#visitas-y-cumpleaños) adelanta el calendario, mueve la cámara y oculta los controles durante la escena. La [guía de juego](CONTROLES.md#visitas-y-cumpleaños) explica cómo organizar la visita.
+
 ## El legado de Inés
 
 El [recorrido de Casa Abril](CONTROLES.md#testamento-y-despedida) muestra a Clara, Ada y Lara dando el último adiós a Inés. El juego conserva el retrato en el árbol y registra quién heredó la vivienda. Las capturas proceden de una instalación de Windows x64 bajo Wine, en modo Compatibilidad y a 1280 × 720. La prueba adelanta la edad de Inés y la hora del día. Los personajes se desplazan a la entrada de la casa con sus propias rutas.
