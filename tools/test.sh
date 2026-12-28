@@ -38,6 +38,11 @@ XDG_DATA_HOME="$logs/legacy" BRISA_TEST_PROFILE=isolated check legacy "LEGACY_UI
 grep -Fq "DEED_OK WILL_OK BEREAVEMENT_OK ESTATE_SAVE_OK" "$logs/legacy.log"
 grep -Fq "FUNERAL_OK CANCEL_OK GROUP_OK VISIT_OK" "$logs/legacy.log"
 grep -Fq "GUARDIAN_OK" "$logs/legacy.log"
+XDG_DATA_HOME="$logs/visits" BRISA_TEST_PROFILE=isolated check visits "VISITS_UI_OK WAVE_OK CANDLES_OK APPLAUSE_OK GUEST_OK" --script ../tests/visits.gd
+grep -Fq "BIRTHDAY_OK ROUNDTRIP_OK SEATS_OK SAVE_STAGES_OK" "$logs/visits.log"
+grep -Fq "TRADITION_OK PAIR_DAY_OK" "$logs/visits.log"
+grep -Fq "CANCEL_GROUP_OK LOSS_OK AUTONOMY_OK" "$logs/visits.log"
+grep -Fq "BLOCKED_ROOM_OK SHARED_ADDRESS_OK TIMEOUT_OK" "$logs/visits.log"
 XDG_DATA_HOME="$logs/lifespan" BRISA_TEST_PROFILE=isolated check lifespan "EIGHT_STAGES_OK GENETICS_OK DEEDS_OK 3" --script ../tests/lifespan.gd
 check care_priority "RESERVE_OK AUTO_WAKE_OK PLAYER_QUEUE_OK" --script ../tests/care_priority.gd
 check systems "NEEDS_OK" --script ../tests/systems.gd

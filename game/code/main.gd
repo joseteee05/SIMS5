@@ -74,6 +74,8 @@ func _ready():
 	if "--audio-check" in OS.get_cmdline_user_args():
 		await audio_check()
 	elif "--qa" in OS.get_cmdline_user_args(): run_qa()
+	if "--visits" in OS.get_cmdline_user_args() and OS.get_environment("BRISA_CAPTURE")!="" and DisplayServer.get_name()!="headless":
+		await preload("visit_photos.gd").run(self)
 	if "--legacy" in OS.get_cmdline_user_args() and OS.get_environment("BRISA_CAPTURE")!="" and DisplayServer.get_name()!="headless":
 		await preload("legacy_photos.gd").run(self)
 	if "--nursery" in OS.get_cmdline_user_args() and OS.get_environment("BRISA_CAPTURE")!="" and DisplayServer.get_name()!="headless":
@@ -109,6 +111,8 @@ var chime=AudioStreamPlayer.new()
 var people={}
 var companions=[]
 var pet_camera=-1
+const VisitView=preload("visit_view.gd")
+var tea
 var room
 var follow=false
 var rotation_drag=false
@@ -184,6 +188,7 @@ func dawn():
 	if sim.day()%sim.s.length==0: reload_world()
 	Save.save(0,sim.s,"Guardado automático")
 func reload_world():
+	tea=null
 	memorial=null
 	cover.restore(self)
 	if portrait: unpose()
@@ -356,6 +361,7 @@ func see_pet(index):
 func go_to_person():
 	pet_camera=-1
 	var person=sim.player()
+	if VisitView.focus(self,true): return
 	if NurseryView.ready(person):
 		person.tasks[0].reveal=true
 		NurseryView.reveal(self,person)
@@ -420,6 +426,7 @@ func inside(i):
 	view()
 	screen("")
 func remodel():
+	tea=null
 	if room: room.queue_free()
 	room=Interior.new()
 	city.add_child(room)
@@ -429,6 +436,7 @@ func remodel():
 	for id in sim.s.get("little_ones",[]): update_child(id)
 	room.camera_changed(cam.position)
 func outside():
+	tea=null
 	nursery_views.clear()
 	pet_camera=-1
 	room.queue_free()
@@ -792,7 +800,8 @@ func advance_frame(dt):
 		sync_taxi()
 		city.motion(time)
 		reveal_kitchen(sim.player())
-		Use.frame(self,sim.player())
+		if not sim.Visits.current(sim,sim.player()): Use.frame(self,sim.player())
+		VisitView.focus(self)
 		NurseryView.reveal(self,sim.player())
 	var beds={}
 	var studying={}
@@ -807,14 +816,15 @@ func advance_frame(dt):
 		var visual_time=minf(time,dt*2.)
 		var stepping=false
 		var task=p.tasks.front() if p.tasks else {}
-		var at_home=room and p.family==sim.player().family
+		var event=sim.Visits.current(sim,p) if task.has("visit_home") else {}
+		var at_home=room and (p.family==sim.player().family or (event and event.lot==city.open_lot))
 		if at_home and task.get("walk_lot",-1)==city.open_lot and NurseryView.ready(p):
 			node.position=task.walk[-1]
 			node.rotation.y=task.facing
 			target=node.position
-		elif room and Use.ready(p) and p.tasks.front().furn.lot==city.open_lot and p.family==sim.player().family:
+		elif at_home and Use.ready(p) and p.tasks.front().furn.lot==city.open_lot:
 			seat=p.tasks.front().furn
-			var restore=task.left<Use.SPANS[seat.pose]-4 or sim.s.speed==0
+			var restore=task.left<Use.SPANS[seat.pose]-4 or sim.s.speed==0 or (event and event.stage==sim.Visits.TEA and event.elapsed>=2)
 			var approach=task.walk[-1] if task.has("walk") else seat.position
 			progress=node.settling(seat,approach,visual_time,task.left==1,restore)
 			target=node.position
@@ -824,7 +834,7 @@ func advance_frame(dt):
 			seat=node.contact
 			progress=node.settling(seat,node.standing_at,visual_time,true)
 			target=node.position
-		elif at_home and task.get("walk_lot",-1)==city.open_lot and task.path.is_empty() and (task.approach>0 or task.verb=="Caminar"):
+		elif at_home and task.get("walk_lot",-1)==city.open_lot and task.path.is_empty() and (task.approach>0 or task.verb=="Caminar" or event):
 			target=Use.Walk.sample(task,accum)
 			var direction=target-node.position
 			stepping=task.approach>0 and direction.length_squared()>.000001
@@ -832,7 +842,7 @@ func advance_frame(dt):
 			node.position=target
 		elif at_home and p.get("rest_lot",-1)==city.open_lot and p.pos.distance_to(Atlas.doorstep(city.open_lot))<1.6 and not task.has("indoors"):
 			target=p.rest_point
-		elif room and id==sim.s.active and p.pos.distance_to(Atlas.doorstep(city.open_lot))<1.6:
+		elif room and not event and id==sim.s.active and p.pos.distance_to(Atlas.doorstep(city.open_lot))<1.6:
 			target=room.to_global(Vector3(0,0.19,1.65))
 			if p.tasks and p.tasks[0].has("indoors"):
 				var destination=p.tasks[0]
@@ -874,11 +884,13 @@ func advance_frame(dt):
 			if seat and not Use.ready(p): verb=Interior.ITEMS[seat.kind][2]
 			var metres=previous.distance_to(node.position) if street or stepping else -1.
 			node.animate(visual_time,walking or stepping,verb,seat,task.get("left",0),progress,metres)
+			if event and event.stage==sim.Visits.HELLO: VisitView.wave(node,p,event,self,visual_time)
 			if street: Ground.settle(node,city.sea)
 			else: node.contact_shade.hide()
 	if room:
 		room.activity(beds,studying)
 		for model in nursery_views.values(): model.animate(self,minf(time,dt*2.))
+	VisitView.update(self)
 	display_memorial(minf(time,dt*2))
 	update_pets(minf(time,dt*2))
 	if follow: focus=people[sim.s.active].position+Vector3.UP*1.19

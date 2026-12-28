@@ -11,6 +11,8 @@ const Apt=preload("apartment.gd")
 const ITEMS=Catalog.ITEMS
 const COLORS=["347a76","bb6335","e1ceac","3f5264","a56e6b"]
 static var finishes={}
+var visiting=false
+var table_decor=[]
 var places=[]
 var linen={}
 var screens={}
@@ -69,10 +71,10 @@ func build(world,i,entries):
 		places.append_array(Use.FIXED)
 		d.prop("potted_plant_01",Vector3(-1.278,.18,-1.318),.41,1.08)
 		d.prop("potted_plant_02",Vector3(3.77,.18,-1.74),-.97,1.14)
-		d.prop("binder_notebook",Vector3(1.997,.618,.838),-.182,.78)
+		table_decor.append(d.prop("binder_notebook",Vector3(1.997,.618,.838),-.182,.78))
 		d.prop("ceramic_vase_04",Vector3(-2.187,.88,-3.888),.92,.93)
 		d.prop("throw_pillows_01",Vector3(2.93,.64,-.317),-.2,.91)
-		d.prop("brass_vase_03",Vector3(2.486,.618,.88),.34,.9)
+		table_decor.append(d.prop("brass_vase_03",Vector3(2.486,.618,.88),.34,.9))
 		d.prop("desk_lamp_arm_01",Vector3(-2.35,.88,-3.718),.82,.38)
 
 	for row in Use.BASE.get(Atlas.kind(world,i),[]):
@@ -137,7 +139,8 @@ func add_item(d,k,v,turn,color,user_piece=false):
 		15:d.put("rug",Vector3(0,0.018,0),Vector3(2.65,0.035,1.79),"f4eadc")
 		16:
 			d.prop("modern_coffee_table_01",Vector3(0,0.047,0),PI/2)
-			d.prop("potted_plant_04",Vector3(-.315,.438,-.04),0,.76)
+			var plant=d.prop("potted_plant_04",Vector3(-.315,.438,-.04),0,.76)
+			if not user_piece: table_decor.append(plant)
 		17:d.prop("ClassicNightstand_01",Vector3.ZERO)
 		18:d.prop("modern_arm_chair_01",Vector3.ZERO,2.13)
 		19:d.prop("potted_plant_04",Vector3.ZERO,0,1.69)

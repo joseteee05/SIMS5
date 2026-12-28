@@ -1,4 +1,5 @@
 extends RefCounted
+const Visits=preload("visits.gd")
 const Legacy=preload("legacy.gd")
 const Nursery=preload("nursery.gd")
 const Family=preload("family.gd")
@@ -138,6 +139,7 @@ func walk_preview(p,task,fraction):
 func queue(p,verb,to=null,duration=15,target=-1,skill=-1):
 	var path=PackedVector3Array()
 	if not p.alive or p.tasks.size()>=10 or Nursery.young(p): return false
+	if p.tasks and p.tasks.back().has("visit_home"): return false
 	var start=p.pos if p.tasks.is_empty() else p.tasks.back().end
 	if to!=null:
 		if not road.has(p.world): road[p.world]=Streets.new(p.world)
@@ -346,6 +348,7 @@ func tick():
 			if p.alive and s.aging and not Nursery.young(p) and p.birthday==day()%28:
 				p.age+=1
 				if Legacy.depart(self,p): continue
+				p.birthday_at=s.time
 				memory(p,"Cumpleaños · %d años"%p.age)
 				if p.world==world(): clothes_changed.emit(p.id)
 				if p.age==67:
@@ -389,7 +392,7 @@ func tick():
 			var weather=condition(p.world)
 			if s.time%10==0: Climate.expose(p,weather,Wardrobe.auto_coat(p,s.active,season()))
 			p.pos=walk_segment(p.pos,t,walking_budget(p,weather),true)
-		if not t.path.is_empty() or t.has("vigil"): continue
+		if not t.path.is_empty() or t.has("vigil") or t.has("visit_home"): continue
 		if t.has("taxi") and Taxi.advance(self,p,t): continue
 		# Allow time to reach the furniture before starting the activity.
 		if t.get("approach",0)>0:
@@ -403,6 +406,7 @@ func tick():
 			p.tasks.pop_front()
 			finish(p,t)
 	if s.get("vigils",{}): Legacy.advance(self)
+	if s.get("visits",{}): Visits.advance(self)
 func spend(cost):
 	if household().money<cost:
 		tell("Faltan %d € en el presupuesto familiar"%(cost-household().money))
@@ -442,6 +446,9 @@ func travel(w,days,group):
 	if s.holiday or w==world(): return
 	var people=household().members.duplicate() if group else [s.active]
 	for i in people:
+		if s.people[i].tasks and s.people[i].tasks.back().has("visit_home"):
+			tell("Termina o cancela la reunión antes de viajar")
+			return
 		if Taxi.current(s.people[i]).get("phase",-1)==Taxi.RIDING:
 			tell("Espera a que termine el trayecto en taxi")
 			return

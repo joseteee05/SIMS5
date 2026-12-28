@@ -29,6 +29,7 @@ var shelf
 var slot_id
 var dresser
 var family_filter=0
+var visit_panel
 var tree_id= -1
 var child_id= -1
 func init(game):
@@ -312,6 +313,7 @@ func show_screen(id):
 	radio_panel=null
 	kitchen_panel=null
 	nursery_panel=null
+	visit_panel=null
 	if page=="":
 		hud_init()
 		return
@@ -350,6 +352,12 @@ func show_screen(id):
 		bg.material=ShaderMaterial.new()
 		bg.material.shader=preload("mobile_blur.gdshader")
 		phone()
+		return
+	if id=="Reunión familiar":
+		bg.material=ShaderMaterial.new()
+		bg.material.shader=preload("mobile_blur.gdshader")
+		visit_panel=preload("visit_panel.gd").new()
+		visit_panel.build(self)
 		return
 	if id=="Familia":
 		bg.material=ShaderMaterial.new()
@@ -403,6 +411,7 @@ func show_screen(id):
 			hint("Familia "+h.surname+"   ·   "+str(h.money)+" €")
 			cmd("Árbol familiar",family_tree.bind(p.id))
 			go("Crianza")
+			go("Reunión familiar")
 			go("Legado")
 			if l.s.has("greenvale_family") and p.world==0 and l.s.people[l.s.greenvale_family].family!=p.family:
 				cmd("Conocer a los García",family_tree.bind(l.s.greenvale_family))
@@ -506,6 +515,14 @@ func show_screen(id):
 				if q.family==p.family: cmd("Ver cuidados",show_child.bind(q.id))
 				else: hint("Los cuidados se gestionan desde su hogar.")
 				return
+			var meetings=p.get("meetings",{}).get(q.id,{}).get("count",0)
+			if meetings:
+				var count="1 día" if meetings==1 else "%d días"%meetings
+				var tradition=meetings>=3 and l.Family.related(l,p,q)
+				hint(("Tradición familiar" if tradition else "Meriendas juntos")+"   ·   "+count)
+			if l.Visits.accepts(l,p,q):
+				cmd("Invitar a casa",meet.bind(p.id,q.id))
+				if q.family!=p.family: cmd("Visitar en su casa",meet.bind(q.id,p.id))
 			if l.Family.can_tell(l,p,q): cmd("Contar una historia",story.bind(other))
 			cmd("Llamar",executed.bind("Llamar",other))
 			cmd("Enviar mensaje",chat_with.bind(other))
@@ -549,17 +566,29 @@ func call_taxi():
 		g.screen("")
 		g.sync_taxi()
 
+func meet(host,guest):
+	if l.Visits.start(l,host,[guest]):
+		g.screen("")
+		g.go_to_person()
 func cancel(index):
 	if index==0 and Taxi.current(l.player()).get("phase",-1)==Taxi.RIDING: return
 	# Keep the visual fraction of the current segment when cancelling outdoors.
 	if index==0 and not g.room and l.player().tasks and l.player().tasks[0].path:
 		var actor=g.people[l.s.active]
 		if actor.visible and actor.position.distance_to(l.player().pos)<1.25: l.player().pos=actor.position
+	var gathering=-1
 	for task in l.player().tasks.slice(index):
+		if task.has("visit_home"): gathering=task.visit_home
 		if task.other>=0:
 			var q=l.s.people[task.other]
 			if q.tasks and q.tasks[0].verb=="Escuchar" and q.tasks[0].other==l.s.active: q.tasks.pop_front()
-	l.player().tasks.resize(index)
+	if gathering>=0:
+		# Remove earlier cancelled tasks before disbanding the group so the return walk survives.
+		var last=l.player().tasks.pop_back()
+		l.player().tasks.resize(index)
+		l.player().tasks.append(last)
+		l.Visits.stop(l,gathering)
+	else: l.player().tasks.resize(index)
 	if index==0 and l.s.get("vigils",{}).get(l.household().id,{}).get("host",-1)==l.s.active:
 		l.Legacy.cancel(l,l.household().id)
 	g.sync_taxi()

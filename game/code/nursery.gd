@@ -288,6 +288,7 @@ static func tick(sim):
 			state.little_ones.erase(id)
 			p.erase("nursery_at")
 			p.birthday=sim.day()%28
+			p.birthday_at=sim.s.time
 		sim.nursery_changed.emit(id)
 	for order in state.get("expected",{}).values():
 		var remaining=order.due-state.time

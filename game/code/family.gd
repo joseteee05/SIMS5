@@ -65,7 +65,7 @@ static func greenvale(sim):
 		["Clara García",41,1,1,1,1,2,0,0,1.,1.02,0,0,2],
 		["Ada García",15,3,1,0,6,3,1,0,.98,1.,2,2,3],
 		["Lara García",8,1,1,1,6,0,3,1,1.,.98,0,4,4],
-		["Leo Castro",43,0,2,0,2,2,2,1,1.04,.98,0,1,2]]
+		["Leo Castro",43,0,2,0,2,0,2,1,1.04,.98,0,1,2]]
 	for i in group.size():
 		var p=group[i]
 		var row=looks[i]

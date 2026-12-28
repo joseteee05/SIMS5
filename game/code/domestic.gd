@@ -61,9 +61,19 @@ static func hit(places,ray,dir):
 		found={"entry":entry,"x":pos.x}
 	return found
 
-static func reserved(sim,p,lot,origin,k,slot=-1):
-	for id in sim.s.homes[p.family].members:
-		if id==p.id and slot!=-1: continue
+static func gathering(sim,world,lot):
+	for e in sim.s.get("visits",{}).values():
+		if e.world==world and e.lot==lot: return e
+	return {}
+
+static func reserved(sim,p,lot,origin,k,slot=-1,all_homes=false):
+	var e=gathering(sim,p.world,lot)
+	if e:
+		for seat in e.seats:
+			if seat.kind==k and seat.origin.is_equal_approx(origin) and (slot==-1 or seat.slot==slot): return true
+	var ids=range(sim.s.people.size()) if all_homes else sim.s.homes[p.family].members
+	for id in ids:
+		if not all_homes and id==p.id and slot!=-1: continue
 		var other=sim.s.people[id]
 		if other.world!=p.world: continue
 		for task in other.tasks:
@@ -118,6 +128,7 @@ static func start_cell(nav,p,lot):
 
 static func blocks_route(sim,lot,entry):
 	if Catalog.ITEMS[entry.kind][9] in ["textil","techo","pared"] or entry.pos.y>.20: return false
+	if gathering(sim,sim.world(),lot): return true
 	var area=Walk.obstacle(entry.kind,entry.pos,entry.turn)
 	var h=sim.household()
 	if lot==sim.Nursery.lot(sim,sim.player()):
