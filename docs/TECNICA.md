@@ -102,6 +102,21 @@ Con suelo mojado, la calidad alta activa una cámara reflejada respecto a un pla
 
 Para repetir la serie, crea una carpeta vacía y ejecuta `BRISA_CAPTURE=/ruta/capturas godot --path game --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --script ../tools/weather.gd`.
 
+## Geometría urbana
+
+El importador de los dos árboles en `game/addons/canopy/import.gd` agrupa los triángulos conectados de cada hoja. En las copas distantes conserva la hoja de mayor área de cada celda y adapta su tamaño. El tronco mantiene sus niveles de detalle de Godot. Las flores de `flower_bed.gd` se agrupan en mallas locales de 336 triángulos. La cámara del reflejo excluye las flores pequeñas y reduce el detalle de las mallas lejanas.
+
+Cada edificio opaco lleva una caja de oclusión dentro de los muros. Al entrar en un solar la caja se oculta junto a la fachada. En las ciudades interiores se omite la superficie del mar. Las sombras direccionales se atenúan con la energía de la fuente y se desactivan por debajo de 0,055. El perfil bajo las mantiene apagadas.
+
+`tests/scenery.gd` comprueba la integridad de los índices de cada copa, la oclusión al entrar y salir, los grupos de flores, la resolución del reflejo y el cambio de sombras. Para repetir la medición gráfica en Linux con pantalla, ejecuta desde la raíz con un perfil temporal. Sustituye `forward_plus` y `vulkan` por `gl_compatibility` y `opengl3` para repetirla en OpenGL en una carpeta nueva.
+
+```bash
+prueba="$(mktemp -d)"
+XDG_DATA_HOME="$prueba" BRISA_CAPTURE="$prueba" godot --path game --rendering-method forward_plus --rendering-driver vulkan --audio-driver Dummy --resolution 960x540 --script ../tools/render_budget.gd
+```
+
+Cada línea `FRAME` indica las llamadas de dibujo y primitivas visibles, seguidas de las llamadas y primitivas de sombras de cada vista. `STREET_OK` confirma la lectura del PNG y los dos recuentos visibles. El resultado del proceso se debe comprobar aparte.
+
 ## Pruebas visuales de las estaciones
 
 En Linux con sesión gráfica, ejecuta cada recorrido con una carpeta vacía de salida. `first_day.gd` pulsa los botones del selector inicial. `snowfall.gd` mantiene la cámara fija y avanza el reloj. El recorrido `weather_forward.gd` requiere Forward+ y Vulkan. La prueba aislada de materiales muestrea dos áreas de 400 píxeles antes y después de cubrir de nieve el asfalto y el césped.

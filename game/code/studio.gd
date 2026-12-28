@@ -142,18 +142,25 @@ func prop(asset,p,turn=0.0,sz=1.0,reach=58):
 	if asset in ["tree_small_02","island_tree_01"]: item.set_meta("canopy",true)
 	parent.add_child(item)
 	return item
-func flowers(x,y,z,span,_shade):
+func flowers(x,y,z,span,shade):
 	for i in 2:
 		prop("periwinkle_plant",Vector3(x,y-0.1,z-0.071*i),PI*i,span/1.49,23)
 	prop("flower_gazania",Vector3(x,y-0.085,z),PI,span/1.82,21)
+	if not shapes.has("petals"):
+		var mat=StandardMaterial3D.new()
+		mat.vertex_color_use_as_albedo=true
+		mat.cull_mode=BaseMaterial3D.CULL_DISABLED
+		mat.roughness=.76
+		shapes["petals"]=mat
+	var bed=preload("flower_bed.gd").new()
+	var color=Color(shade).srgb_to_linear()
 	for j in 16:
-		var px=x+rnd(-0.49,0.49)*span
-		var pz=z+rnd(-0.13,0.13)
-		var py=y+rnd(0.0,0.17)
-		put("orb",Vector3(px,py,pz),Vector3(0.08,0.12,0.016),choose(["324425","233712","51602b"]),Vector3(0,j,j*2.7))
-		if j%2:
-			for k in 6:
-				o(px+rnd(-0.045,0.045),py+0.078+rnd(0,0.06),pz+rnd(-0.04,0.04),0.053,0.045,0.053,choose(["ab1e24","f03739","e86f62","b72429"]))
+		var px=rnd(-0.49,0.49)*span
+		var pz=rnd(-0.13,0.13)
+		var py=rnd(.08,.25)
+		var leaf=Color(choose(["324425","233712","51602b"])).srgb_to_linear()
+		bed.plant(Vector3(px,py,pz),j,leaf,color,rng)
+	bed.place(parent,origin.translated_local(Vector3(x,y,z)),shapes.petals)
 func tree(x,z,h,_style=0):
 	var angle=rnd(-PI,PI)
 	prop("tree_small_02",Vector3(x,0.01,z),angle,h/4.5,74)

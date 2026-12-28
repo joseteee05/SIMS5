@@ -1,5 +1,22 @@
 # Comprobaciones de la compilación interna
 
+## Geometría de la calle
+
+Se midió el segundo fotograma de Metropolis Bay a las 21:38 del día 1 con el mismo encuadre, lluvia, calidad alta y ventana de 960 × 540. Godot 4.7.2 registró las primitivas de la cámara principal y de la cámara reflejada. Los totales incluyen las sombras de las dos vistas. La referencia es la revisión `d881039`.
+
+| Configuración | Vista principal | Reflejo | Sombras | Total |
+| --- | ---: | ---: | ---: | ---: |
+| OpenGL anterior | 1.963.975 | 1.577.718 | 8.597.538 | 12.139.231 |
+| Vulkan anterior | 1.963.975 | 1.577.718 | 8.603.056 | 12.144.749 |
+| OpenGL con los cambios | 718.496 | 352.886 | 0 | 1.071.382 |
+| Vulkan con los cambios | 718.496 | 352.886 | 0 | 1.071.382 |
+
+La geometría visible en ambas vistas disminuyó un 69,7 %. Al incluir las sombras, la reducción en esta toma llegó al 91,2 %. La tormenta deja la luz de la luna por debajo del umbral de las sombras direccionales. A mediodía vuelven a activarse. Los porcentajes miden primitivas de una escena concreta. La velocidad de fotogramas en Windows sigue sin medirse.
+
+La [comparativa](CAPTURAS.md#tormenta-en-metropolis-bay) procede de Linux con Mesa llvmpipe 25.0.7. En Vulkan se usó `GALLIVM_PERF=nopt` para reducir el trabajo del compilador de sombreadores por software. El ajuste solo se aplicó al ensayo. OpenGL terminó con código 0, con el aviso de que el controlador no admite cambiar la sincronización vertical. En la primera prueba Vulkan con `--disable-vsync` se guardó la imagen y se registró `SYNC_OK`, pero el proceso quedó esperando y se interrumpió con código 143.
+
+Las hojas del árbol pequeño pasan de 46.545 a 10.228 y 4.985 triángulos con la distancia. En el árbol de las islas pasan de 39.221 a 7.582 y 2.966. La prueba `scenery.gd` encontró 50 grupos de flores en Metropolis Bay. También comprobó el cambio de visibilidad al entrar en una vivienda, los niveles de detalle y la desactivación de sombras en calidad baja.
+
 ## Revisión 27428ca en Windows
 
 [GitHub Actions](https://github.com/joseteee05/SIMS5/actions/runs/52178227771) compiló la [revisión 27428ca](https://github.com/joseteee05/SIMS5/tree/27428ca15b2b6c92cf3f67320cf67f662929962d) en Windows Server 2025 x64. La prueba instaló el paquete de manera silenciosa, cotejó los datos y el ejecutable, comprobó el acceso de compatibilidad y arrancó el juego sin ventana. Tras recorrer las seis ciudades, eligió **Pinewood → Invierno** desde la pantalla de nueva partida, confirmó el personaje y comprobó el calendario, el conjunto, la presencia de la bufanda y la previsión de nieve.

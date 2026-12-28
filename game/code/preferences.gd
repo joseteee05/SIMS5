@@ -32,6 +32,8 @@ func apply_image(g):
 	g.env.ssr_enabled=full_quality
 	g.sun.shadow_enabled=quality>0
 	g.get_viewport().scaling_3d_scale=[.6,.82,1.][quality]
+	g.get_viewport().mesh_lod_threshold=[2.5,1.6,1.][quality]
+	g.get_viewport().use_occlusion_culling=true
 func apply_audio(g):
 	g.music.volume_db=linear_to_db(maxf(.00001,music))
 	g.chime.volume_db=linear_to_db(maxf(.00001,effects))

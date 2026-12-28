@@ -6,13 +6,15 @@ La versión 1.0 está pendiente. Las cantidades siguientes describen lo que cont
 
 Se ha trabajado sobre la escena 3D en tiempo real. Hay materiales con textura de color, mapas de normales y rugosidad, cielo panorámico, sol y sombras dinámicas, iluminación de farolas e interiores, oclusión ambiental y reflejos en espacio de pantalla en calidad alta. Los cristales usan también panoramas de entorno. La costa incorpora pendiente, arena húmeda, espuma, agua en movimiento, acantilados e islas de fondo. Las hojas se mueven con el viento. En los interiores se puede mirar al exterior a través del cristal. La cámara retira el techo y la parte superior de las paredes al subir. Las cortinas y el edredón tienen pliegues modelados. En la ciudad financiera hay edificios de fondo sin acceso y ventanas iluminadas por la noche.
 
+Las fachadas cerradas ocultan la geometría que queda detrás. Los árboles usan dos niveles de detalle adicionales y las flores se agrupan por jardinera. Durante las tormentas de noche se atenúan las sombras de la luna. La [prueba de la calle](PRUEBAS.md#geometría-de-la-calle) cubre los dos modos de renderizado por software.
+
 Quedan por mejorar la variedad arquitectónica, la luz indirecta, los interiores visibles a través del cristal, las superficies transparentes, los reflejos fuera del encuadre y los cambios de distancia de los modelos. La cámara puede atravesar edificios y vegetación. Los personajes requieren más detalle facial, pelo, ropa, expresiones, poses y animaciones de contacto. La calidad visual actual aún está lejos del objetivo de realismo.
 
 ## Estaciones y tiempo local
 
 El calendario de cada mundo determina sus frentes de cuatro horas. La intensidad de las precipitaciones varía durante la transición. El cielo cambia por minutos y según la estación. El viento agita la copa de los árboles. La nieve aclara tejados y vegetación en invierno y el asfalto conserva humedad después de la lluvia. Los coches reducen la velocidad y encienden los faros cuando baja la visibilidad.
 
-La previsión se puede consultar desde el reloj y el teléfono. Los desplazamientos a pie bajo lluvia, nieve, calor extremo y granizo afectan al bienestar o a la energía. Los personajes autónomos pueden buscar refugio en lugar de pasear. Falta integrar los cultivos, la acumulación gradual de nieve, los pararrayos y el confort térmico de las viviendas.
+La previsión se puede consultar desde el reloj y el teléfono. Los desplazamientos a pie bajo lluvia, nieve, calor extremo y granizo afectan al bienestar o a la energía. Los personajes autónomos pueden buscar refugio en lugar de pasear. Falta integrar los cultivos, los pararrayos y el confort térmico de las viviendas.
 
 El espesor de la nieve condiciona el tráfico, las hojas y la cobertura del pavimento, la hierba y los tejados inclinados. Los residentes sin conjuntos propios de las cuatro ciudades frías llevan chaqueta, botas y bufanda en invierno. El personaje activo conserva el control del vestuario. Faltan pisadas, acumulación volumétrica y la regulación del calor en interiores.
 

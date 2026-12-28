@@ -1,6 +1,14 @@
 # Galería de desarrollo interno
 
-Imágenes reales de desarrollo tomadas durante las pruebas. Las de Godot en Linux miden 1440 × 810. Las series de Windows de las revisiones `dc5655c`, `9e9aeab` y `0bfea17` miden 1280 × 720.
+Imágenes reales de desarrollo tomadas durante las pruebas. Las de Godot en Linux miden 1440 × 810, salvo las comparaciones de renderizado a 960 × 540. Las series de Windows de las revisiones `dc5655c`, `9e9aeab` y `0bfea17` miden 1280 × 720.
+
+## Tormenta en Metropolis Bay
+
+La misma esquina a las 21:38 del primer día, con la cámara a ras de calle y el perfil alto. Ambas capturas proceden de Godot 4.7.2 sobre Mesa en Linux. El [recuento de geometría](PRUEBAS.md#geometría-de-la-calle) incluye el reflejo del pavimento.
+
+| [OpenGL · Compatibilidad](capturas/113-Tormenta-OpenGL.png) | [Vulkan · Forward+](capturas/114-Tormenta-Vulkan.png) |
+| --- | --- |
+| [![Lluvia en OpenGL](capturas/113-Tormenta-OpenGL.png)](capturas/113-Tormenta-OpenGL.png) | [![Lluvia en Vulkan](capturas/114-Tormenta-Vulkan.png)](capturas/114-Tormenta-Vulkan.png) |
 
 ## Primer día de invierno
 

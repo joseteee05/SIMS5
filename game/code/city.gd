@@ -182,6 +182,14 @@ func building(d,i,type):
 	var top=0.16+floors*3.06+(.54 if world==4 and shop else .0)
 	var center=Atlas.center(i)+Vector3(0,0,-1.05*Atlas.face(i))
 	sight_boxes.append(AABB(center-Vector3(4.54,.1,3.54),Vector3(9.08,top+1.85,7.08)))
+	# Keep the blocker inside the solid walls. It hides with the shell on entering a lot.
+	var blocker=OccluderInstance3D.new()
+	blocker.name="Walls"
+	var volume=BoxOccluder3D.new()
+	volume.size=Vector3(8.36,3.06*floors-.16,6.51)
+	blocker.occluder=volume
+	blocker.position=center+Vector3.UP*(.16+1.53*floors)
+	d.parent.add_child(blocker)
 	for f in floors:
 		var y=0.16+3.06*f
 		d.put("tower" if world==2 and f>0 else ("brick" if (shop and not sea) or i%3==0 else "plaster"),Vector3(0,y+1.53,-1.05),Vector3(8.5,3.06,6.65),"fff9ef" if shop else Color(wall).lerp(Color.WHITE,0.53))
@@ -289,13 +297,13 @@ func garden(d,i):
 		d.bench(a,2.87)
 		d.tree(a,-3.15,5.9,3 if sea else (2 if world==4 else 1))
 func ocean():
+	if not sea: return
 	water=MeshInstance3D.new()
 	water.layers=2
 	water.mesh=PlaneMesh.new()
 	water.mesh.size=Vector2(660,660)
-	if sea:
-		water.mesh.subdivide_width=440
-		water.mesh.subdivide_depth=48
+	water.mesh.subdivide_width=440
+	water.mesh.subdivide_depth=48
 	water.position.y=-0.42
 	var mat=ShaderMaterial.new()
 	mat.shader=preload("res://art/tide.gdshader")

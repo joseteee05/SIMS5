@@ -2,6 +2,9 @@
 
 ## Desarrollo interno · sin publicar
 
+- Las copas de los árboles conservan grupos de hojas al alejar la cámara. Las flores tienen pétalos modelados y cada jardinera se dibuja por separado.
+- Las fachadas ocultan objetos que quedan detrás de ellas. El reflejo de la calzada se ajusta al tamaño de la ventana y las sombras de la luna se desvanecen cuando la tapan las nubes.
+
 - La selección de ciudad permite empezar en cualquiera de las cuatro estaciones. Al elegir un invierno frío, el personaje recibe un conjunto de abrigo y conserva el de diario.
 
 - La chaqueta de invierno se adapta a los cuatro modelos y la bufanda sigue al torso. Los vecinos de los climas fríos se abrigan sin modificar los conjuntos personalizados.

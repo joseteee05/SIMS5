@@ -15,7 +15,7 @@ En **Nueva partida**, selecciona **Pinewood → Invierno → Jugar en este mundo
 ## Documentación
 
 - [Galería de capturas del motor](docs/CAPTURAS.md)
-- [Seguimiento de los 43 apartados](docs/REQUISITOS.md)
+- [Avance estimado y revisión de los 43 apartados](docs/REQUISITOS.md#avance-estimado)
 - [Estado del proyecto y contenido pendiente](docs/ESTADO.md)
 - [Controles y partidas](docs/CONTROLES.md)
 - [Arquitectura, compilación y pruebas](docs/TECNICA.md)

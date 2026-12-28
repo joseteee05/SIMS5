@@ -87,6 +87,9 @@ func apply(g,force=false,preview=null,when=0):
 		g.sun.light_energy=.24*(1.-day)*(1.-s.clouds*.88)
 		g.sun.light_color=Color("adc3ff")
 	g.sun.light_angular_distance=1.2+3.8*s.clouds
+	# Don't render cascades for a moon hidden by thick cloud or a sun at the horizon.
+	g.sun.shadow_opacity=smoothstep(.055,.185,g.sun.light_energy)
+	g.sun.shadow_enabled=g.preferences.quality>0 and g.sun.shadow_opacity>0.
 	g.env.ambient_light_color=Color("a7bbec").lerp(Color("c8deff"),day).lerp(Color("fdb5a8"),dusk*.56)
 	g.env.ambient_light_energy=.34+day*(.36+.13*s.clouds)
 	g.env.fog_light_color=Color("657eac").lerp(Color("c5e1f4"),day).lerp(Color("ffb595"),dusk*.7)
@@ -161,6 +164,8 @@ func puddles(g,dt):
 		mirror=SubViewport.new()
 		mirror.disable_3d=false
 		mirror.gui_disable_input=true
+		mirror.mesh_lod_threshold=3.
+		mirror.use_occlusion_culling=true
 		mirror.render_target_update_mode=SubViewport.UPDATE_DISABLED
 		g.add_child(mirror)
 		reflection=Camera3D.new()
@@ -168,7 +173,8 @@ func puddles(g,dt):
 		reflection.far=185.
 		mirror.add_child(reflection)
 		for surface in surfaces: surface.set_shader_parameter("reflection",mirror.get_texture())
-	var size=g.get_viewport().get_visible_rect().size
+	# Use the physical render target. The stretched HUD stays at its design resolution.
+	var size=Vector2(g.get_viewport().size)
 	var target=Vector2i(size*minf(.5,880./maxf(1.,size.x)))
 	if target!=last_size:
 		mirror.size=target.max(Vector2i(16,16))
