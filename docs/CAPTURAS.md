@@ -2,6 +2,24 @@
 
 Imágenes reales de desarrollo tomadas durante las pruebas. Las de Godot en Linux miden 1440 × 810, salvo las comparaciones de renderizado a 960 × 540. Las series de Windows de las revisiones `dc5655c`, `9e9aeab` y `0bfea17` miden 1280 × 720.
 
+## El rostro de Sol
+
+El mismo paseo por el salón de Casa Abril con dos revisiones de la figura infantil. Las imágenes proceden del juego instalado para Windows de 64 bits, ejecutado con Wine y OpenGL a 1280 × 720.
+
+| [Antes · a3ed31f](capturas/143-Paseo.png) | [Ahora · 05a8674](capturas/148-Paseo.png) |
+| --- | --- |
+| ![Paseo con la cabeza anterior](capturas/143-Paseo.png) | ![Mismo encuadre con las nuevas proporciones](capturas/148-Paseo.png) |
+| [Al nacer](capturas/154-Cuna.png) | [A los tres días](capturas/155-Bebe.png) |
+| ![Sol con el gorro de recién nacido](capturas/154-Cuna.png) | ![Sol sin gorro en la cuna](capturas/155-Bebe.png) |
+| [A los dos años](capturas/153-Rostro.png) | [El encuentro](capturas/149-Encuentro.png) |
+| ![Primer plano del rostro de Sol](capturas/153-Rostro.png) | ![Clara espera a Sol en el salón](capturas/149-Encuentro.png) |
+| [El abrazo](capturas/150-Abrazo.png) | [Los párpados cerrados](capturas/151-Caricia.png) |
+| ![Clara se agacha para abrazar a Sol](capturas/150-Abrazo.png) | ![Sol sonríe y cierra los ojos](capturas/151-Caricia.png) |
+
+[El regreso a la alfombra](capturas/152-Regreso.png) · [Instalador de prueba](../Instalador/README.md) · [Cómo probar la crianza](CONTROLES.md#ampliar-la-familia-y-cuidar-a-un-bebé)
+
+La secuencia de captura adelanta la edad para mostrar las tres etapas. En la cuna, la sombra del móvil cruza los ojos. Las manos y el cuerpo conservan la geometría simplificada.
+
 ## El primer abrazo
 
 Clara espera a Sol junto al escritorio de Casa Abril. Sol deja la alfombra, rodea el mobiliario y cruza el salón. Al terminar el abrazo, da media vuelta y regresa a los juguetes.

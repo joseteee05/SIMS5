@@ -1,5 +1,13 @@
 # Comprobaciones de la compilación interna
 
+## Instalador 05a8674
+
+La [compilación de Windows Server 2025 x64](https://github.com/joseteee05/SIMS5/actions/runs/52482968645/job/162361900498) se generó desde [05a8674](https://github.com/joseteee05/SIMS5/tree/05a8674df465de78de79ee705bbccd464d259414). Se verificaron la instalación silenciosa, la igualdad de los archivos exportados e instalados, el acceso Compatibilidad, seis ciudades sin ventana, las pruebas de audio y la conservación de una partida de prueba y una canción local tras desinstalar. La descarga autenticada del EXE desde la API de GitHub coincidió con los 398.941.256 bytes y el SHA-256 de la compilación. Se comprobó el contenido de los dos ZIP. La [carpeta Instalador](../Instalador/README.md) enlaza al borrador de acceso restringido.
+
+La prueba `tests/child_face.gd` comprueba el recién nacido, el bebé a los tres días y las cinco edades de uno a cinco años. En los siete casos se verifican la escala relativa, el crecimiento de cara y pelo, los cinco rasgos de familia, los gestos de los párpados y de la boca y la correspondencia con el retrato. Las edades se preparan en la prueba. No se contabilizan como modelos independientes.
+
+Se compiló por separado el mismo código con Godot 4.7.2 y NSIS en Linux. El EXE local de 399.009.451 bytes tiene SHA-256 `2f4e186d40f11ee182c8949bdd3f1953a4e524ebc3672c0f5b7704da3b9953ef`. Esta segunda compilación produjo [ocho capturas](CAPTURAS.md#el-rostro-de-sol) bajo Wine con OpenGL por software. El programa de instalación local reprodujo el ejecutable y los datos byte a byte. El recorrido sin ventana dio seis marcas `CITY_OK` y una `QA_OK`. Se comprobó la retirada del ejecutable y el paquete de datos al desinstalar. La pantalla virtual avisó sobre el nivel de blanco SDR. Siguen pendientes la sesión interactiva en Windows con GPU física y la evaluación del rendimiento en Direct3D 12.
+
 ## El primer abrazo
 
 La [revisión a3ed31f](https://github.com/joseteee05/SIMS5/tree/a3ed31f9ae7ce2ba0a1646b096bf43594b998e6e) pasó la [batería de Linux y Windows Server 2025 x64](https://github.com/joseteee05/SIMS5/actions/runs/52479619044). El [registro de Windows](https://github.com/joseteee05/SIMS5/actions/runs/52479619044/job/162350682041) incluye la instalación, la comparación de archivos, el recorrido de las seis ciudades sin ventana y la desinstalación. Las [cinco imágenes](CAPTURAS.md#el-primer-abrazo) muestran el paseo y el abrazo de Sol y Clara.

@@ -1,6 +1,8 @@
 # SIMS 5 · nombre provisional
 
-Simulador independiente de vida en 3D para Windows x64, en desarrollo interno. El proyecto es original y carece de afiliación con Electronic Arts o Maxis. La versión 1.0 sigue pendiente. Los binarios de prueba y las partidas quedan fuera del repositorio.
+Simulador independiente de vida en 3D para Windows x64, en desarrollo interno. El proyecto es original y carece de afiliación con Electronic Arts o Maxis. La versión 1.0 sigue pendiente. Las partidas se guardan en el equipo de cada jugador.
+
+**[Descargar el instalador para Windows x64](Instalador/README.md)** · [Rostros y crecimiento en Greenvale](docs/CAPTURAS.md#el-rostro-de-sol) · Prueba interna `05a8674` con acceso restringido.
 
 El programa usa Godot 4.7.2 con Forward+. En Windows se solicita Direct3D 12 con Vulkan como alternativa. El menú Inicio ofrece también **Compatibilidad** con OpenGL.
 
