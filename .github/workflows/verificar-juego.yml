@@ -95,6 +95,7 @@ jobs:
             weather = 'WEATHER_SIM_OK EXPOSURE_OK REFUGE_OK'
             wardrobe = 'WARDROBE_MESH_OK'
             generations = 'GENERATIONS_UI_OK GAZE_OK VEHICLE_CAMERA_OK'
+            child_face = 'CHILD_FACE_OK 7 BLINK_OK GROWTH_OK PORTRAITS_OK'
             nursery = 'NURSERY_UI_OK ANIMATION_OK GROWTH_OK'
             skirt = 'HEM_OK THIGH_CLEARANCE_OK TRANSITIONS_OK'
             bedtime = 'BOOK_UI_OK TURN_PAUSE_OK NAP_SAVE_OK CANCEL_OK'

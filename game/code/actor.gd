@@ -62,6 +62,48 @@ func express(dt,activity):
 	shape("Brow",-.32 if low else (.055+(.35 if talking else .045)*sin(t*3.1)))
 	shape("Speech",(.14+.37*absf(sin(t*11.3)))*smoothstep(-.4,.15,sin(t*2.4)) if talking else 0)
 
+static func surface_finish(base,key,id,colors,allow_scatter,who):
+	if not materials.has(id):
+		var tint=base.duplicate()
+		tint.albedo_color=Color(colors[key])
+		match key:
+			"face","limbs":
+				tint=ShaderMaterial.new()
+				tint.shader=preload("res://art/complexion.gdshader") if allow_scatter else preload("res://art/portrait_skin.gdshader")
+				tint.set_shader_parameter("tone",Color(colors[key]))
+				tint.set_shader_parameter("skin_map",base.albedo_texture)
+				tint.set_shader_parameter("blush",.62 if who.style%2 else .26)
+			"eyes":
+				tint=ShaderMaterial.new()
+				tint.shader=preload("res://art/eyes.gdshader")
+				tint.set_shader_parameter("iris",base.albedo_texture)
+				tint.set_shader_parameter("pigment",Color(colors[key]))
+			"cornea":
+				tint.albedo_color=Color(1.,1.,1.,.017)
+				tint.metallic_specular=.125
+				tint.roughness=.24
+			"brows","lashes":
+				tint=ShaderMaterial.new()
+				tint.shader=preload("res://art/brows.gdshader")
+				tint.set_shader_parameter("hairs",base.albedo_texture)
+				tint.set_shader_parameter("tint",Color(colors[key]).darkened(.48))
+			"hair","locks":
+				tint=ShaderMaterial.new()
+				tint.shader=preload("res://art/fibers.gdshader")
+				tint.set_shader_parameter("strands",base.albedo_texture)
+				tint.set_shader_parameter("tint",Color(colors[key]))
+				tint.set_shader_parameter("sculpted",key=="locks")
+			"garment":
+				tint.roughness=.91
+				tint.metallic_specular=.18
+				if who.style%2 and Wardrobe.suit(who)==0:
+					tint=ShaderMaterial.new()
+					tint.shader=preload("res://art/knit.gdshader")
+					tint.set_shader_parameter("fabric",base.albedo_texture)
+					tint.set_shader_parameter("dye",Color(KNIT[who.shirt]))
+		materials[id]=tint
+	return materials[id]
+
 func dress(who,allow_scatter=true):
 	person_id=who.id
 	allow_scatter=allow_scatter and RenderingServer.get_current_rendering_method()!="gl_compatibility"
@@ -97,56 +139,18 @@ func dress(who,allow_scatter=true):
 			if key in colors:
 				var id=MODELS[who.style]+"/"+part+"/"+colors[key]
 				if key in ["face","limbs"] and not allow_scatter: id+="/portrait"
-				if not materials.has(id):
-					var tint=base.duplicate()
-					tint.albedo_color=Color(colors[key])
-					match key:
-						"face","limbs":
-							tint=ShaderMaterial.new()
-							tint.shader=preload("res://art/complexion.gdshader") if allow_scatter else preload("res://art/portrait_skin.gdshader")
-							tint.set_shader_parameter("tone",Color(colors[key]))
-							tint.set_shader_parameter("skin_map",base.albedo_texture)
-							tint.set_shader_parameter("blush",.62 if who.style%2 else .26)
-						"eyes":
-							tint=ShaderMaterial.new()
-							tint.shader=preload("res://art/eyes.gdshader")
-							tint.set_shader_parameter("iris",base.albedo_texture)
-							tint.set_shader_parameter("pigment",Color(colors[key]))
-						"cornea":
-							tint.albedo_color=Color(1.,1.,1.,.017)
-							tint.metallic_specular=.125
-							tint.roughness=.24
-						"brows","lashes":
-							tint=ShaderMaterial.new()
-							tint.shader=preload("res://art/brows.gdshader")
-							tint.set_shader_parameter("hairs",base.albedo_texture)
-							tint.set_shader_parameter("tint",Color(colors[key]).darkened(.48))
-						"hair","locks":
-							tint=ShaderMaterial.new()
-							tint.shader=preload("res://art/fibers.gdshader")
-							tint.set_shader_parameter("strands",base.albedo_texture)
-							tint.set_shader_parameter("tint",Color(colors[key]))
-							tint.set_shader_parameter("sculpted",key=="locks")
-						"garment":
-							tint.roughness=.91
-							tint.metallic_specular=.18
-							if who.style%2 and Wardrobe.suit(who)==0:
-								tint=ShaderMaterial.new()
-								tint.shader=preload("res://art/knit.gdshader")
-								tint.set_shader_parameter("fabric",base.albedo_texture)
-								tint.set_shader_parameter("dye",Color(KNIT[who.shirt]))
-					materials[id]=tint
+				var finish=surface_finish(base,key,id,colors,allow_scatter,who)
 				if key=="face":
-					complexion=materials[id].duplicate()
+					complexion=finish.duplicate()
 					complexion.set_shader_parameter("maturity",maturity)
 					complexion.set_shader_parameter("youth",youth)
 					set_freckles(who.get("freckles",0.))
 					body.set_surface_override_material(i,complexion)
 				elif key in ["hair","locks"] and who.age>41:
-					var hairs=materials[id].duplicate()
+					var hairs=finish.duplicate()
 					hairs.set_shader_parameter("silver",Age.greying(who.age))
 					body.set_surface_override_material(i,hairs)
-				else: body.set_surface_override_material(i,materials[id])
+				else: body.set_surface_override_material(i,finish)
 	if who.get("occasion",0)==7: preload("scarf.gd").put_on(rig,who,templates)
 	animate(0,false,"")
 func rotate_joint(bone,x,y,z):

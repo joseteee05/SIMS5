@@ -122,7 +122,7 @@ Para reproducir las [cinco capturas de Casa Abril](CAPTURAS.md#el-primer-abrazo)
 
 `nursery.gd` añade la lectura a las acciones de primera infancia. El progreso visual depende de los minutos pendientes y la fracción del reloj. La primera persona que lee y los días de lectura se guardan en la ficha del menor al completar la acción. En una partida antigua se crean con la primera lectura. La pausa y la carga no vuelven a otorgar los beneficios.
 
-`storybook.gd` monta tres escenas sobre dos tapas y dos hojas articuladas por el lomo. `bedtime.gd` calcula la flexión del adulto a partir de los pies y dirige los brazos hacia las esquinas del libro. La figura infantil pasa a la postura de descanso sobre una almohada y bajo una manta generada por `textiles.gd`. `child_hair.gd` genera una malla compartida con mechones curvos y un contorno que se ajusta a la nuca.
+`storybook.gd` monta tres escenas sobre dos tapas y dos hojas articuladas por el lomo. `bedtime.gd` calcula la flexión del adulto a partir de los pies y dirige los brazos hacia las esquinas del libro. La figura infantil pasa a la postura de descanso sobre una almohada y bajo una manta generada por `textiles.gd`.
 
 `skirt.gd` ajusta los pesos de la falda en la postura de reposo de la malla, antes del ajuste de embarazo. La cintura conserva los pesos de origen. Cerca del bajo, la línea central sigue ambos muslos y cada lateral sigue la pierna correspondiente. El ajuste se guarda en la caché del armario.
 
@@ -134,7 +134,11 @@ Para obtener las [cinco capturas](CAPTURAS.md#la-luna-y-el-faro) usa el procedim
 
 Al llegar por nacimiento o adopción, el menor recibe el siguiente identificador en `people`. Su hogar incorpora el identificador a `members`. Las partidas anteriores pueden omitir tanto `expected` como `little_ones`. Los cumpleaños ordinarios excluyen a los menores registrados en `little_ones`. Estos acumulan minutos de crecimiento solo con el envejecimiento activo. A los seis años salen de la lista, reciben una fecha de cumpleaños ordinaria y pasan al sistema de actores de la calle.
 
-`infant.gd` modela la cabeza con una superficie deformada por los rasgos del rostro y articula brazos y piernas. `nursery_view.gd` crea la cuna, el móvil, el biberón y la zona de juego. El brazo del móvil gira para dejar paso al bebé. La animación de acunar interpola entre el colchón y los brazos del adulto. El biberón se ancla a la boca del bebé. La animación de primeros pasos se limita a la alfombra.
+La cabeza de `infant.gd` usa una malla de MPFB y MakeHuman con dos formas de crecimiento. La transición se aplica también a los párpados, las cejas, los ojos y el pelo. El gorro cubre la cabeza durante los tres primeros días. Después se ve el pelo fino, cuyo color se calcula en la superficie de la piel. Al año aparece el corte con raya lateral. Entre uno y cinco años la escala de la cabeza respecto al cuerpo pasa de 0,815 a 0,671. Al cerrar los ojos se desplazan los párpados. Las expresiones y los cinco rasgos de familia usan la misma malla en la partida y en el retrato.
+
+Para regenerar `game/art/people/infant.gltf` y su archivo binario, ejecuta `tools/dress.py` con la ruta de destino habitual y `--infant`. El paquete de autoría necesita además los cuatro archivos del directorio `macrodetails` de MPFB que combinan `caucasian`, `female` o `male` y `baby` o `child`. Los recursos exportados ya están incluidos en el juego.
+
+`infant.gd` articula brazos y piernas. `nursery_view.gd` crea la cuna, el móvil, el biberón y la zona de juego. El brazo del móvil gira para dejar paso al bebé. La animación de acunar interpola entre el colchón y los brazos del adulto. El biberón se ancla a la boca del bebé. La animación de primeros pasos se limita a la alfombra.
 
 El cuidador usa la ruta de calle hasta la vivienda y la cuadrícula interior de `domestic.gd`. Su primera tarea reserva al menor hasta terminar o cancelar. El campo `care_child` guarda su identificador y es independiente del índice de actividad `care` que usan las mascotas. Los cambios de necesidades, afinidad y recuerdos se aplican al finalizar. Los viajes de grupo reservan una ubicación compatible en una de las viviendas del destino. La partida conserva el domicilio original.
 

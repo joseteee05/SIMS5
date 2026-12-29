@@ -1,5 +1,11 @@
 # Registro de cambios
 
+## Rostros en la cuna y en los primeros pasos
+
+- Los bebés y los menores de seis años tienen una nueva malla de rostro. Los cinco rasgos de la familia, el tamaño relativo de la cabeza y el peinado se reflejan también en la ficha.
+- Los párpados se cierran durante el abrazo y el descanso. El gesto de la boca cambia al jugar y al caminar.
+- Se ha ajustado la altura de la cabeza sobre la almohada y el punto de contacto del biberón.
+
 ## Desarrollo interno · sin publicar
 
 - Los pequeños pueden salir de la alfombra para dar un abrazo. Rodean los muebles, giran para volver y conservan la ruta al guardar. Al cancelar, el adulto queda libre y el pequeño desanda el camino.

@@ -29,6 +29,7 @@ XDG_DATA_HOME="$logs/generations" BRISA_TEST_PROFILE=isolated check generations 
 grep -Fq "BIRTHDAYS_OK RETIREMENT_OK AGING_TOGGLE_OK" "$logs/generations.log"
 grep -Fq "FAMILY_TREE_OK STORY_SAVE_OK INHERITANCE_OK" "$logs/generations.log"
 grep -Fq "STRIDE_SUPPORT_OK 20 CORNERS_OK" "$logs/generations.log"
+BRISA_TEST_PROFILE=isolated check child_face "CHILD_FACE_OK 7 BLINK_OK GROWTH_OK PORTRAITS_OK" --script ../tests/child_face.gd
 XDG_DATA_HOME="$logs/nursery" BRISA_TEST_PROFILE=isolated check nursery "NURSERY_UI_OK ANIMATION_OK GROWTH_OK" --script ../tests/nursery.gd
 grep -Fq "BIRTH_OK GENES_OK CARE_SAVE_OK EARLY_YEARS_OK" "$logs/nursery.log"
 grep -Fq "ADOPTION_OK SIBLINGS_OK AUTONOMOUS_CARE_OK TRAVEL_OK" "$logs/nursery.log"

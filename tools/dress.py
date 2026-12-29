@@ -132,7 +132,55 @@ def hidden(asset):
         result.update(range(int(a),int(b or a)+1))
     return result
 
-def dress(sex,index=0,eyes=None):
+def childhood(age):
+    """Align the two MPFB head meshes on a common scale for interpolation."""
+    v=base+sum(.5*deformation('caucasian-'+sex+'-'+age) for sex in ('female','male'))
+    v[:,1]-=v[list(cubes['joint-ground']),1].mean()
+    if age=='baby':
+        v=(v-[0,5.345,.128])*1.455
+    else:
+        v=(v-[0,12.08,.442])*1.018
+    # Round the lower cheeks and shorten the lower third of the face.
+    x,y,z=v.T
+    pad=np.exp(-((abs(x)-.378)/.235)**2-((y+.34)/.225)**2)*np.clip(z/.43,0,1)
+    v[:,2]+=.021*pad
+    v[:,0]+=.026*pad*np.sign(x)
+    v[:,1]+=.054*np.clip((-y-.22)/.57,0,1)*np.clip((z-.13)/.37,0,1)
+    # Soften the jaw and cheeks without rounding the eyelid and lip margins.
+    diffuse=np.clip((abs(x)-.19)/.19,0,1)*np.clip((-y-.18)/.21,0,1)
+    diffuse=np.maximum(diffuse,np.clip((-y-.68)/.14,0,1))
+    diffuse*=np.clip((z-.16)/.27,0,1)
+    for it in range(3):
+        indices=body[:,:,0].reshape(-1)
+        n=np.zeros_like(v)
+        np.add.at(n,indices,v[np.roll(body[:,:,0],1,axis=1).reshape(-1)])
+        avg=n/np.maximum(np.bincount(indices,minlength=len(v))[:,None],1)
+        v+=(avg-v)*(.55*diffuse[:,None])
+    # Tuck the neck edge inside the collar, retaining the curve below the chin.
+    neck=np.clip((-.68-v[:,1])/.31,0,1)*np.clip((.46-v[:,2])/.22,0,1)
+    v[:,0]*=1-.63*neck
+    v[:,2]+=neck*(.055-.72*v[:,2])
+    return v
+
+def fringe(v):
+    # The adult parting sits low across the left eye when fitted to a baby.
+    # Lift the tips along the forehead and thin the fringe at the temple.
+    x,y,z=v.T
+    lift=np.clip((.44-x)/.37,0,1)*np.clip((z-.29)/.48,0,1)*np.clip((.96-y)/.92,0,1)
+    v[:,1]+=.368*lift
+    v[:,2]-=.062*lift
+    v[:,0]+=.076*lift
+    return v
+
+def fitted(vertices,ids,arr,item):
+    if arr.shape[1]==1: return vertices[ids]
+    scale=np.ones(3)
+    for axis,a,b,m in re.findall(r'([xyz])_scale (\d+) (\d+) ([0-9.]+)',item):
+        u='xyz'.index(axis)
+        scale[u]=abs(vertices[int(a),u]-vertices[int(b),u])/float(m)
+    return (vertices[ids]*arr[:,3:6,None]).sum(axis=1)+arr[:,6:]*scale
+
+def dress(sex,index=0,eyes=None,infant=False):
     label=sex+str(index) if index else 'closet_'+sex
     outfits=[sex+'_casualsuit0'+str(i+1) for i in range(2 if sex=='female' else 6)]
     outfits.extend([sex+'_elegantsuit01','female_sportsuit01' if sex=='female' else 'male_worksuit01'])
@@ -156,6 +204,13 @@ def dress(sex,index=0,eyes=None):
     if index==2:
         shape+=.25*targets['Chin']-.36*targets['Mouth']+.27*targets['Cheek']
     shape[:,1]-=np.mean(shape[list(cubes['joint-ground']),1])
+    expressions=targets.copy()
+    if infant:
+        label='infant'
+        shape=childhood('baby')
+        older=childhood('child')
+        head=shape[body[:,:,0],1].min(axis=1)>-1.04
+        expressions['Growth']=older-shape
     joints=np.array([shape[list(cubes[rig[k]['head']['cube_name']])].mean(0) for k in keys])*0.1
     nodes=[]
     for j,k in enumerate(keys):
@@ -191,11 +246,19 @@ def dress(sex,index=0,eyes=None):
         skin_surface=name in ('face','limbs')
         n=normals(v,body if skin_surface else f)
         ids=ref[:,0]
-        j=np.argsort(-w,axis=1)[:,:4]
-        bw=np.take_along_axis(w,j,axis=1).clip(0,1)
-        bw[bw.sum(1)<1e-6,0]=1
-        bw/=bw.sum(axis=1,keepdims=True)
-        attrs=dict(POSITION=pack(v[ids]*.1,'VEC3'),NORMAL=pack(n[ids],'VEC3'),TEXCOORD_0=pack(uv[ref[:,1]],'VEC2'),JOINTS_0=pack(j[ids],'VEC4','H',5123),WEIGHTS_0=pack(bw[ids],'VEC4'))
+        attrs=dict(POSITION=pack(v[ids]*.1,'VEC3'),NORMAL=pack(n[ids],'VEC3'),TEXCOORD_0=pack(uv[ref[:,1]],'VEC2'))
+        if infant and name=='face':
+            # Feather the transition from fine hair to skin above the ears.
+            x,y,z=v[ids].T
+            line=.49*z+.094+.045*np.sin(9*x+z)
+            fuzz=np.clip((y-line+.06)/.28,0,1)*np.clip((.82-abs(x))/.114,0,1)
+            attrs['COLOR_0']=pack(np.repeat(fuzz[:,None],3,axis=1),'VEC3')
+        if not infant:
+            j=np.argsort(-w,axis=1)[:,:4]
+            bw=np.take_along_axis(w,j,axis=1).clip(0,1)
+            bw[bw.sum(1)<1e-6,0]=1
+            bw/=bw.sum(axis=1,keepdims=True)
+            attrs.update(JOINTS_0=pack(j[ids],'VEC4','H',5123),WEIGHTS_0=pack(bw[ids],'VEC4'))
         part=dict(attributes=attrs,indices=pack(idx.flatten(),'SCALAR','I',5125),material=len(materials))
         if changes:
             part['targets']=[]
@@ -231,27 +294,27 @@ def dress(sex,index=0,eyes=None):
         coords=item.split('\nverts ')[1].split('\n',1)[1].split('delete_verts')[0]
         v,uv,f,_=obj(root/(asset+'.obj'))
         arr=np.array([list(map(float,row.split())) for row in coords.strip().splitlines() if row.strip() and row.strip()[0].isdigit()])
-        if arr.shape[1]==1:
-            ids=arr[:,0].astype(int)
-            v=shape[ids]; w=weights[ids]
-        else:
-            ids=arr[:,:3].astype(int)
-            scale=np.ones(3)
-            for axis,a,b,m in re.findall(r'([xyz])_scale (\d+) (\d+) ([0-9.]+)',item):
-                u='xyz'.index(axis)
-                scale[u]=abs(shape[int(a),u]-shape[int(b),u])/float(m)
-            v=(shape[ids]*arr[:,3:6,None]).sum(axis=1)+arr[:,6:]*scale
-            w=(weights[ids]*arr[:,3:6,None]).sum(axis=1)
+        ids=(arr[:,0] if arr.shape[1]==1 else arr[:,:3]).astype(int)
+        v=fitted(shape,ids,arr,item)
+        w=weights[ids] if arr.shape[1]==1 else (weights[ids]*arr[:,3:6,None]).sum(axis=1)
         changes=None
-        if name in ('lashes','eyes','brows'):
+        if name in ('lashes','eyes','brows') or infant:
             changes={}
-            for key,offset in targets.items():
-                if name=='eyes' and key!='Eyes':
+            for key,offset in expressions.items():
+                if key=='Growth':
+                    changes[key]=fitted(older,ids,arr,item)-v
+                elif name.startswith('hair'):
+                    continue
+                elif name=='eyes' and key!='Eyes':
                     changes[key]=np.zeros_like(v)
                 elif arr.shape[1]==1:
                     changes[key]=offset[ids]
                 else:
                     changes[key]=(offset[ids]*arr[:,3:6,None]).sum(axis=1)
+        if infant and name=='hair':
+            older_cut=fringe(v+changes['Growth'])
+            v=fringe(v)
+            changes['Growth']=older_cut-v
         if name.startswith('hair') or name in ('eyes','brows','lashes'):
             w=np.zeros_like(w);w[:,keys.index('head')]=1
         if name=='eyes':
@@ -279,9 +342,9 @@ def dress(sex,index=0,eyes=None):
     if index:
         for folder,asset,name in [('eyes','high-poly','eyes'),('eyelashes','eyelashes01','lashes'),('eyebrows','eyebrow001','brows')]:
             fit(folder,asset,name)
-        primitive('face',shape,baseuv,body[head],weights,skin_tex,changes=targets)
+        primitive('face',shape,baseuv,body[head],weights,skin_tex,changes=expressions)
         nodes.append(dict(name='Expressions',mesh=0,skin=0))
-        groups.append(dict(primitives=facial,weights=[0.0]*len(targets),extras=dict(targetNames=list(targets))))
+        groups.append(dict(primitives=facial,weights=[0.0]*len(expressions),extras=dict(targetNames=list(expressions))))
     else:
         for i,asset in enumerate(outfits):
             fit('clothes',asset,'cloth'+str(i))
@@ -295,13 +358,24 @@ def dress(sex,index=0,eyes=None):
             assert hidden(asset)==shoe_mask
             fit('clothes',asset,'shoe'+str(i))
             group('Foot'+str(i))
+    if infant:
+        facial=[]
+        fit('hair','short03','hair')
+        groups.append(dict(primitives=facial,weights=[0.],extras=dict(targetNames=['Growth'])))
     out=dict(asset={'version':'2.0','generator':'Brisa'},nodes=nodes,meshes=groups,skins=[skin],scene=0,scenes=[dict(nodes=[0]+list(range(len(keys),len(nodes))))],images=images,textures=[dict(source=i) for i in range(len(images))],materials=materials,accessors=acc,bufferViews=views,buffers=[dict(uri=label+'.bin',byteLength=len(data))])
+    if infant:
+        out['nodes']=[dict(name='Expressions',mesh=0),dict(name='Crown',mesh=1)]
+        out['scenes']=[dict(nodes=[0,1])]
+        del out['skins']
     (dest/(label+'.bin')).write_bytes(data)
     (dest/(label+'.gltf')).write_text(json.dumps(out))
     print(label,'OK',len(data),joints[keys.index('head')],flush=True)
-for sex in ['female','male']:
-    dress(sex)
-dress('female',1,'brown')
-dress('male',1,'green')
-dress('female',2,'blue')
-dress('male',2,'brown')
+if '--infant' in sys.argv:
+    dress('female',1,'brown',True)
+else:
+    for sex in ['female','male']:
+        dress(sex)
+    dress('female',1,'brown')
+    dress('male',1,'green')
+    dress('female',2,'blue')
+    dress('male',2,'brown')

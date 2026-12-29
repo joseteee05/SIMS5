@@ -229,7 +229,7 @@ func scene():
 	for i in 200:
 		g.advance_frame(.10)
 		if t.left<=t.outing.span+4: break
-	assert(f.eyes.front().scale.y<.10)
+	assert(f.expression("Blink")>.9 and f.expression("Smile")>.39)
 	var a=g.people[l.s.active]
 	for side in ["_r","_l"]:
 		var wrist=a.to_global(a.Posture.joint(a,"hand"+side))

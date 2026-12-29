@@ -153,7 +153,7 @@ func scene():
 	assert(end and not node.bedtime.book.visible and b.book_days==1)
 	assert(node.bedtime.cover.visible and node.bedtime.cushion.visible and not node.toys.visible)
 	assert(node.figure.head.global_position.y<node.global_position.y+.36)
-	assert(node.figure.eyes.front().scale.y<.06)
+	assert(node.figure.expression("Blink")>.93 and node.figure.expression("Speech")==0.)
 	reload_slot(l)
 	g.reload_world()
 	View.focus_child(g,b.id,true)

@@ -34,7 +34,7 @@ func headshot(p):
 			add_child(model)
 			model.dress(p,true)
 			model.rotation.y=.19
-			lens.position=Vector3(0,.176,.579)*model.tall
+			lens.position=Vector3(0,model.head.position.y,.565*model.head.scale.x)*model.tall
 			render_target_update_mode=SubViewport.UPDATE_ONCE
 			return get_texture()
 		model=Actor.new()

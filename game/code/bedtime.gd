@@ -54,6 +54,8 @@ func pose_child(f,weight,phase):
 	f.rotation=Vector3(.055*weight,PI+.05*sin(phase)*(1.-rest),rest*PI*.5)
 	f.head.rotation.x=lerpf(f.head.rotation.x,-.096+.045*sin(phase*3.),weight)
 	f.head.rotation.z+=.08*sin(phase*1.6)*weight
+	# As the head turns onto the cushion, compensate for its smaller radius.
+	f.head.position.x=-(.098-.087*f.head.scale.x)*rest
 	for i in 2:
 		var s=-1 if i==0 else 1
 		var leg=f.legs[i]
@@ -67,8 +69,9 @@ func pose_child(f,weight,phase):
 		arm[0].rotation=arm[0].rotation.lerp(Vector3(-.55,0.,.1*s),rest)
 		arm[1].rotation=arm[1].rotation.lerp(Vector3(-1.41,0.,-s*.50),rest)
 	if rest>.7:
-		for eye in f.eyes: eye.scale.y=.035
-		f.lips.scale.y=.002
+		f.shape("Blink",.96)
+		f.shape("Speech",0.)
+		f.shape("Smile",.12)
 		f.chest.scale.z=1.+.037*sin(phase*2.35)
 
 func animate(view,adult,verb,remaining,progress):

@@ -3,6 +3,8 @@ uniform vec3 tone : source_color;
 uniform float blush;
 uniform float maturity=0.;
 uniform float youth=0.;
+uniform float infancy=0.;
+uniform vec4 down_color : source_color = vec4(0.);
 uniform float freckles = 0.0;
 float dots(vec2 coord) {
 	vec2 cell=floor(coord);
@@ -51,13 +53,27 @@ void fragment(){
 	float marks=(dots(UV*317.)+.68*dots(UV*193.+.33))*freckles_zone;
 	paint*=1.-vec3(.49,.65,.79)*clamp(marks*freckles*detail,0.,1.);
 	paint+=tone*vec3(.043,.029,.022)*(forehead+.42*cheeks);
+	// Keep the infant skin tone from the family, with less contrast around
+	// the eyelids and lips than the adult albedo map.
+	if (infancy>0.) {
+		vec3 soft=tone*mix(vec3(.64,.46,.36),low,.52);
+		soft*=mix(vec3(1.),vec3(1.05,.86,.83),accent);
+		soft*=mix(vec3(1.),vec3(.94,.74,.72),lips);
+		paint=mix(paint,soft,.69*infancy);
+		if (down_color.a>0.) {
+			float weave=UV.y*3450.+32.*sin(UV.x*31.+UV.y*6.);
+			float fade=1.-smoothstep(.2,2.,fwidth(weave));
+			float fuzz=.56+fade*(.14*sin(weave)+.08*cos(weave*2.7));
+			paint=mix(paint,down_color.rgb,clamp(fuzz*COLOR.r,0.,1.));
+		}
+	}
 	// Reduce the direct highlight in the sRGB compatibility pipeline.
 	if (OUTPUT_IS_SRGB) {
 		paint *= vec3(.91,.888,.875);
 	}
 	ALBEDO=paint;
 	ROUGHNESS=.63+.046*maturity-.027*youth-.19*lips-.093*nose-.043*forehead;
-	SPECULAR=.19+.055*lips;
+	SPECULAR=(.19+.055*lips)*(1.-.52*infancy);
 #ifdef SKIN_SCATTER
 	SSS_STRENGTH=.075;
 #endif

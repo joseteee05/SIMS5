@@ -48,8 +48,10 @@ static func child(view,route,state):
 	f.rotation=Vector3(0.,lerp_angle(PI,state.yaw-view.global_rotation.y,turn),0.)
 	f.chest.rotation=Vector3(.058*walk+.13*hug,.107*bob*walk,.064*bob*walk+.087*hug)
 	f.head.rotation=Vector3(-.103-.17*hug+.037*walk*cos(cycle*TAU*2.),.051*bob*walk-.39*hug,.14*hug)
-	f.lips.scale.y=.007+.011*walk
-	for eye in f.eyes: eye.scale.y=lerpf(eye.scale.y,.08,hug)
+	f.shape("Smile",.24+.24*walk+.18*hug)
+	f.shape("Speech",.1*walk)
+	f.shape("Blink",lerpf(f.expression("Blink"),.96,hug))
+	f.face.set_instance_shader_parameter("gaze",Vector2(.005*bob,-.014*walk))
 	for i in 2:
 		var s=1 if i else -1
 		var phase=fposmod(cycle+.5*i,1.)
