@@ -1,5 +1,44 @@
 # Comprobaciones de la compilación interna
 
+## Lectura y descanso
+
+La [revisión 6c56952](https://github.com/joseteee05/SIMS5/tree/6c56952e911d7ea0ee09db319921f77794b5b996) pasó las [pruebas de Linux y Windows Server 2025 x64](https://github.com/joseteee05/SIMS5/actions/runs/52414217265). El [trabajo de Windows](https://github.com/joseteee05/SIMS5/actions/runs/52414217265/job/162133522922) incluye la instalación silenciosa, la comprobación de los archivos, el recorrido sin ventana por las seis ciudades y la desinstalación.
+
+| Prueba | Resultado |
+| --- | --- |
+| Tres generaciones | Clara leyó el cuento a Sol cuatro veces en tres días distintos. La repetición del primer día contó una vez. Al cumplir seis años, Sol recibió 35 puntos de experiencia en Carisma. Al leerle a Mar, la afinidad entre Clara y Mar aumentó en ocho puntos. |
+| Interfaz y guardado | Se canceló una lectura sin crear recuerdos. Se pausó el giro de la hoja, se cargó la partida en la segunda escena y se llegó a la tercera. Otra recarga recuperó la siesta. Al despertar, Sol se incorporó y reaparecieron los juguetes. |
+| Autonomía | Con poca energía a las 20 h se eligió el cuento. Con hambre, la merienda tuvo prioridad. Al desactivar la autonomía, el adulto esperó al jugador. |
+| Manta | Para cada edad de uno a cinco años, se proyectaron más de 6.000 vértices del cuerpo sobre los triángulos de la manta en una postura de descanso. Todos los puntos comprobados quedaron debajo de la tela. |
+| Falda | Las 200 posturas cubren dos estilos, cuatro edades (9, 16, 41 y 71 años) y 25 momentos al sentarse y levantarse. Una de las figuras de 41 años estaba en el tercer trimestre de embarazo. En las 1.200 muestras se midió una separación mínima de 0,01896 entre la prenda y el muslo. La desviación máxima en el centro del bajo fue de 0,00901. |
+
+En Linux y Windows Server 2025, `tests/toddler_week.gd` situó a Sol en el primer cumpleaños tras la adopción y dejó correr **10.080 minutos consecutivos** con autonomía y envejecimiento activos. El hogar realizó 69 cuidados y compartió el cuento en seis días distintos. El indicador de alimentación bajó hasta 29,44 sobre 100. Se guardó y se recuperó la partida tres veces. Durante la semana la prueba dejó que el juego eligiese todas las actividades y ajustase las necesidades.
+
+En `tests/bedtime.gd` los cambios de edad se comprueban adelantando el reloj de crecimiento. Se asigna a Sol la edad de 25 años para comprobar la transmisión del cuento a Mar. Las pruebas de familia aún no cubren todos los minutos de una vida.
+
+Las distancias de `tests/skirt.gd` están en el espacio local de la malla. En la postura sentada de referencia, el desnivel vertical del centro del bajo respecto a sus dos vecinos pasó de 0,2513 a 0,0057. Las medidas se refieren a los puntos muestreados de esta prenda. Otras posturas o conjuntos pueden seguir mostrando intersecciones. La manta usa una superficie calculada según la talla y la falda sigue los huesos de los muslos. La manta aún se ve rígida en los costados.
+
+Para las [cinco capturas de la partida](CAPTURAS.md#la-luna-y-el-faro) se generó un instalador de prueba con Godot 4.7.2 y NSIS. Su SHA-256 local fue `a0cdc821f8f4fdc821ecab0c8d344cf61853a219eb464d0bf01851ba3990f096`. El ejecutable de Windows x64 y los datos instalados bajo Wine coincidieron byte por byte con los exportados. OpenGL con Mesa llvmpipe produjo cinco imágenes de 1280 × 720 y la marca `BEDTIME_OK`. La pantalla virtual mostró un aviso sobre el nivel de blanco SDR. La prueba sin ventana devolvió seis marcas `CITY_OK` y `QA_OK`. Tras desinstalar se comprobó la retirada del ejecutable y los datos. Siguen pendientes la partida interactiva en Windows con tarjeta gráfica, Direct3D 12 y las mediciones de rendimiento. La compilación de prueba se mantiene sin publicar.
+
+## Del embarazo al primer cuento
+
+La [prueba del primer cumpleaños](#alimentación-hasta-el-primer-cumpleaños) cubría los 31 primeros días. Para comprobar el cambio de cuidados al pasar de la cuna a la alfombra se amplió el recorrido en Linux hasta los **38 días seguidos de juego**. Sol nació en Casa Abril al tercer día. La familia tomó sus propias decisiones durante los 54.720 minutos. El guion mantuvo la dificultad normal, las necesidades, la edad y el reloj bajo control del simulador.
+
+| Periodo en la misma partida | Cuidados | Mínimo de alimentación sobre 100 |
+| --- | ---: | ---: |
+| Del nacimiento al primer cumpleaños | 277 | 9,28 |
+| Semana posterior al cumpleaños | 68 | 16,00 |
+
+El hogar completó 345 cuidados y leyó el cuento en siete días distintos. Durante la última semana, el guion guardó y recuperó la partida tres veces. El juego conservó la identidad de la primera persona que leyó a Sol y el registro de los días de lectura. El recorrido cubre una familia de Greenvale con una configuración concreta y termina en la primera infancia.
+
+Para reproducir el recorrido desde la raíz del proyecto en Linux, usa el editor de Godot 4.7.2 con los recursos ya importados.
+
+```bash
+XDG_DATA_HOME="$(mktemp -d)" BRISA_TEST_PROFILE=isolated godot --headless --path game --quit-after 600 --script ../tests/toddler_week.gd -- --from-pregnancy
+```
+
+La última marca es `BIRTH_THROUGH_READING_OK 54720`. Sin el argumento `--from-pregnancy` se ejecuta el recorrido corto por adopción, que adelanta la edad hasta el primer cumpleaños. La prueba larga se ejecutó por separado en Linux. El trabajo de Windows incluye la prueba del primer cumpleaños y la semana de adopción en dos partidas independientes.
+
 ## Visitas y cumpleaños
 
 La [revisión d555617](https://github.com/joseteee05/SIMS5/tree/d55561705bbf1a0b088db2ee4480999f7ce06da1) superó las [pruebas de GitHub Actions](https://github.com/joseteee05/SIMS5/actions/runs/52409668997) en Linux y Windows Server 2025 x64. El [registro de Windows](https://github.com/joseteee05/SIMS5/actions/runs/52409668997/job/162118282871) confirma el guardado en las cinco etapas, las plazas, la tradición, las interrupciones y el recorrido de la interfaz con gestos, velas y aplausos. En ese mismo trabajo se probaron la instalación, seis ciudades sin ventana y la desinstalación. La prueba acelerada de sucesión terminó con Mar García como heredera y la de 44.640 minutos continuos volvió a registrar 277 cuidados y cero minutos sin alimento.
