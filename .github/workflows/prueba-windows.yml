@@ -6,7 +6,7 @@ on:
     paths: ['.github/workflows/prueba-windows.yml']
 
 permissions: {}
-concurrency: instalador-interno-93b0d1e
+concurrency: instalador-interno-05a8674
 jobs:
   windows:
     if: github.repository == 'joseteee05/SIMS5' && github.ref == 'refs/heads/main'
@@ -18,7 +18,7 @@ jobs:
       - name: Obtener la revisión del borrador
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
-          ref: 93b0d1eb9de2df71dbc39d4402b83afe99200bb1
+          ref: 05a8674df465de78de79ee705bbccd464d259414
           persist-credentials: false
       - name: Verificar Godot y preparar las herramientas
         shell: pwsh
@@ -56,6 +56,11 @@ jobs:
           if ($LASTEXITCODE) { throw 'Fallo en los trayectos de taxi' }
           $lines = Get-Content $log
           if ($lines -match 'SCRIPT ERROR:|^ERROR:|Assertion failed' -or !($lines -match 'TAXI_UI_OK TAXI_SAVE_OK WHEELS_OK') -or !($lines -match 'LANES_OK 780') -or !($lines -match 'TAXI_FARES_OK WORLDS_OK')) { throw 'Taxi sin verificar' }
+          $log = Join-Path $env:RUNNER_TEMP 'child_face.log'
+          & $godot --headless --path game --log-file $log --quit-after 600 --script ../tests/child_face.gd
+          if ($LASTEXITCODE) { throw 'Fallo en los rostros infantiles' }
+          $lines = Get-Content $log
+          if ($lines -match 'SCRIPT ERROR:|^ERROR:|Assertion failed' -or !($lines -match 'CHILD_FACE_OK 7 BLINK_OK GROWTH_OK PORTRAITS_OK')) { throw 'Crecimiento y gestos sin verificar' }
           $log = Join-Path $env:RUNNER_TEMP 'hug.log'
           & $godot --headless --path game --log-file $log --quit-after 600 --script ../tests/hug.gd
           if ($LASTEXITCODE) { throw 'Fallo en el paseo de Sol' }
@@ -115,14 +120,14 @@ jobs:
           if (!(Test-Path $song) -or (Get-FileHash $song).Hash -ne $songHash) { throw 'No se conservó la música personal' }
           Write-Host "PERSONAL_MUSIC_PRESERVED_OK"
           if (Test-Path $link) { throw 'No se retiró el acceso Compatibilidad' }
-          Rename-Item build\SIMS5_Setup.exe SIMS5_Setup_Windows_93b0d1e.exe
-          $hash = (Get-FileHash 'build\SIMS5_Setup_Windows_93b0d1e.exe').Hash.ToLowerInvariant()
-          "$hash  SIMS5_Setup_Windows_93b0d1e.exe" | Set-Content build\SHA256-Windows.txt -Encoding ascii
-          $zip = 'build\SIMS5_93b0d1e.zip'
-          Compress-Archive -LiteralPath 'build\SIMS5_Setup_Windows_93b0d1e.exe','build\SHA256-Windows.txt' -DestinationPath $zip -CompressionLevel NoCompression
+          Rename-Item build\SIMS5_Setup.exe SIMS5_Setup_Windows_05a8674.exe
+          $hash = (Get-FileHash 'build\SIMS5_Setup_Windows_05a8674.exe').Hash.ToLowerInvariant()
+          "$hash  SIMS5_Setup_Windows_05a8674.exe" | Set-Content build\SHA256-Windows.txt -Encoding ascii
+          $zip = 'build\SIMS5_05a8674.zip'
+          Compress-Archive -LiteralPath 'build\SIMS5_Setup_Windows_05a8674.exe','build\SHA256-Windows.txt' -DestinationPath $zip -CompressionLevel NoCompression
           $check = Join-Path $env:RUNNER_TEMP 'zip-check'
           Expand-Archive -LiteralPath $zip -DestinationPath $check
-          if ((Get-FileHash "$check\SIMS5_Setup_Windows_93b0d1e.exe").Hash -ne $hash -or (Get-FileHash "$check\SHA256-Windows.txt").Hash -ne (Get-FileHash 'build\SHA256-Windows.txt').Hash) { throw 'Error al verificar el ZIP de descarga' }
+          if ((Get-FileHash "$check\SIMS5_Setup_Windows_05a8674.exe").Hash -ne $hash -or (Get-FileHash "$check\SHA256-Windows.txt").Hash -ne (Get-FileHash 'build\SHA256-Windows.txt').Hash) { throw 'Error al verificar el ZIP de descarga' }
           Write-Host "WINDOWS_ZIP_OK $((Get-FileHash $zip).Hash)"
           Write-Host "WINDOWS_INSTALL_QA_UNINSTALL_OK $hash"
       - name: Preparar el proyecto completo con el instalador verificado
@@ -138,8 +143,8 @@ jobs:
               return h.hexdigest()
 
           b = Path("build")
-          dest = b / "SIMS5_Completo_93b0d1e.zip"
-          exe = b / "SIMS5_Setup_Windows_93b0d1e.exe"
+          dest = b / "SIMS5_Completo_05a8674.zip"
+          exe = b / "SIMS5_Setup_Windows_05a8674.exe"
           subprocess.run(["git", "archive", "--format=zip", "-0", "--prefix=Proyecto/",
                           "--output=" + str(dest), "HEAD"], check=True)
           with zipfile.ZipFile(dest, "a", zipfile.ZIP_STORED) as z:
@@ -148,7 +153,8 @@ jobs:
           with zipfile.ZipFile(dest) as z:
               assert z.testzip() is None
               assert "Proyecto/game/project.godot" in z.namelist()
-              assert "Proyecto/docs/capturas/145-Abrazo.png" in z.namelist()
+              assert "Proyecto/game/art/people/infant.gltf" in z.namelist()
+              assert "Proyecto/game/art/people/infant.bin" in z.namelist()
               with z.open(exe.name) as f, exe.open("rb") as g:
                   assert digest(f) == digest(g)
           with dest.open("rb") as f:
@@ -159,7 +165,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $repo = 'joseteee05/SIMS5'
-          $draft = gh api "repos/$repo/releases/502077404" | ConvertFrom-Json
-          if (!$draft.draft -or $draft.tag_name -ne 'prueba-93b0d1e' -or $draft.target_commitish -ne '93b0d1eb9de2df71dbc39d4402b83afe99200bb1') { throw 'El borrador no coincide' }
-          gh release upload prueba-93b0d1e build/SIMS5_Setup_Windows_93b0d1e.exe build/SHA256-Windows.txt build/SIMS5_93b0d1e.zip build/SIMS5_Completo_93b0d1e.zip --repo $repo
+          $draft = gh api "repos/$repo/releases/502089632" | ConvertFrom-Json
+          if (!$draft.draft -or $draft.tag_name -ne 'prueba-05a8674' -or $draft.target_commitish -ne '05a8674df465de78de79ee705bbccd464d259414') { throw 'El borrador no coincide' }
+          gh release upload prueba-05a8674 build/SIMS5_Setup_Windows_05a8674.exe build/SHA256-Windows.txt build/SIMS5_05a8674.zip build/SIMS5_Completo_05a8674.zip --repo $repo
           if ($LASTEXITCODE) { throw 'No se pudieron adjuntar los archivos al borrador' }
