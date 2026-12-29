@@ -2,6 +2,10 @@
 
 ## Desarrollo interno · sin publicar
 
+- Los adultos pueden leer *La luna y el faro* durante la primera infancia. Los pequeños recuerdan quién les leyó el cuento por primera vez y pueden compartirlo con otra generación cuando sean adultos.
+- Al descansar, los pequeños se tumban de lado con una almohada y una manta. El peinado sigue la forma de la cabeza y deja las orejas libres.
+- El centro de la falda de fiesta acompaña a las piernas al sentarse y levantarse. Se conserva la ropa de las partidas guardadas.
+
 - Se puede visitar otro hogar o invitar a casa a familiares y amigos. Las reuniones incluyen el trayecto, el saludo, los turnos de conversación, la merienda y la despedida.
 - Los cumpleaños permiten soplar las velas y recibir aplausos. Las reuniones en tres días distintos crean una tradición entre parientes y alargan el efecto de felicidad. La ficha de contacto conserva el recuento.
 

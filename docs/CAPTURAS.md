@@ -2,6 +2,20 @@
 
 Imágenes reales de desarrollo tomadas durante las pruebas. Las de Godot en Linux miden 1440 × 810, salvo las comparaciones de renderizado a 960 × 540. Las series de Windows de las revisiones `dc5655c`, `9e9aeab` y `0bfea17` miden 1280 × 720.
 
+## La luna y el faro
+
+En Casa Abril, Clara lee a Sol un cuento sobre una barca que se pierde de noche. Las páginas giran mientras Clara le enseña las ilustraciones. Al terminar, Sol se tumba de lado en la alfombra.
+
+[![Clara enseña a Sol la primera ilustración](capturas/139-Cuento.png)](capturas/139-Cuento.png)
+
+| [El cumpleaños con la falda corregida](capturas/138-Falda.png) | [La luna ilumina el camino](capturas/140-Luna.png) |
+| --- | --- |
+| ![La familia García sentada a la mesa](capturas/138-Falda.png) | ![Detalle de las páginas centrales](capturas/140-Luna.png) |
+| [Última parte del cuento](capturas/141-Lectura.png) | [La siesta](capturas/142-Siesta.png) |
+| ![Clara y Sol durante la lectura](capturas/141-Lectura.png) | ![Sol duerme en la alfombra de crianza](capturas/142-Siesta.png) |
+
+Puedes comparar la ropa de Clara con la [misma postura antes del ajuste](capturas/136-Velas.png). Las cinco imágenes proceden del juego instalado para Windows x64 bajo Wine, con OpenGL y renderizado por software a 1280 × 720. El [recorrido de captura](TECNICA.md#lectura-y-descanso) adelanta el tiempo y ajusta la cámara. La [guía de crianza](CONTROLES.md#leer-antes-de-dormir) explica cómo realizar la actividad en una partida.
+
 ## El cumpleaños de Lara
 
 Lara cumple nueve años. Su madre, Clara, invita a la abuela Inés y a Leo, que llega desde Casa Jacaranda. La familia se reúne en la entrada de Casa Abril y pasa al salón. En la mesa hay una tarta de fruta, tres velas y cuatro tazas.

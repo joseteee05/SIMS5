@@ -108,6 +108,16 @@ Remove-Item Env:BRISA_CAPTURE
 
 Para reproducir las cinco tomas del [cumpleaños de Lara](CAPTURAS.md#el-cumpleaños-de-lara), usa el comando de la sección anterior con `--visits` en lugar de `--generations`. Utiliza un perfil de prueba aislado, ya que el cambio de día escribe el autoguardado. La prueba adelanta el reloj hasta el cumpleaños y después hasta la tarde. Desde la invitación, el desplazamiento y la merienda transcurren al ritmo de la simulación. El resultado correcto termina con `VISITS_OK`.
 
+## Lectura y descanso
+
+`nursery.gd` añade la lectura a las acciones de primera infancia. El progreso visual depende de los minutos pendientes y la fracción del reloj. La primera persona que lee y los días de lectura se guardan en la ficha del menor al completar la acción. En una partida antigua se crean con la primera lectura. La pausa y la carga no vuelven a otorgar los beneficios.
+
+`storybook.gd` monta tres escenas sobre dos tapas y dos hojas articuladas por el lomo. `bedtime.gd` calcula la flexión del adulto a partir de los pies y dirige los brazos hacia las esquinas del libro. La figura infantil pasa a la postura de descanso sobre una almohada y bajo una manta generada por `textiles.gd`. `child_hair.gd` genera una malla compartida con mechones curvos y un contorno que se ajusta a la nuca.
+
+`skirt.gd` ajusta los pesos de la falda en la postura de reposo de la malla, antes del ajuste de embarazo. La cintura conserva los pesos de origen. Cerca del bajo, la línea central sigue ambos muslos y cada lateral sigue la pierna correspondiente. El ajuste se guarda en la caché del armario.
+
+Para obtener las [cinco capturas](CAPTURAS.md#la-luna-y-el-faro) usa el procedimiento de la sección de Greenvale con `--bedtime` en lugar de `--generations`, en un perfil de prueba aislado. La prueba reproduce el cumpleaños, espera la salida del grupo y simula la adopción. Adelanta la edad de Sol a dos años y el reloj a la tarde. Tras la lectura, Clara se aleja a pie para dejar visible la alfombra. La secuencia correcta termina en `BEDTIME_OK`.
+
 ## Embarazo y crianza
 
 `nursery.gd` lleva las solicitudes de embarazo por hogar en `expected`. El estado conserva nombre, progenitores, semilla, ubicación de la cuna y minuto previsto para el nacimiento. `maternity.gd` adapta la ropa y la geometría visible del torso en coordenadas de reposo sobre una copia de la malla. El ajuste conserva los huesos y sus pesos y se retira al nacer el bebé.

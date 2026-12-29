@@ -44,6 +44,15 @@ Tras la merienda, consulta **Diario** y abre la ficha de otro asistente desde **
 
 Un año de vida dura 28 días de juego. Desactivar el envejecimiento detiene el crecimiento. El embarazo y las necesidades siguen su curso. Con la autonomía activa, un adulto disponible puede ocuparse de una necesidad baja. Busca comida cuando la alimentación del menor baja al 50 % para tener tiempo de volver a casa. Al 33 % o menos, si todos están ocupados, puede despertarse quien se hubiera acostado por su cuenta. Las órdenes del jugador se mantienen. Para colocar una cuna hace falta dejar sitio para el mueble y para llegar a él desde la entrada.
 
+## Leer antes de dormir
+
+1. Controla a Clara García, inicia un embarazo o adopta en **Hogar → Crianza**. Deja activo el envejecimiento. Un año de vida equivale a 28 días de juego.
+2. Entre el primer cumpleaños y el sexto, selecciona al pequeño desde **Crianza** y elige **Leer antes de dormir**. La persona que lee debe tener al menos 18 años, estar en el mismo hogar y tener la cola libre. Deja pasar 24 minutos de juego después de llegar a la alfombra.
+3. Durante la lectura puedes pausar o guardar. Al terminar el pequeño duerme 100 minutos. **Preparar la siesta** da el mismo descanso sin leer. Un nuevo cuidado como la merienda puede despertarlo.
+4. En la ficha de crianza puedes consultar quién hizo la primera lectura y cuántos días han compartido el cuento. Tras leer en al menos tres días distintos, el pequeño gana 35 puntos de experiencia en Carisma al cumplir seis años. Repetir varias veces el mismo día cuenta una sola vez.
+
+Al crecer, quien escuchó el cuento puede leérselo a otro pequeño de la familia. En la primera lectura del nuevo oyente, el diario recuerda a la persona que inició la tradición. Si sigue viva, gana hasta ocho puntos de afinidad con el nuevo oyente.
+
 ## Testamento y despedida
 
 1. Empieza en **Greenvale**. Abre **Hogar → Conocer a los García → Inés García → Controlar personaje**. En **Hogar → Legado** aparece la titular de Casa Abril.
