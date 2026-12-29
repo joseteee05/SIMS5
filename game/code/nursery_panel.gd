@@ -72,6 +72,10 @@ func build(screen,page):
 		ui.fill_bar(ui.meter(line,157,9),child.needs[need[1]])
 		ui.text_in(line,str(roundi(child.needs[need[1]]))+" %",15,ui.MID,55)
 	if child.age:
+		if child.get("sleep_until",0)>sim.s.time: ui.hint("Durmiendo · %d min"%(child.sleep_until-sim.s.time))
+		if child.has("first_reader"):
+			ui.hint(Nursery.BOOK+" · %d de 3 días"%mini(3,child.book_days))
+			ui.hint("Primera lectura con "+sim.s.people[child.first_reader].name)
 		ui.hint("Palabras · %d de %d     Paseos · %d"%[mini(child.words,Nursery.WORDS.size()),Nursery.WORDS.size(),child.steps])
 	var carer=Nursery.caregiver(sim,child.id)
 	if carer: ui.hint(carer.name+" · "+carer.tasks.front().verb)

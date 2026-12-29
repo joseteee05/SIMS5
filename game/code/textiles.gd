@@ -6,6 +6,15 @@ static var materials={}
 
 static func surface(shape,u,v):
 	var side=2.*u-1.
+	if shape=="junior":
+		var angle=(v-.5)*PI
+		var folds=.006*cos(u*18.+v*6.)+.004*sin(u*37.-v*4.)
+		var seam=.012*exp(-pow((u-.932)/.04,2.))
+		var tuck=.006*pow(absf(side),4.)
+		var top=.244+.011*side+folds+seam-tuck
+		var drop=pow(maxf(0.,cos(angle)),.29)
+		var x=side*.114+.006*sin(2.*angle+.3)
+		return Vector3(x,.006+top*drop,sin(angle)*.269-.005)
 	if shape=="pillow":
 		var across=2.*v-1.
 		var puff=pow(maxf(0.,(1.-pow(side,4.))*(1.-pow(across,4.))),.4)

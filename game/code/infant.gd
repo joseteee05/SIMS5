@@ -126,12 +126,14 @@ func features(p):
 		var line=stroke(head,[Vector3(.016*s,-.043,.079),Vector3(.010*s,-.047,.080),Vector3(0,-.048,.081)],.0026,surface("ae6057"))
 		line.scale.x=1.+.21*p.get("Mouth",0.)
 	lips=oval(head,Vector3(0,-.048,.079),Vector3(.021,.007,.006),surface("7b3b38"))
-	var crown=oval(head,Vector3(0,.030,-.016),Vector3(.18,.161,.166),hair,36)
-	crown.rotation.x=-.19
-	for i in 12:
-		var offset=i*.0053-.036
-		stroke(head,[Vector3(offset,.096,.008),Vector3(offset+.025,.094,.035),Vector3(offset+.024,.080,.055),Vector3(offset+.008,.066+.005*cos(i*.53),.066),Vector3(offset-.003,.062+.005*cos(i*.53),.069)],.0046,hair)
-	if age<1:
+	if age>0:
+		preload("child_hair.gd").mount(head,hair)
+	else:
+		var crown=oval(head,Vector3(0,.030,-.016),Vector3(.18,.161,.166),hair,36)
+		crown.rotation.x=-.19
+		for i in 12:
+			var offset=i*.0053-.036
+			stroke(head,[Vector3(offset,.096,.008),Vector3(offset+.025,.094,.035),Vector3(offset+.024,.080,.055),Vector3(offset+.008,.066+.005*cos(i*.53),.066),Vector3(offset-.003,.062+.005*cos(i*.53),.069)],.0046,hair)
 		# Ribbed cap and a folded brim.
 		oval(head,Vector3(0,.060,-.009),Vector3(.199,.143,.193),cloth,40)
 		for j in 3:
@@ -205,5 +207,5 @@ func pose(dt,verb,asleep):
 		position.y=.331*tall+.017*absf(bob) if verb==Nursery.STEP else .331*tall
 		position.x=.041*bob if verb==Nursery.STEP else 0.
 		position.z=0.
-		rotation.y=PI+.11*sin(t*2.)
+		rotation=Vector3(0.,PI+.11*sin(t*2.),0.)
 	elif rocking: head.rotation.z+=.05*bob

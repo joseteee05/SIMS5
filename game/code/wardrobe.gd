@@ -105,7 +105,10 @@ static func mount(rig,p,cache):
 		var source=load("res://art/people/"+key+".gltf").instantiate()
 		var items={}
 		for part in source.find_children("*","MeshInstance3D",true,false):
-			items[String(part.name)]=drape(part,rig) if part.name in ["Cut1","Cut5","Cut6"] else part.mesh
+			var mesh=part.mesh
+			if part.name in ["Cut1","Cut5","Cut6"]: mesh=drape(part,rig)
+			if key=="closet_female" and part.name=="Suit2": mesh=preload("skirt.gd").fit(part)
+			items[String(part.name)]=mesh
 		cache[key]=items
 		source.free()
 	var head=rig.find_children("*","MeshInstance3D",true,false)[0]

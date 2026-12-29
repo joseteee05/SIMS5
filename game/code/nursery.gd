@@ -16,14 +16,16 @@ const STEP="Practicar los pasos"
 const SNACK="Dar la merienda"
 const CLEAN="Ayudar a asearse"
 const REST="Preparar la siesta"
-const SPANS={FEED:16,SOOTHE:19,CHANGE:10,PLAY:13,TEACH:17,STEP:14,SNACK:18,CLEAN:11,REST:22}
+const READ="Leer antes de dormir"
+const BOOK="La luna y el faro"
+const SPANS={FEED:16,SOOTHE:19,CHANGE:10,PLAY:13,TEACH:17,STEP:14,SNACK:18,CLEAN:11,REST:22,READ:24}
 const SPOTS=[Vector3(-.6,.18,.1),Vector3(1.9,.18,-1.7),Vector3(-1.,.18,-2.5),Vector3(3.2,.18,-1.8)]
 
 static func young(p):
 	return p.age<6 and p.has("nursery_at")
 
 static func options(p):
-	if p.age>0: return [STEP,TEACH,SNACK,CLEAN,REST]
+	if p.age>0: return [STEP,TEACH,SNACK,CLEAN,REST,READ]
 	if Age.stage(p)==Age.BABY: return [FEED,SOOTHE,CHANGE,PLAY]
 	return [FEED,SOOTHE,CHANGE]
 
@@ -195,6 +197,22 @@ static func care(sim,p,id,verb,focus=true):
 	t.reveal=focus
 	return true
 
+# The first reader stays in the family history when the child becomes an adult.
+static func read_book(sim,adult,child):
+	var first=not child.has("first_reader")
+	if first: child.first_reader=adult.id
+	if child.get("book_day",-1)==sim.day(): return ""
+	child.book_day=sim.day()
+	child.book_days=child.get("book_days",0)+1
+	if adult.has("first_reader") and adult.first_reader!=child.id and first:
+		var narrator=sim.s.people[adult.first_reader]
+		sim.memory(adult,"He vuelto a leer el cuento que me leía "+narrator.name)
+		if narrator.alive: Family.bond(narrator,child,mini(100,narrator.links.get(child.id,0)+8))
+		return "El cuento de "+narrator.name+" · "+BOOK
+	if first: return "Mi primer cuento · "+BOOK
+	if child.book_days==3: return "Ya sé cómo termina "+BOOK
+	return ""
+
 static func finish(sim,p,t):
 	var child=sim.s.people[t.care_child]
 	if not young(child) or t.verb not in options(child) or child.world!=p.world: return
@@ -206,9 +224,13 @@ static func finish(sim,p,t):
 		CHANGE,CLEAN:
 			sim.soothe(child,2,75)
 			sim.soothe(child,3,75)
-		SOOTHE,REST:
+		SOOTHE,REST,READ:
 			sim.soothe(child,1,65)
 			child.sleep_until=sim.s.time+100
+			if t.verb==READ:
+				milestone=read_book(sim,p,child)
+				sim.emotion(child,"Felicidad",3)
+				sim.soothe(p,4,22)
 		PLAY:
 			if not child.get("laughed",false): milestone="Mi primera carcajada"
 			child.laughed=true
@@ -255,11 +277,14 @@ static func help(sim,p):
 		if child.needs[0]<=MEAL_RESERVE:
 			if care(sim,p,id,SNACK if child.age else FEED,false): return true
 			continue
+		if child.age and child.get("sleep_until",0)>sim.s.time: continue
 		if child.needs.min()>=35: continue
 		var verb=PLAY if Age.stage(child)==Age.BABY else (TEACH if child.age else SOOTHE)
 		match child.needs.find(child.needs.min()):
 			0: verb=SNACK if child.age else FEED
-			1: verb=REST if child.age else SOOTHE
+			1:
+				verb=REST if child.age else SOOTHE
+				if child.age and (sim.hour()>=18 or sim.hour()<6) and child.get("book_day",-1)!=sim.day(): verb=READ
 			2,3: verb=CLEAN if child.age else CHANGE
 		if care(sim,p,id,verb,false): return true
 	return false
@@ -272,6 +297,11 @@ static func tick(sim):
 		if state.time%10==0:
 			for n in 8: sim.soothe(p,n,-[1.68,1.34,.92,1.3,.73,.82,.59,.56][n]*state.difficulty)
 			wake(sim,p)
+		if p.age and p.get("sleep_until",0)>state.time:
+			var adult=caregiver(sim,id)
+			if adult:
+				var t=adult.tasks.front()
+				if not t.path and t.approach==0 and t.verb not in [READ,REST]: p.erase("sleep_until")
 		if not state.aging: continue
 		p.minutes_old+=1
 		if p.minutes_old%DAY: continue
@@ -285,6 +315,10 @@ static func tick(sim):
 		for parent in p.parents:
 			if state.people[parent].alive: sim.memory(state.people[parent],p.name+" · "+event)
 		if p.age==6:
+			if p.get("book_days",0)>=3:
+				sim.gain(p,8,35)
+				sim.memory(p,"Ya puedo contar "+BOOK+", como me enseñó "+state.people[p.first_reader].name)
+			p.erase("sleep_until")
 			state.little_ones.erase(id)
 			p.erase("nursery_at")
 			p.birthday=sim.day()%28

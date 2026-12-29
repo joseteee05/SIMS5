@@ -3,6 +3,9 @@ const Nursery=preload("nursery.gd")
 const Infant=preload("infant.gd")
 const Studio=preload("studio.gd")
 const Age=preload("age.gd")
+const Bedtime=preload("bedtime.gd")
+var bedtime
+var toys
 var child_id
 var figure
 var mobile
@@ -21,6 +24,10 @@ func setup(p):
 	figure=Infant.new()
 	add_child(figure)
 	figure.dress(p)
+	if p.age:
+		bedtime=Bedtime.new()
+		add_child(bedtime)
+		bedtime.setup(figure.tall)
 	if p.age==0:
 		mattress.set_shader_parameter("child_scale",figure.tall)
 		home_pose=Transform3D(Basis(Vector3.UP,PI*.5)*Basis(Vector3.RIGHT,-PI*.5),Vector3(-.03,.59+.094*figure.tall,.0))
@@ -38,6 +45,10 @@ func setup(p):
 func play_mat():
 	var d=Studio.new(self)
 	d.put("rug",Vector3(0,.008,0),Vector3(.98,.017,.56),"a6d6c6")
+	d.flush()
+	toys=Node3D.new()
+	add_child(toys)
+	d=Studio.new(toys)
 	for i in 5:
 		d.b(.335+.069*(i%2),.04+.067*(i/2),-.063,.064,.064,.064,["df965a","84b8ac","d47166","f6c55a","5e859b"][i],Vector3(0,i*.16,0))
 	d.pole(-.355,.02,-.085,.134,.038,"e8b284")
@@ -117,6 +128,7 @@ static func reveal(g,p):
 		var t=p.tasks.front()
 		t.reveal=false
 		focus_child(g,t.care_child,false)
+		Bedtime.focus(g,p)
 
 static func hand_to(a,s,target,weight):
 	var suffix="_l" if s==1 else "_r"
@@ -145,8 +157,10 @@ func animate(g,dt):
 	var active=parent and ready(parent) and g.people.has(parent.id)
 	var task=parent.tasks.front() if active else {}
 	var verb=task.verb if active else ""
-	var asleep=p.get("sleep_until",0)>g.sim.s.time and not active
-	figure.pose(dt,verb,asleep or verb in [Nursery.SOOTHE,Nursery.REST])
+	var remaining=maxf(0.,p.get("sleep_until",0)-g.sim.s.time-g.accum) if not active else 0.
+	figure.pose(dt,verb,remaining>(3. if p.age else 0.) or verb==Nursery.SOOTHE)
+	var progress=clampf(1.-(task.left-g.accum)/Nursery.SPANS[verb],0.,1.) if active else 0.
+	if bedtime and bedtime.animate(self,g.people[parent.id] if active else null,verb,remaining,progress): return
 	if bottle:
 		bottle.hide()
 		mattress.set_shader_parameter("contact",1.)
@@ -155,7 +169,6 @@ func animate(g,dt):
 		if not p.age: figure.transform=home_pose.scaled_local(Vector3.ONE*figure.tall)
 		return
 	var a=g.people[parent.id]
-	var progress=clampf(1.-(task.left-g.accum)/Nursery.SPANS[verb],0.,1.)
 	var weight=smoothstep(.0,.113,progress)*(1.-smoothstep(.88,1.,progress))
 	var swing=sin(time*2.86)
 	var held=verb in [Nursery.SOOTHE,Nursery.FEED]

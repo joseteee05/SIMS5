@@ -34,6 +34,11 @@ grep -Fq "BIRTH_OK GENES_OK CARE_SAVE_OK EARLY_YEARS_OK" "$logs/nursery.log"
 grep -Fq "ADOPTION_OK SIBLINGS_OK AUTONOMOUS_CARE_OK TRAVEL_OK" "$logs/nursery.log"
 grep -Fq "PET_AND_BABY_OK" "$logs/nursery.log"
 grep -Fq "MATERNITY_MESH_OK 39" "$logs/nursery.log"
+check skirt "HEM_OK THIGH_CLEARANCE_OK TRANSITIONS_OK" --script ../tests/skirt.gd
+XDG_DATA_HOME="$logs/bedtime" BRISA_TEST_PROFILE=isolated check bedtime "BOOK_UI_OK TURN_PAUSE_OK NAP_SAVE_OK CANCEL_OK" --script ../tests/bedtime.gd
+grep -Fq "BLANKET_CLEARANCE_OK 5" "$logs/bedtime.log"
+grep -Fq "BOOK_GENERATIONS_OK CARISMA_OK WAKE_OK" "$logs/bedtime.log"
+grep -Fq "BEDTIME_AUTONOMY_OK SNACK_PRIORITY_OK" "$logs/bedtime.log"
 XDG_DATA_HOME="$logs/legacy" BRISA_TEST_PROFILE=isolated check legacy "LEGACY_UI_OK MEMORIAL_OK SPIRIT_OK" --script ../tests/legacy.gd
 grep -Fq "DEED_OK WILL_OK BEREAVEMENT_OK ESTATE_SAVE_OK" "$logs/legacy.log"
 grep -Fq "FUNERAL_OK CANCEL_OK GROUP_OK VISIT_OK" "$logs/legacy.log"
