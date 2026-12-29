@@ -2,6 +2,10 @@
 
 ## Desarrollo interno · sin publicar
 
+- Los pequeños pueden salir de la alfombra para dar un abrazo. Rodean los muebles, giran para volver y conservan la ruta al guardar. Al cancelar, el adulto queda libre y el pequeño desanda el camino.
+- A los seis años, los paseos compartidos en tres días distintos aportan experiencia en Deportes. La ficha de crianza recuerda a quién se dirigió el primer abrazo.
+- Los pies cuentan con tobillos articulados. La longitud de los pasos cambia con la talla del menor.
+
 - Los adultos pueden leer *La luna y el faro* durante la primera infancia. Los pequeños recuerdan quién les leyó el cuento por primera vez y pueden compartirlo con otra generación cuando sean adultos.
 - Al descansar, los pequeños se tumban de lado con una almohada y una manta. El peinado sigue la forma de la cabeza y deja las orejas libres.
 - El centro de la falda de fiesta acompaña a las piernas al sentarse y levantarse. Se conserva la ropa de las partidas guardadas.

@@ -108,6 +108,16 @@ Remove-Item Env:BRISA_CAPTURE
 
 Para reproducir las cinco tomas del [cumpleaños de Lara](CAPTURAS.md#el-cumpleaños-de-lara), usa el comando de la sección anterior con `--visits` en lugar de `--generations`. Utiliza un perfil de prueba aislado, ya que el cambio de día escribe el autoguardado. La prueba adelanta el reloj hasta el cumpleaños y después hasta la tarde. Desde la invitación, el desplazamiento y la merienda transcurren al ritmo de la simulación. El resultado correcto termina con `VISITS_OK`.
 
+## El primer abrazo
+
+`toddler_walk.gd` busca una zona de encuentro y valida dos recorridos. El adulto usa la navegación habitual. Para el pequeño se excluye su propia alfombra del conjunto de obstáculos y se añaden 10 cm de margen alrededor del resto. El trazado se acorta solo donde hay paso libre. La aproximación final deja al pequeño frente al adulto. La colocación de muebles respeta el camino reservado, incluso durante la vuelta tras una cancelación.
+
+`hug_pose.gd` calcula la longitud de los pasos según la talla y la distancia recorrida. Durante el apoyo, el pie retrocede en coordenadas del cuerpo a la velocidad a la que avanza la figura. La flexión de muslo y rodilla dirige el tobillo hacia ese punto. Al levantarse el pie se añade un arco. El adulto se agacha, gira el cuello y dirige las manos hacia la espalda del pequeño.
+
+El trayecto queda en la tarea de quien recibe el abrazo. Al cancelar, la vuelta se guarda en la ficha del menor. El reloj de la partida determina la posición y el giro. Al cumplir seis años o viajar en grupo se descartan los trayectos infantiles pendientes.
+
+Para reproducir las [cinco capturas de Casa Abril](CAPTURAS.md#el-primer-abrazo), usa el procedimiento de Greenvale con `--hug` en lugar de `--generations`, en un perfil de prueba aislado. La prueba adopta a Sol, sitúa el reloj a media tarde y adelanta la edad hasta los dos años. Después llama a la misma acción de crianza que usa el jugador, ajusta la cámara y oculta los controles. El recorrido comprueba el regreso y concluye con `HUG_PHOTOS_OK`.
+
 ## Lectura y descanso
 
 `nursery.gd` añade la lectura a las acciones de primera infancia. El progreso visual depende de los minutos pendientes y la fracción del reloj. La primera persona que lee y los días de lectura se guardan en la ficha del menor al completar la acción. En una partida antigua se crean con la primera lectura. La pausa y la carga no vuelven a otorgar los beneficios.

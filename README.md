@@ -10,6 +10,8 @@ Para [celebrar el cumpleaños de Lara](docs/CONTROLES.md#visitas-y-cumpleaños),
 
 Para [ampliar la familia](docs/CONTROLES.md#ampliar-la-familia-y-cuidar-a-un-bebé), controla a Clara García y elige **Hogar → Crianza → Ampliar familia**. Puedes iniciar un embarazo con Leo o adoptar. El bebé aparece en el árbol familiar y tiene su propia zona de cuidados en la vivienda. [Ver el embarazo, la cuna y los primeros pasos](docs/CAPTURAS.md#crianza-en-greenvale).
 
+Tras practicar los primeros pasos, los pequeños pueden cruzar la habitación para dar un abrazo a un adulto del hogar. En **Hogar → Crianza**, elige al pequeño y pulsa **Ven a darme un abrazo**. [Cómo jugar](docs/CONTROLES.md#el-primer-abrazo) · [Ver a Sol y Clara en Casa Abril](docs/CAPTURAS.md#el-primer-abrazo).
+
 Desde el primer cumpleaños hasta los cinco años, abre **Hogar → Crianza**, elige al pequeño y pulsa **Leer antes de dormir**. El [cuento de la familia](docs/CONTROLES.md#leer-antes-de-dormir) puede pasar a la siguiente generación. [Ver la lectura y la siesta](docs/CAPTURAS.md#la-luna-y-el-faro).
 
 En **Hogar → Legado**, la persona titular puede nombrar heredero a otro miembro del hogar. El [recorrido de Casa Abril](docs/CONTROLES.md#testamento-y-despedida) incluye la despedida de Inés y una visita nocturna. Consulta las [capturas del juego instalado](docs/CAPTURAS.md#el-legado-de-inés) y la [prueba de las ocho etapas](docs/PRUEBAS.md#el-legado-de-inés).

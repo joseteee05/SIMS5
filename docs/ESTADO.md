@@ -14,7 +14,7 @@ En [Legado](CONTROLES.md#testamento-y-despedida) se elige a un conviviente como 
 
 Las [visitas y los cumpleaños](CONTROLES.md#visitas-y-cumpleaños) reúnen hasta cuatro personas de la misma ciudad. El grupo usa la red de calles, la entrada y el mobiliario de la vivienda. Las reuniones en días distintos refuerzan la afinidad y pueden convertirse en una tradición. Quedan fuera los menores de seis años, los desplazamientos entre ciudades y los grupos que necesitan más plazas.
 
-El nacimiento se resuelve en el reloj y en los diarios. Falta representar el parto y ampliar la simulación de la adopción. Las cunas usan posiciones predefinidas y el menor permanece en su zona de crianza. Quedan pendientes el movimiento autónomo por la casa, animaciones propias para cada cuidado y consecuencias específicas de cada etapa.
+El nacimiento se resuelve en el reloj y en los diarios. Falta representar el parto y ampliar la simulación de la adopción. Las cunas usan posiciones predefinidas. Durante la primera infancia, el menor puede [ir a dar un abrazo](CONTROLES.md#el-primer-abrazo) y regresar a la alfombra, por iniciativa de un adulto o por indicación del jugador. Quedan pendientes la exploración libre, la esquiva dinámica entre personas, animaciones propias para cada cuidado y consecuencias específicas de cada etapa.
 
 ## Renderizado y dirección artística
 

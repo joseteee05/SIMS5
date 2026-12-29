@@ -39,10 +39,19 @@ Tras la merienda, consulta **Diario** y abre la ficha de otro asistente desde **
 | --- | --- |
 | Primeros tres días | Dar el biberón, acunar o cambiar el pañal |
 | Desde el tercer día hasta el primer cumpleaños | También se puede jugar al cucú. La primera carcajada queda en los diarios. |
-| De uno a cinco años | Practicar los pasos, enseñar palabras, dar la merienda, ayudar a asearse o preparar la siesta |
+| De uno a cinco años | Practicar los pasos, ir a dar un abrazo, enseñar palabras, dar la merienda, ayudar a asearse, preparar la siesta o leer antes de dormir |
 | Desde los seis años | Se puede controlar directamente al personaje desde **Hogar** y explorar la ciudad. |
 
 Un año de vida dura 28 días de juego. Desactivar el envejecimiento detiene el crecimiento. El embarazo y las necesidades siguen su curso. Con la autonomía activa, un adulto disponible puede ocuparse de una necesidad baja. Busca comida cuando la alimentación del menor baja al 50 % para tener tiempo de volver a casa. Al 33 % o menos, si todos están ocupados, puede despertarse quien se hubiera acostado por su cuenta. Las órdenes del jugador se mantienen. Para colocar una cuna hace falta dejar sitio para el mueble y para llegar a él desde la entrada.
+
+## El primer abrazo
+
+1. Controla a una persona adulta del hogar y entra en **Hogar → Crianza**. Selecciona a un pequeño de uno a cinco años. Si tiene un año, completa **Practicar los pasos** una vez. A partir de los dos años ya sabe caminar.
+2. Espera a que se despierte y elige **Ven a darme un abrazo**. El adulto busca espacio en la habitación y abre los brazos. El pequeño sale de la alfombra, se acerca al adulto y regresa a su sitio.
+3. Puedes pulsar sobre el pequeño mientras camina para ver sus necesidades. Si cancelas el abrazo durante el paseo, el adulto queda libre y el pequeño vuelve por el mismo camino. Espera a que llegue antes de iniciar otro cuidado. Si falta espacio, retira los muebles que cierran el paso.
+4. Cada abrazo completado mejora el ánimo y la relación. La ficha recuerda a la primera persona que recibió uno. Los paseos en tres días distintos dan 35 puntos de experiencia en Deportes al cumplir seis años.
+
+Con la autonomía activa, la familia puede iniciar un paseo alrededor de las 11 o de las 16 h. Los adultos comprueban antes si alguien necesita comer, dormir o asearse. Solo puede haber un paseo infantil a la vez en el hogar.
 
 ## Leer antes de dormir
 

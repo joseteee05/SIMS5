@@ -1,5 +1,42 @@
 # Comprobaciones de la compilación interna
 
+## El primer abrazo
+
+La [revisión a3ed31f](https://github.com/joseteee05/SIMS5/tree/a3ed31f9ae7ce2ba0a1646b096bf43594b998e6e) pasó la [batería de Linux y Windows Server 2025 x64](https://github.com/joseteee05/SIMS5/actions/runs/52479619044). El [registro de Windows](https://github.com/joseteee05/SIMS5/actions/runs/52479619044/job/162350682041) incluye la instalación, la comparación de archivos, el recorrido de las seis ciudades sin ventana y la desinstalación. Las [cinco imágenes](CAPTURAS.md#el-primer-abrazo) muestran el paseo y el abrazo de Sol y Clara.
+
+| Prueba de `tests/hug.gd` | Comprobación |
+| --- | --- |
+| Aprendizaje | Al año, Sol tuvo que practicar los pasos. A los dos años pudo acudir al abrazo directamente. Cuatro recorridos en tres días contaron como tres días distintos. A los seis años se concedieron 35 puntos de experiencia en Deportes. |
+| Recorrido | Se comprobaron 1080 posiciones de ida y vuelta. El adulto quedó a 60 cm del punto de llegada, de frente al menor. El juego impidió colocar una silla en la ruta y rechazó un paseo sin salida de la alfombra. |
+| Apoyo | Con cinco tallas de uno a cinco años, se midieron 2.014 posiciones del tobillo en fase de apoyo. El desplazamiento máximo en el tramo recto de prueba fue inferior a 0,01 mm. La prueba mide el pivote, con la figura a velocidad constante y sin giros. |
+| Interrupciones | Se pausó el reloj, se seleccionó a Sol mientras caminaba y se canceló la acción. El adulto quedó libre. Sol regresó sin recibir el beneficio. Se recargó el trayecto cancelado y, en un segundo paseo, la ida hacia el abrazo. |
+| Familia | El biberón de Mar tuvo prioridad sobre el paseo de Sol. Se impidieron dos paseos simultáneos. Inés pudo recibir el abrazo de Mar tras terminar el de Sol. Al viajar en familia se retiró la ruta de la vivienda anterior. |
+
+En Linux, `tests/hug_routes.gd` situó una silla en cuatro puntos de la ruta habitual en cada uno de los 28 solares residenciales. Los 112 desvíos dejaron libre el espacio de la silla y condujeron al mismo punto de encuentro. Se comprobaron los dos sentidos de orientación de la casa. Los solares comparten la distribución interior de prueba y no se contabilizan como 28 modelos de vivienda.
+
+La prueba de apoyo utiliza un tramo recto y cinco tamaños del mismo modelo infantil. Queda por comprobar el deslizamiento en los giros y la interacción con otras personas en movimiento. Los gestos pueden mostrar contactos imperfectos entre las mangas y las manos.
+
+Se generó un instalador local de Windows x64 con Godot 4.7.2 y NSIS. Su SHA-256 fue `25fed9d021e79cc1f49d1d4c9e9fea81a3c20a27ce49f88780b5be5c98890eb9`. La copia instalada bajo Wine coincidió byte por byte con los archivos exportados. OpenGL y Mesa llvmpipe produjeron cinco imágenes de 1280 × 720 y la marca `HUG_PHOTOS_OK`. La pantalla virtual avisó sobre el nivel de blanco SDR. La prueba sin ventana devolvió seis marcas `CITY_OK` y `QA_OK`. Se comprobó que la desinstalación retiró el ejecutable y los datos. Siguen pendientes las sesiones interactivas en Windows con tarjeta gráfica y las mediciones de rendimiento con Direct3D 12. No se publicó la compilación.
+
+## Hasta el tercer cumpleaños
+
+En Linux se ejecutaron dos partidas de `tests/hug_year.gd` con envejecimiento y autonomía activos. La familia de Casa Abril tomó las decisiones de cuidado sin que el guion rellenara las necesidades. La medición de alimentación empezó cuando Sol ya estaba en el hogar. En ambas partidas se guardaron y se volvieron a cargar dos paseos mientras Sol iba hacia la persona que esperaba.
+
+| Partida | Minutos seguidos | Cuidados | Días con abrazo | Mínimo de alimentación sobre 100 | Minutos a cero |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Embarazo hasta los tres años | 125.280 | 843 | 19 | 6,40 | 0 |
+| Adopción con edad inicial de dos años | 40.320 | 292 | 19 | 12,64 | 0 |
+
+La primera partida cubrió los tres días de embarazo y los 84 días de vida sin alterar el reloj. Los paseos autónomos de Sol empezaron a los dos años. El registro de cuidadores de los paseos incluye a Inés García y Ada García y Clara García. La segunda partida adelantó la edad inicial de Sol tras la adopción y simuló los 28 días siguientes minuto a minuto. Se comprobó que la primera persona en recibir un abrazo figuraba entre los cuidadores. Los días se cuentan una vez aunque se repita la acción.
+
+Para repetir la prueba larga con Godot 4.7.2 en Linux, ejecuta el comando desde la raíz del proyecto con los recursos importados.
+
+```bash
+XDG_DATA_HOME="$(mktemp -d)" BRISA_TEST_PROFILE=isolated godot --headless --path game --quit-after 600 --script ../tests/hug_year.gd -- --from-pregnancy
+```
+
+La última marca es `HUG_YEAR_OK 125280`. Sin el argumento `--from-pregnancy` se ejecuta la prueba corta. Se trata de dos pruebas de simulación sin ventana, independientes de las comprobaciones del ejecutable instalado. Queda por probar el ciclo vital completo sin saltos.
+
 ## Lectura y descanso
 
 La [revisión 6c56952](https://github.com/joseteee05/SIMS5/tree/6c56952e911d7ea0ee09db319921f77794b5b996) pasó las [pruebas de Linux y Windows Server 2025 x64](https://github.com/joseteee05/SIMS5/actions/runs/52414217265). El [trabajo de Windows](https://github.com/joseteee05/SIMS5/actions/runs/52414217265/job/162133522922) incluye la instalación silenciosa, la comprobación de los archivos, el recorrido sin ventana por las seis ciudades y la desinstalación.

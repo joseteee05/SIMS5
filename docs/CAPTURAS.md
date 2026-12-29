@@ -2,6 +2,20 @@
 
 Imágenes reales de desarrollo tomadas durante las pruebas. Las de Godot en Linux miden 1440 × 810, salvo las comparaciones de renderizado a 960 × 540. Las series de Windows de las revisiones `dc5655c`, `9e9aeab` y `0bfea17` miden 1280 × 720.
 
+## El primer abrazo
+
+Clara espera a Sol junto al escritorio de Casa Abril. Sol deja la alfombra, rodea el mobiliario y cruza el salón. Al terminar el abrazo, da media vuelta y regresa a los juguetes.
+
+[![Sol abraza a Clara en el salón](capturas/145-Abrazo.png)](capturas/145-Abrazo.png)
+
+| [Al salir de la alfombra](capturas/143-Paseo.png) | [El encuentro](capturas/144-Encuentro.png) |
+| --- | --- |
+| ![Sol da unos pasos con los brazos abiertos](capturas/143-Paseo.png) | ![Clara se agacha para recibir a Sol](capturas/144-Encuentro.png) |
+| [De cerca](capturas/146-Caricia.png) | [El regreso](capturas/147-Regreso.png) |
+| ![Detalle de las manos y el gesto de Sol](capturas/146-Caricia.png) | ![Sol camina de vuelta a la alfombra](capturas/147-Regreso.png) |
+
+Imágenes del juego instalado para Windows x64 bajo Wine, con OpenGL por software a 1280 × 720. El [recorrido de captura](TECNICA.md#el-primer-abrazo) adelanta la edad y encuadra distintos momentos de la misma acción. La [guía de crianza](CONTROLES.md#el-primer-abrazo) explica cómo realizarla.
+
 ## La luna y el faro
 
 En Casa Abril, Clara lee a Sol un cuento sobre una barca que se pierde de noche. Las páginas giran mientras Clara le enseña las ilustraciones. Al terminar, Sol se tumba de lado en la alfombra.
