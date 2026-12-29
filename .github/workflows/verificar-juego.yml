@@ -98,6 +98,7 @@ jobs:
             nursery = 'NURSERY_UI_OK ANIMATION_OK GROWTH_OK'
             skirt = 'HEM_OK THIGH_CLEARANCE_OK TRANSITIONS_OK'
             bedtime = 'BOOK_UI_OK TURN_PAUSE_OK NAP_SAVE_OK CANCEL_OK'
+            hug = 'HUG_UI_OK HUG_PAUSE_OK HUG_CANCEL_OK HUG_SAVE_OK EMBRACE_OK'
             toddler_week = 'TODDLER_WEEK_OK 10080 BOOK_DAYS'
             legacy = 'LEGACY_UI_OK MEMORIAL_OK SPIRIT_OK'
             visits = 'VISITS_UI_OK WAVE_OK CANDLES_OK APPLAUSE_OK GUEST_OK'

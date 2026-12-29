@@ -467,6 +467,7 @@ func travel(w,days,group):
 		var p=s.people[i]
 		s.holiday.back[i]=[p.world,p.pos]
 		p.world=w
+		p.erase("homeward")
 		p.pos=Atlas.doorstep(7)+Vector3((i%3)*0.7,0.14,0)
 		p.tasks.clear()
 		p.erase("rest_lot")
@@ -477,6 +478,7 @@ func return_trip():
 	for i in s.holiday.back:
 		var p=s.people[i]
 		p.world=s.holiday.back[i][0]
+		p.erase("homeward")
 		p.pos=s.holiday.back[i][1]
 		p.tasks.clear()
 		p.erase("rest_lot")

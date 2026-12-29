@@ -177,8 +177,9 @@ func dress(p,portrait=false):
 		var knee=part(hip,Vector3(0,-.110,0))
 		oval(knee,Vector3(0,-.042,0),Vector3(.067,.141,.069),cloth)
 		oval(knee,Vector3(0,-.085,0),Vector3(.069,.034,.071),trim)
-		oval(knee,Vector3(0,-.108,.019),Vector3(.067,.059,.103),trim)
-		legs.append([hip,knee])
+		var ankle=part(knee,Vector3(0,-.108,0))
+		oval(ankle,Vector3(0,0,.019),Vector3(.067,.059,.103),trim)
+		legs.append([hip,knee,ankle])
 	pose(0.,"",false)
 
 func pose(dt,verb,asleep):
@@ -192,12 +193,15 @@ func pose(dt,verb,asleep):
 	for eye in eyes: eye.scale.y=.06 if asleep else 1.-.94*blink
 	lips.scale.y=.002 if asleep else .005+(.016 if lively else .006)*smile
 	chest.scale.z=1.+.021*sin(t*3.1)
+	chest.rotation=Vector3.ZERO
+	chest.position=Vector3.ZERO
 	head.rotation=Vector3((.08*bob if lively else 0.)+.06,-.17*sin(t*1.76) if not asleep else .1,.07*cos(t*2.))
 	for i in 2:
 		var s=1 if i else -1
 		var wiggle=(.17 if not asleep else .03)*sin(t*3.9+s*1.5)
 		var arm=arms[i]
 		var leg=legs[i]
+		leg[2].rotation=Vector3.ZERO
 		arm[0].rotation=Vector3(-.45-wiggle-(.92+.56*bob if lively else 0.),0.,s*(.33+wiggle))
 		arm[1].rotation=Vector3(-.56+wiggle,0.,-s*.54)
 		var step=bob*s if verb==Nursery.STEP else 0.

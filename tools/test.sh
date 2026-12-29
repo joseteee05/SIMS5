@@ -39,6 +39,12 @@ XDG_DATA_HOME="$logs/bedtime" BRISA_TEST_PROFILE=isolated check bedtime "BOOK_UI
 grep -Fq "BLANKET_CLEARANCE_OK 5" "$logs/bedtime.log"
 grep -Fq "BOOK_GENERATIONS_OK CARISMA_OK WAKE_OK" "$logs/bedtime.log"
 grep -Fq "BEDTIME_AUTONOMY_OK SNACK_PRIORITY_OK" "$logs/bedtime.log"
+XDG_DATA_HOME="$logs/hug" BRISA_TEST_PROFILE=isolated check hug "HUG_UI_OK HUG_PAUSE_OK HUG_CANCEL_OK HUG_SAVE_OK EMBRACE_OK" --script ../tests/hug.gd
+grep -Fq "HUG_GROWTH_OK PRACTICE_OK SPORTS_OK" "$logs/hug.log"
+grep -Fq "TODDLER_ROUTE_OK BLOCKED_OK RESERVATION_OK" "$logs/hug.log"
+grep -Fq "TODDLER_STRIDE_OK 5" "$logs/hug.log"
+grep -Fq "HUG_AUTONOMY_OK MEAL_FIRST_OK" "$logs/hug.log"
+grep -Fq "SIBLING_FOOD_OK SHARED_PATH_OK RETURN_TRIP_OK" "$logs/hug.log"
 XDG_DATA_HOME="$logs/legacy" BRISA_TEST_PROFILE=isolated check legacy "LEGACY_UI_OK MEMORIAL_OK SPIRIT_OK" --script ../tests/legacy.gd
 grep -Fq "DEED_OK WILL_OK BEREAVEMENT_OK ESTATE_SAVE_OK" "$logs/legacy.log"
 grep -Fq "FUNERAL_OK CANCEL_OK GROUP_OK VISIT_OK" "$logs/legacy.log"

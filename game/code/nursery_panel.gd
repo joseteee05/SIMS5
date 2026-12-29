@@ -76,12 +76,18 @@ func build(screen,page):
 		if child.has("first_reader"):
 			ui.hint(Nursery.BOOK+" · %d de 3 días"%mini(3,child.book_days))
 			ui.hint("Primera lectura con "+sim.s.people[child.first_reader].name)
-		ui.hint("Palabras · %d de %d     Paseos · %d"%[mini(child.words,Nursery.WORDS.size()),Nursery.WORDS.size(),child.steps])
+		ui.hint("Palabras · %d de %d     Prácticas · %d"%[mini(child.words,Nursery.WORDS.size()),Nursery.WORDS.size(),child.steps])
+		if not Nursery.Outing.learned(child): ui.hint("Practica los pasos para que pueda ir a darte un abrazo.")
+		elif child.has("first_hug"):
+			ui.hint("Primer abrazo con "+sim.s.people[child.first_hug].name+" · %d de 3 días"%mini(3,child.hug_days))
 	var carer=Nursery.caregiver(sim,child.id)
-	if carer: ui.hint(carer.name+" · "+carer.tasks.front().verb)
+	if child.has("homeward"): ui.hint("Volviendo a la alfombra")
+	elif carer: ui.hint(carer.name+" · "+carer.tasks.front().verb)
 	elif p.age<18: ui.hint("Elige a un adulto del hogar para atenderle.")
 	elif p.tasks: ui.hint("Termina o cancela la acción en curso para atenderle.")
 	else:
-		for verb in Nursery.options(child): ui.cmd(verb,choose.bind(child.id,verb))
+		for verb in Nursery.options(child):
+			if verb==Nursery.HUG and child.get("sleep_until",0)>sim.s.time: continue
+			ui.cmd(verb,choose.bind(child.id,verb))
 	ui.cmd("Árbol familiar",ui.family_tree.bind(child.id))
 	ui.go("Crianza")

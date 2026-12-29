@@ -4,6 +4,7 @@ const Infant=preload("infant.gd")
 const Studio=preload("studio.gd")
 const Age=preload("age.gd")
 const Bedtime=preload("bedtime.gd")
+const Hug=preload("hug_pose.gd")
 var bedtime
 var toys
 var child_id
@@ -116,6 +117,13 @@ static func focus_child(g,id,close):
 	g.yaw=g.room.rotation.y+((2.48 if toddler else .43) if close else (1.29 if toddler else .31))
 	g.pitch=(.19 if toddler else .99) if close else .21
 	g.distance=(1.68 if toddler else 1.25) if close else (2.62 if toddler else 1.92)
+	if close and toddler:
+		var parent=Nursery.caregiver(g.sim,id)
+		if parent and ready(parent) and parent.tasks.front().has("outing"):
+			Hug.focus(g,parent.tasks.front())
+			return
+		if child.has("homeward"):
+			g.focus=Nursery.Outing.comeback(child.homeward,g.sim.s.time+g.accum).point+Vector3.UP*.51
 	g.view()
 
 static func ready(p):
@@ -128,6 +136,9 @@ static func reveal(g,p):
 		var t=p.tasks.front()
 		t.reveal=false
 		focus_child(g,t.care_child,false)
+		if t.has("outing"):
+			Hug.focus(g,t)
+			return
 		Bedtime.focus(g,p)
 
 static func hand_to(a,s,target,weight):
@@ -159,8 +170,12 @@ func animate(g,dt):
 	var verb=task.verb if active else ""
 	var remaining=maxf(0.,p.get("sleep_until",0)-g.sim.s.time-g.accum) if not active else 0.
 	figure.pose(dt,verb,remaining>(3. if p.age else 0.) or verb==Nursery.SOOTHE)
-	var progress=clampf(1.-(task.left-g.accum)/Nursery.SPANS[verb],0.,1.) if active else 0.
+	var duration=task.outing.total if task.has("outing") else Nursery.SPANS.get(verb,1)
+	var progress=clampf(1.-(task.left-g.accum)/duration,0.,1.) if active else 0.
 	if bedtime and bedtime.animate(self,g.people[parent.id] if active else null,verb,remaining,progress): return
+	if task.has("outing") or p.has("homeward"):
+		Hug.animate(self,g,parent,task,p)
+		return
 	if bottle:
 		bottle.hide()
 		mattress.set_shader_parameter("contact",1.)

@@ -74,6 +74,8 @@ func _ready():
 	if "--audio-check" in OS.get_cmdline_user_args():
 		await audio_check()
 	elif "--qa" in OS.get_cmdline_user_args(): run_qa()
+	if "--hug" in OS.get_cmdline_user_args() and OS.get_environment("BRISA_CAPTURE")!="" and DisplayServer.get_name()!="headless":
+		await preload("hug_photos.gd").run(self)
 	if "--bedtime" in OS.get_cmdline_user_args() and OS.get_environment("BRISA_CAPTURE")!="" and DisplayServer.get_name()!="headless":
 		await preload("bedtime_photos.gd").run(self)
 	if "--visits" in OS.get_cmdline_user_args() and OS.get_environment("BRISA_CAPTURE")!="" and DisplayServer.get_name()!="headless":
@@ -559,6 +561,12 @@ func click(pos):
 		var origin=room.to_local(cam.project_ray_origin(pos))
 		for id in nursery_views:
 			var at=nursery_views[id].position
+			var child=nursery_views[id].figure
+			if child.age and (child.position*Vector3(1.,0.,1.)).length()>.22:
+				var center=at+child.position*Vector3(1.,0.,1.)
+				if AABB(center-Vector3(.22,0.,.22),Vector3(.44,.62*child.tall,.44)).intersects_ray(origin,ray)!=null:
+					ui.show_child(id)
+					return
 			if AABB(at-Vector3(.485,0,.25),Vector3(.97,1.02,.5)).intersects_ray(origin,ray)!=null:
 				ui.show_child(id)
 				return

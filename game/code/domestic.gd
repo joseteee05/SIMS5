@@ -105,15 +105,17 @@ static func locate(sim,p,lot,entry,aim=0.):
 	return {"kind":k,"origin":entry[1],"turn":entry[2],"lot":lot,"slot":pick,"pose":profile[0],
 		"height":profile[1],"position":pos,"facing":facing,"custom":entry[3]}
 
-static func navigation(sim,p,lot):
+static func navigation(sim,p,lot,child_id=-1):
 	var kind=Atlas.kind(p.world,lot)
 	var places=FIXED.duplicate() if kind=="home" else []
 	for row in BASE.get(kind,[]): places.append([row[0],Vector3(row[1],.18,row[2]),0.,false])
 	for e in sim.s.furniture.get("%s/%s"%[p.world,lot],[]): places.append([e.kind,e.pos,e.turn,true])
-	var nav=Walk.new(lot,places)
+	var nav=Walk.new(lot,places,.10 if child_id>=0 else 0.)
 	var h=sim.s.homes[p.family]
 	if lot==sim.Nursery.lot(sim,p):
-		for spot in sim.Nursery.areas(sim,h.id): nav.block(sim.Nursery.bounds(spot).grow(Walk.CLEARANCE))
+		for spot in sim.Nursery.areas(sim,h.id):
+			if child_id>=0 and spot==sim.s.people[child_id].nursery_at: continue
+			nav.block(sim.Nursery.bounds(spot).grow(.25 if child_id>=0 else Walk.CLEARANCE))
 	return nav
 
 static func start_cell(nav,p,lot):
@@ -138,10 +140,12 @@ static func blocks_route(sim,lot,entry):
 	for id in sim.household().members:
 		var person=sim.s.people[id]
 		if person.world!=sim.world(): continue
+		if person.has("homeward") and sim.Nursery.Outing.blocks(person.homeward.route,area,lot,transform): return true
 		if person.get("rest_lot",-1)==lot:
 			var at=transform*person.rest_point
 			if area.has_point(Vector2(at.x,at.z)): return true
 		for task in person.tasks:
+			if task.has("outing") and sim.Nursery.Outing.blocks(task.outing,area,lot,transform): return true
 			if task.get("walk_lot",-1)!=lot or task.approach==0: continue
 			var from=transform*task.walk[0]
 			for v in task.walk:

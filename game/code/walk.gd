@@ -9,7 +9,7 @@ var grid=AStarGrid2D.new()
 var barriers=[]
 var room: Transform3D
 
-func _init(lot,places):
+func _init(lot,places,extra=0.):
 	room=Transform3D(Basis(Vector3.UP,PI if Atlas.face(lot)<0 else 0.),Atlas.center(lot))
 	grid.region=Rect2i(-39,-39,79,61)
 	grid.diagonal_mode=AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
@@ -20,7 +20,7 @@ func _init(lot,places):
 		var k=entry[0]
 		var at=entry[1]
 		if Placement.ITEMS[k][9] in ["textil","techo","pared"] or at.y>.20: continue
-		var area=obstacle(k,at,entry[2])
+		var area=obstacle(k,at,entry[2]).grow(extra)
 		if k in [12,13,14]: barriers.append(area)
 		block(area)
 

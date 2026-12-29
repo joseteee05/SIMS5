@@ -29,11 +29,11 @@ static func focus(g,p):
 	g.view()
 
 # Anchor both feet on the floor as the adult crouches at the edge of the mat.
-static func crouch(a,weight):
+static func crouch(a,weight,spread=.145):
 	var before=a.Posture.joint(a,"foot_l")
 	for s in [-1,1]:
 		var suffix="_l" if s==1 else "_r"
-		a.rotate_joint("thigh"+suffix,-1.23*weight,0.,s*.145*weight)
+		a.rotate_joint("thigh"+suffix,-1.23*weight,0.,s*spread*weight)
 		a.rotate_joint("calf"+suffix,2.38*weight,0.,0.)
 		a.rotate_joint("foot"+suffix,-1.15*weight,0.,0.)
 	var now=a.Posture.joint(a,"foot_l")

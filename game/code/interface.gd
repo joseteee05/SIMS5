@@ -572,6 +572,7 @@ func meet(host,guest):
 		g.go_to_person()
 func cancel(index):
 	if index==0 and Taxi.current(l.player()).get("phase",-1)==Taxi.RIDING: return
+	if index==0: l.Nursery.Outing.recall(l,l.player(),g.accum)
 	# Keep the visual fraction of the current segment when cancelling outdoors.
 	if index==0 and not g.room and l.player().tasks and l.player().tasks[0].path:
 		var actor=g.people[l.s.active]

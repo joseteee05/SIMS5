@@ -4,6 +4,7 @@ const Family=preload("family.gd")
 const Age=preload("age.gd")
 const Atlas=preload("atlas.gd")
 const Use=preload("domestic.gd")
+const Outing=preload("toddler_walk.gd")
 const DAY=1440
 const TERM=3*DAY
 const WORDS=["agua","luna","casa","flor","cuento"]
@@ -17,6 +18,7 @@ const SNACK="Dar la merienda"
 const CLEAN="Ayudar a asearse"
 const REST="Preparar la siesta"
 const READ="Leer antes de dormir"
+const HUG="Ven a darme un abrazo"
 const BOOK="La luna y el faro"
 const SPANS={FEED:16,SOOTHE:19,CHANGE:10,PLAY:13,TEACH:17,STEP:14,SNACK:18,CLEAN:11,REST:22,READ:24}
 const SPOTS=[Vector3(-.6,.18,.1),Vector3(1.9,.18,-1.7),Vector3(-1.,.18,-2.5),Vector3(3.2,.18,-1.8)]
@@ -25,7 +27,10 @@ static func young(p):
 	return p.age<6 and p.has("nursery_at")
 
 static func options(p):
-	if p.age>0: return [STEP,TEACH,SNACK,CLEAN,REST,READ]
+	if p.age>0:
+		var actions=[STEP,TEACH,SNACK,CLEAN,REST,READ]
+		if Outing.learned(p): actions.insert(1,HUG)
+		return actions
 	if Age.stage(p)==Age.BABY: return [FEED,SOOTHE,CHANGE,PLAY]
 	return [FEED,SOOTHE,CHANGE]
 
@@ -78,6 +83,8 @@ static func place(sim,p):
 	for spot in SPOTS:
 		var nav=Use.navigation(sim,p,h.lot)
 		if not clear_space(nav,spot): continue
+		var trail=active_walk(sim,h.id)
+		if trail and Outing.blocks(trail,bounds(spot).grow(.15),h.lot,nav.room.inverse()): continue
 		nav.block(bounds(spot).grow(.15))
 		if reachable(nav,areas(sim,h.id)+[spot]): return spot
 	return null
@@ -174,26 +181,52 @@ static func caregiver(sim,id):
 		if p.tasks and p.tasks.front().get("care_child",-1)==id: return p
 	return null
 
+static func active_walk(sim,family):
+	for id in sim.s.homes[family].members:
+		var p=sim.s.people[id]
+		if p.has("homeward"): return p.homeward.route
+		if p.tasks and p.tasks.front().has("outing"): return p.tasks.front().outing
+	return {}
+
 static func care(sim,p,id,verb,focus=true):
 	if id<0 or id>=sim.s.people.size(): return false
 	var child=sim.s.people[id]
 	if not young(child) or not child.alive or not p.alive or p.family!=child.family or p.age<18 or p.world!=child.world or verb not in options(child): return false
-	if p.tasks or caregiver(sim,id):
+	if p.tasks or caregiver(sim,id) or child.has("homeward"):
 		if focus: sim.tell("Espera a que termine la acción en curso")
+		return false
+	if verb==HUG and child.get("sleep_until",0)>sim.s.time:
+		if focus: sim.tell("Espera a que se despierte")
+		return false
+	if verb==HUG and active_walk(sim,p.family):
+		if focus: sim.tell("Espera a que termine el otro paseo")
 		return false
 	var target=lot(sim,p)
 	if target<0: return false
 	var nav=Use.navigation(sim,p,target)
-	var at=nav.room*(child.nursery_at+Vector3(0,0,-.6))
-	var points=nav.route(Use.start_cell(nav,p,target),nav.cell(at))
+	var outing={}
+	var points
+	if verb==HUG:
+		var plan=Outing.plan(sim,p,child,target,nav)
+		if not plan:
+			if focus: sim.tell("Deja libre un recorrido para caminar juntos")
+			return false
+		points=plan.adult
+		outing=plan.route
+	else:
+		var at=nav.room*(child.nursery_at+Vector3(0,0,-.6))
+		points=nav.route(Use.start_cell(nav,p,target),nav.cell(at))
 	if points.is_empty():
 		if focus: sim.tell("Deja libre el paso hasta la zona de crianza")
 		return false
-	if not sim.queue(p,verb,Atlas.doorstep(target),SPANS[verb]): return false
+	if not sim.queue(p,verb,Atlas.doorstep(target),outing.total if outing else SPANS[verb]): return false
 	var t=p.tasks.front()
 	Use.Walk.assign(t,points,target)
 	t.care_child=id
 	t.facing=PI if Atlas.face(target)<0 else 0.
+	if outing:
+		t.outing=outing
+		t.facing=outing.facing
 	t.reveal=focus
 	return true
 
@@ -237,6 +270,18 @@ static func finish(sim,p,t):
 		STEP:
 			child.steps+=1
 			if child.steps==1: milestone="Mis primeros pasos"
+		HUG:
+			sim.soothe(child,5,45)
+			sim.soothe(p,5,30)
+			sim.emotion(child,"Felicidad",3)
+			sim.emotion(p,"Felicidad",2)
+			if child.get("hug_day",-1)!=sim.day():
+				child.hug_day=sim.day()
+				child.hug_days=child.get("hug_days",0)+1
+				if child.hug_days==1:
+					child.first_hug=p.id
+					milestone="Fui a dar mi primer abrazo"
+				elif child.hug_days==3: milestone="Ya sé recorrer la casa"
 		TEACH:
 			child.words+=1
 			if child.words<=WORDS.size(): milestone="Aprendí a decir «"+WORDS[child.words-1]+"»"
@@ -253,7 +298,7 @@ const MEAL_RESERVE=50.
 const WAKE_AT=33.
 
 static func wake(sim,child):
-	if child.needs[0]>WAKE_AT or caregiver(sim,child.id): return
+	if child.has("homeward") or child.needs[0]>WAKE_AT or caregiver(sim,child.id): return
 	if not sim.s.autonomy and child.family==sim.player().family: return
 	var sleeper=null
 	for id in sim.s.homes[child.family].members:
@@ -271,14 +316,19 @@ static func wake(sim,child):
 
 static func help(sim,p):
 	if p.age<18 or not sim.s.get("little_ones",[]): return false
+	var outing=-1
 	for id in sim.s.little_ones:
 		var child=sim.s.people[id]
-		if child.family!=p.family: continue
+		if child.family!=p.family or child.has("homeward"): continue
 		if child.needs[0]<=MEAL_RESERVE:
 			if care(sim,p,id,SNACK if child.age else FEED,false): return true
 			continue
 		if child.age and child.get("sleep_until",0)>sim.s.time: continue
-		if child.needs.min()>=35: continue
+		if child.needs.min()>=35:
+			# Check for other children's urgent needs before any optional walk.
+			if Outing.learned(child) and child.get("hug_day",-1)!=sim.day() and sim.hour() in [11,16]:
+				if child.needs[0]>60 and child.needs[1]>40 and p.needs.min()>=35 and not caregiver(sim,id): outing=id
+			continue
 		var verb=PLAY if Age.stage(child)==Age.BABY else (TEACH if child.age else SOOTHE)
 		match child.needs.find(child.needs.min()):
 			0: verb=SNACK if child.age else FEED
@@ -287,13 +337,16 @@ static func help(sim,p):
 				if child.age and (sim.hour()>=18 or sim.hour()<6) and child.get("book_day",-1)!=sim.day(): verb=READ
 			2,3: verb=CLEAN if child.age else CHANGE
 		if care(sim,p,id,verb,false): return true
-	return false
+	return outing>=0 and care(sim,p,outing,HUG,false)
 
 static func tick(sim):
 	var state=sim.s
 	if not state.has("expected") and not state.has("little_ones"): return
 	for id in state.get("little_ones",[]).duplicate():
 		var p=state.people[id]
+		if p.has("homeward"):
+			var back=p.homeward
+			if state.time>=back.start+back.pivot+back.leg or lot(sim,p)!=back.route.lot: p.erase("homeward")
 		if state.time%10==0:
 			for n in 8: sim.soothe(p,n,-[1.68,1.34,.92,1.3,.73,.82,.59,.56][n]*state.difficulty)
 			wake(sim,p)
@@ -315,6 +368,10 @@ static func tick(sim):
 		for parent in p.parents:
 			if state.people[parent].alive: sim.memory(state.people[parent],p.name+" · "+event)
 		if p.age==6:
+			p.erase("homeward")
+			if p.get("hug_days",0)>=3:
+				sim.gain(p,9,35)
+				sim.memory(p,"Empecé a caminar por casa con "+state.people[p.first_hug].name)
 			if p.get("book_days",0)>=3:
 				sim.gain(p,8,35)
 				sim.memory(p,"Ya puedo contar "+BOOK+", como me enseñó "+state.people[p.first_reader].name)
