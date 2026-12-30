@@ -2,6 +2,20 @@
 
 Imágenes reales de desarrollo tomadas durante las pruebas. Las de Godot en Linux miden 1440 × 810, salvo las comparaciones de renderizado a 960 × 540. Las series de Windows de las revisiones `dc5655c`, `9e9aeab` y `0bfea17` miden 1280 × 720.
 
+## Primeras palabras
+
+Clara y Sol en Casa Abril. Las cinco capturas proceden del [juego instalado de la revisión f278531](PRUEBAS.md#primeras-palabras) para Windows x64, ejecutado con Wine y OpenGL a 1280 × 720. La cámara cambia de lado entre el turno de Clara y la respuesta de Sol.
+
+[![Cinco tarjetas ilustradas para elegir la primera palabra](capturas/156-Palabras.png)](capturas/156-Palabras.png)
+
+| [Clara muestra el dibujo](capturas/157-Leccion.png) | [La tarjeta de la flor](capturas/158-Flor.png) |
+| --- | --- |
+| ![Clara se agacha delante de Sol](capturas/157-Leccion.png) | ![Detalle de la flor que sostiene Clara](capturas/158-Flor.png) |
+| [Sol responde](capturas/159-Respuesta.png) | [El recuerdo familiar](capturas/160-Recuerdo.png) |
+| ![Sol alza la mano y abre la boca](capturas/159-Respuesta.png) | ![El árbol recuerda que Clara le enseñó a decir flor](capturas/160-Recuerdo.png) |
+
+[Cómo jugar](CONTROLES.md#primeras-palabras) · [Cómo repetir las tomas](TECNICA.md#primeras-palabras)
+
 ## El rostro de Sol
 
 El mismo paseo por el salón de Casa Abril con dos revisiones de la figura infantil. Las imágenes proceden del juego instalado para Windows de 64 bits, ejecutado con Wine y OpenGL a 1280 × 720.

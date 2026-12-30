@@ -1,5 +1,11 @@
 # Registro de cambios
 
+## Primeras palabras en Greenvale
+
+- Las familias pueden elegir qué palabra enseñar con cinco tarjetas ilustradas. El adulto se agacha, sostiene la tarjeta y espera la respuesta. El pequeño mueve la boca y alza la mano. La secuencia es visual y carece de voces.
+- El árbol familiar conserva la primera palabra y el nombre de quien la enseñó. Cuando un progenitor transmite su propia primera palabra, puede contar su historia desde que el menor cumple seis años.
+- Las partidas antiguas recuperan las palabras conocidas en el orden anterior. Los repasos ya no aumentan el total aprendido.
+
 ## Rostros en la cuna y en los primeros pasos
 
 - Los bebés y los menores de seis años tienen una nueva malla de rostro. Los cinco rasgos de la familia, el tamaño relativo de la cabeza y el peinado se reflejan también en la ficha.

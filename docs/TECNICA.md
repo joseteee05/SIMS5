@@ -108,6 +108,22 @@ Remove-Item Env:BRISA_CAPTURE
 
 Para reproducir las cinco tomas del [cumpleaños de Lara](CAPTURAS.md#el-cumpleaños-de-lara), usa el comando de la sección anterior con `--visits` en lugar de `--generations`. Utiliza un perfil de prueba aislado, ya que el cambio de día escribe el autoguardado. La prueba adelanta el reloj hasta el cumpleaños y después hasta la tarde. Desde la invitación, el desplazamiento y la merienda transcurren al ritmo de la simulación. El resultado correcto termina con `VISITS_OK`.
 
+## Primeras palabras
+
+`first_words.gd` lee la lista ordenada `vocabulary`. Si solo existe el contador antiguo `words`, recupera hasta cinco elementos por el orden de las antiguas lecciones. El campo `word_teacher` solo se crea cuando se conoce al adulto. La tarea reserva una tarjeta antes de iniciar la marcha. Solo al terminar se actualizan el vocabulario y el recuerdo. La enseñanza automática elige la siguiente palabra desconocida y, al completar las cinco, rota el repaso por día.
+
+`word_lesson.gd` aplica el progreso de la acción de 17 minutos a las muñecas, la tarjeta y los turnos de pronunciación. «Flor» tiene un solo pulso y las demás palabras tienen dos. Se reutilizan las ilustraciones de `game/art/words/` en la interfaz y en la tarjeta de doble cara. `family.gd` permite completar el relato de la palabra familiar una sola vez por descendiente mediante `word_story`. La cancelación deja la recompensa pendiente. El relato conserva el turno de la siguiente historia ordinaria.
+
+Para repetir las [cinco capturas](CAPTURAS.md#primeras-palabras), usa un perfil de prueba aislado y el [comando de Greenvale](#tres-generaciones-en-greenvale) con `--words` en lugar de `--generations`. El guion adopta a Sol y adelanta su edad a dos años. Pulsa **Enseñar palabras**, elige **Flor**, deja que avance el reloj y abre el árbol familiar. El registro termina la secuencia con `WORD_PHOTOS_OK`.
+
+Para generar otra partida de ejemplo en Linux, ejecuta el siguiente comando desde la raíz del proyecto ya importado. Se necesita un perfil de pruebas nuevo. El guion sale si encuentra una carpeta de partidas. Solo guarda el punto inicial. Después carga la ranura desde la interfaz, enseña «flor» y verifica que el archivo inicial permanece sin palabras aprendidas.
+
+```bash
+XDG_DATA_HOME="$(mktemp -d)" BRISA_TEST_PROFILE=isolated godot --headless --path game --quit-after 600 --script ../tools/greenvale_sample.gd
+```
+
+El registro `SAMPLE_OK SLOT_5_OK FIRST_WORD_OK` indica la ruta de la copia generada. El título y el estado de la sesión permiten reconocerla. La marca de tiempo de cada archivo depende del momento de generación.
+
 ## El primer abrazo
 
 `toddler_walk.gd` busca una zona de encuentro y valida dos recorridos. El adulto usa la navegación habitual. Para el pequeño se excluye su propia alfombra del conjunto de obstáculos y se añaden 10 cm de margen alrededor del resto. El trazado se acorta solo donde hay paso libre. La aproximación final deja al pequeño frente al adulto. La colocación de muebles respeta el camino reservado, incluso durante la vuelta tras una cancelación.

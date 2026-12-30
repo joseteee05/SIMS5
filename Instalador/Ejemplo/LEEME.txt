@@ -1,0 +1,13 @@
+Greenvale · Sol y sus primeras palabras
+
+Partida opcional para la prueba de Windows f278531.
+Clara y Sol están en Greenvale. Sol tiene dos años y aún no conoce ninguna de las tarjetas. La partida arranca en pausa y con la autonomía del hogar desactivada.
+
+1. Abre el juego una vez y ciérralo. Haz una copia de seguridad de tus partidas.
+2. Pulsa Windows + R y abre %APPDATA%\BrisaStudio\SIMS5. Si falta la carpeta partidas, créala.
+3. Copia 5.save dentro de partidas solo si la ranura 5 está libre. Si hay un archivo 5.save, 5.save.bak o 5.save.tmp, elige otro número libre del 1 al 4 y cambia el nombre de la copia que acabas de descargar. No reemplaces ninguna partida. La ranura 0 se reserva para el autoguardado.
+4. Abre el juego y pulsa Cargar partida. Elige Cargar en la fila de Sol · Mis primeras palabras.
+5. Con Clara seleccionada, abre Hogar → Crianza → Sol García → Enseñar palabras. Elige un dibujo y pulsa 1 para reanudar el tiempo después de cerrar el panel.
+6. Al terminar, abre el retrato de Sol en el árbol familiar. También puedes probar el abrazo y la lectura antes de dormir.
+
+La autonomía del hogar se puede volver a activar en Ajustes. El juego usará el autoguardado habitual al cambiar de día. Esta partida se creó para empezar directamente en la actividad y no contiene datos de un jugador.

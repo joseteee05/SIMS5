@@ -44,6 +44,18 @@ Tras la merienda, consulta **Diario** y abre la ficha de otro asistente desde **
 
 Un año de vida dura 28 días de juego. Desactivar el envejecimiento detiene el crecimiento. El embarazo y las necesidades siguen su curso. Con la autonomía activa, un adulto disponible puede ocuparse de una necesidad baja. Busca comida cuando la alimentación del menor baja al 50 % para tener tiempo de volver a casa. Al 33 % o menos, si todos están ocupados, puede despertarse quien se hubiera acostado por su cuenta. Las órdenes del jugador se mantienen. Para colocar una cuna hace falta dejar sitio para el mueble y para llegar a él desde la entrada.
 
+## Primeras palabras
+
+**Partida opcional para empezar hoy.** Puedes [descargar la partida de Sol](https://raw.githubusercontent.com/joseteee05/SIMS5/main/Instalador/Ejemplo/5.save) y seguir las [instrucciones de instalación](../Instalador/Ejemplo/LEEME.txt). Usa una ranura manual libre, del 1 al 5. La partida empieza en pausa con Clara seleccionada, Sol a los dos años y la autonomía del hogar desactivada. Elige la tarjeta y pulsa **1** al volver a la escena para que avance el tiempo. Puedes reactivar la autonomía en **Ajustes**.
+
+1. Controla a un adulto del hogar con la cola de acciones vacía. En **Hogar → Crianza**, elige a un pequeño de uno a cinco años que esté despierto y pulsa **Enseñar palabras**.
+2. Elige **Agua**, **Luna**, **Casa**, **Flor** o **Cuento**. Si quieres elegir la primera palabra, hazlo antes de que otra persona de la casa le enseñe una por iniciativa propia. El adulto se acerca y muestra el dibujo. El pequeño responde con gestos. Puedes pausar y guardar durante la lección.
+3. Deja que termine. En **Árbol familiar**, selecciona el retrato del pequeño para ver la primera palabra y quién se la enseñó. **Repasar** permite volver a jugar con una tarjeta conocida. Cancelar antes del final deja la tarjeta sin aprender.
+4. Si el personaje crece y tiene o adopta un hijo, enséñale tu propia primera palabra antes de que aprenda esa tarjeta con otra persona. Por ejemplo, si Clara enseñó «flor» a Sol, Sol podrá enseñársela a Mar aunque Mar ya sepa decir «luna».
+5. Cuando Mar cumpla seis años, controla a Sol, abre el retrato de Mar en el árbol y pulsa **Contar una historia**. Ambos deben estar libres en la misma ciudad. La primera vez que terminan este relato, Mar recibe 20 puntos de experiencia en Carisma. Las siguientes veces vuelven los relatos habituales.
+
+En partidas de versiones anteriores se recuperan las palabras por el orden en que se enseñaban. Si se desconoce quién enseñó la primera, el árbol muestra solo la palabra.
+
 ## El primer abrazo
 
 1. Controla a una persona adulta del hogar y entra en **Hogar → Crianza**. Selecciona a un pequeño de uno a cinco años. Si tiene un año, completa **Practicar los pasos** una vez. A partir de los dos años ya sabe caminar.

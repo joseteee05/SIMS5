@@ -1,5 +1,20 @@
 # Comprobaciones de la compilación interna
 
+## Primeras palabras
+
+La revisión [f278531](https://github.com/joseteee05/SIMS5/tree/f278531d2ef502e1868bfb0abfc10db3c646a772) incluye la [prueba de aprendizaje](../tests/words.gd). Se adelantan las edades para comprobar las consecuencias familiares. La prueba no mide la duración de una vida completa.
+
+| Caso | Resultado |
+| --- | --- |
+| Partidas anteriores | Los contadores 0, 1, 3, 5 y 39 recuperaron entre cero y cinco palabras distintas. Ninguna partida recibió un nombre de docente ficticio. |
+| Lección | Se canceló «luna» y se inició «casa». La pausa mantuvo la tarjeta quieta. Al recargar se conservaron el dibujo y los turnos de cada personaje. Solo «casa» apareció en la ficha. |
+| Familia | Clara enseñó «flor» a Sol. Mar aprendió «luna» y después «flor» con Sol. Aumentó en ocho puntos la afinidad mutua entre Clara y Mar. Repetir «flor» mantuvo el mismo valor. |
+| Historia | Tras cumplir seis años, Mar interrumpió la primera conversación. Al completarla recibió 20 puntos de experiencia en Carisma. El siguiente relato trató sobre la primera casa del barrio y mantuvo la experiencia anterior. |
+
+La [partida de ejemplo](../Instalador/Ejemplo/LEEME.txt) se creó con [greenvale_sample.gd](../tools/greenvale_sample.gd) en un perfil temporal vacío. Al abrir la ranura 5 en Linux se comprobó que Clara estaba activa, Sol tenía dos años y quedaban cinco palabras por aprender. Se inició «flor» con los botones de la interfaz, se reanudó el reloj, se completó el aprendizaje y se confirmó que al leer el archivo de nuevo seguía disponible la elección de primera palabra. La prueba dio `SAMPLE_OK SLOT_5_OK FIRST_WORD_OK`.
+
+La compilación local con Godot 4.7.2 y NSIS produjo un instalador de 399.088.159 bytes con SHA-256 `9e29ca8e223d1ca73ff5fba01892186bb397058861e90b65cae1c580f18703de`. Se cotejaron los archivos tras instalar en Wine. El ejecutable instalado generó [cinco capturas](CAPTURAS.md#primeras-palabras) con OpenGL por software. El registro dio `WORD_PHOTOS_OK`, seis marcas `CITY_OK` y una `QA_OK`. Se verificó la desinstalación. La pantalla virtual avisó sobre el nivel de blanco SDR. En el primer plano se aprecia una pequeña intersección de un dedo con la tarjeta. Falta evaluar el movimiento y el rendimiento en Windows con GPU física.
+
 ## El rostro a lo largo de cuatro generaciones
 
 Se amplió `tests/lifespan.gd` y se ejecutó en Linux sobre el código del juego [05a8674](https://github.com/joseteee05/SIMS5/tree/05a8674df465de78de79ee705bbccd464d259414). El guion utiliza la familia García de Greenvale y avanza el reloj de forma acelerada. La prueba abarca cuatro generaciones del árbol. Se examinan los modelos de dos de sus miembros, Sol y Mar.
