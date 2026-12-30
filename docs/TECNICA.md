@@ -116,7 +116,7 @@ Para reproducir las cinco tomas del [cumpleaños de Lara](CAPTURAS.md#el-cumplea
 
 El trayecto queda en la tarea de quien recibe el abrazo. Al cancelar, la vuelta se guarda en la ficha del menor. El reloj de la partida determina la posición y el giro. Al cumplir seis años o viajar en grupo se descartan los trayectos infantiles pendientes.
 
-Para reproducir las [cinco capturas de Casa Abril](CAPTURAS.md#el-primer-abrazo), usa el procedimiento de Greenvale con `--hug` en lugar de `--generations`, en un perfil de prueba aislado. La prueba adopta a Sol, sitúa el reloj a media tarde y adelanta la edad hasta los dos años. Después llama a la misma acción de crianza que usa el jugador, ajusta la cámara y oculta los controles. El recorrido comprueba el regreso y concluye con `HUG_PHOTOS_OK`.
+Para reproducir las [ocho capturas de Sol](CAPTURAS.md#el-rostro-de-sol), usa el procedimiento de Greenvale con `--hug` en lugar de `--generations`, en un perfil de prueba aislado. La prueba adopta a Sol y encuadra la cuna por la mañana, al llegar y al tercer día. Después adelanta la edad a dos años y vuelve a la tarde. Llama a la misma acción de crianza que usa el jugador, ajusta la cámara y oculta los controles. El recorrido comprueba el regreso y concluye con `HUG_PHOTOS_OK`. Las [cinco imágenes anteriores](CAPTURAS.md#el-primer-abrazo) proceden de la revisión `a3ed31f`.
 
 ## Lectura y descanso
 

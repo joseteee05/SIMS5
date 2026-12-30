@@ -1,5 +1,13 @@
 # Comprobaciones de la compilación interna
 
+## El rostro a lo largo de cuatro generaciones
+
+Se amplió `tests/lifespan.gd` y se ejecutó en Linux sobre el código del juego [05a8674](https://github.com/joseteee05/SIMS5/tree/05a8674df465de78de79ee705bbccd464d259414). El guion utiliza la familia García de Greenvale y avanza el reloj de forma acelerada. La prueba abarca cuatro generaciones del árbol. Se examinan los modelos de dos de sus miembros, Sol y Mar.
+
+Se hicieron once comprobaciones. Ocho corresponden a Sol al entrar en cada etapa, una a Mar al nacer y dos a las fichas de Sol y Mar reconstruidas después de guardar y cargar la sucesión. Se contrastaron los pesos de los pómulos, la nariz, la boca, el mentón y los ojos con la ficha familiar, descontando el ajuste de cada edad. Se verificaron también los colores de piel, iris y pelo que reciben los materiales. Se comprobó que la ficha conservaba los valores de estatura, complexión y pecas.
+
+El registro produjo `FAMILY_FACES_OK 11 EIGHT_STAGES_OK RELOADED_OK`. Sol vivió 88 años de juego y Mar heredó Casa Abril tras tres transmisiones de la vivienda. El ensayo comprueba los datos que recibe cada malla. La semejanza visual entre generaciones requiere una evaluación adicional en pantalla. El [recorrido de sucesión](#el-legado-de-inés) detalla los saltos de tiempo y cómo repetir la prueba.
+
 ## Instalador 05a8674
 
 La [compilación de Windows Server 2025 x64](https://github.com/joseteee05/SIMS5/actions/runs/52482968645/job/162361900498) se generó desde [05a8674](https://github.com/joseteee05/SIMS5/tree/05a8674df465de78de79ee705bbccd464d259414). Se verificaron la instalación silenciosa, la igualdad de los archivos exportados e instalados, el acceso Compatibilidad, seis ciudades sin ventana, las pruebas de audio y la conservación de una partida de prueba y una canción local tras desinstalar. La descarga autenticada del EXE desde la API de GitHub coincidió con los 398.941.256 bytes y el SHA-256 de la compilación. Se comprobó el contenido de los dos ZIP. La [carpeta Instalador](../Instalador/README.md) enlaza al borrador de acceso restringido.
