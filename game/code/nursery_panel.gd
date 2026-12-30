@@ -12,10 +12,62 @@ func request(adopt):
 		if adopt: ui.show_child(sim.s.people.back().id)
 		else: ui.g.screen("Crianza")
 
-func choose(id,verb):
-	if Nursery.care(sim,sim.player(),id,verb):
+func choose(id,verb,word=""):
+	if verb==Nursery.TEACH and not word:
+		ui.g.screen("Primeras palabras")
+		return
+	if Nursery.care(sim,sim.player(),id,verb,true,word):
 		ui.g.screen("")
 		ui.g.go_to_person()
+
+func word_panel(screen):
+	ui=screen
+	sim=ui.l
+	var child=sim.s.people[ui.child_id]
+	var known=Nursery.Speech.learned(child)
+	var first=Nursery.Speech.first(sim.player())
+	var panel=ui.card(ui.overlay,ui.PAPER,32,28)
+	ui.place(panel,0,0,.5,.5)
+	var layout=ui.container(panel,false,18)
+	var header=ui.container(layout,true,18)
+	ui.symbol(header,"Mensajes",31,ui.MINT)
+	var heading=ui.container(header,false,2)
+	heading.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	ui.text_in(heading,"Primeras palabras",33)
+	ui.text_in(heading,child.name+"   ·   "+Age.label(child),18,ui.MID)
+	ui.icon_button(header,"Cuidados",ui.show_child.bind(child.id),"Hogar")
+	ui.icon_button(header,"Cerrar",ui.g.screen.bind(""))
+	ui.separator(layout)
+	var status=ui.container(layout,true,16)
+	var msg="Elige la primera palabra que aprenderá "+child.name.get_slice(" ",0)+"."
+	if known:
+		msg="Primera palabra · «"+known.front()+"»"
+		if child.has("word_teacher"): msg+=" con "+sim.s.people[child.word_teacher].name
+	ui.text_in(status,msg,19,ui.INK).size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	ui.text_in(status,"%d de %d aprendidas"%[known.size(),Nursery.WORDS.size()],18,ui.MINT)
+	ui.fill_bar(ui.meter(status,137,9),100.*known.size()/Nursery.WORDS.size())
+	var deck=ui.container(layout,true,15)
+	for word in Nursery.WORDS:
+		var column=ui.container(deck,false,7)
+		var b=ui.button(column,word.capitalize(),choose.bind(child.id,Nursery.TEACH,word),"fff7e2",ui.DARK,162,23)
+		b.custom_minimum_size.y=200
+		b.icon=preload("word_lesson.gd").PICTURES[word]
+		b.icon_alignment=HORIZONTAL_ALIGNMENT_CENTER
+		b.vertical_icon_alignment=VERTICAL_ALIGNMENT_TOP
+		b.expand_icon=true
+		b.add_theme_constant_override("icon_max_width",136)
+		b.add_theme_constant_override("v_separation",8)
+		b.accessibility_name=("Repasar " if word in known else "Enseñar ")+word
+		var review=word in known
+		var label="Repasar" if review else "Enseñar"
+		var note=ui.text_in(column,label,16,ui.MINT if review else ui.MID)
+		note.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	ui.separator(layout)
+	var tip="Enseña una tarjeta y espera la respuesta. Repasar una palabra sirve para pasar tiempo juntos."
+	if first and first not in known and sim.player().id in child.parents:
+		tip="Tu primera palabra fue «"+first+"». Puedes enseñársela para que siga en la familia."
+	if child.has("family_word"): tip="Una palabra de familia · «"+child.family_word+"». Desde los seis años podrás contarle su historia."
+	ui.text_in(layout,tip,17,ui.MID)
 
 func build(screen,page):
 	ui=screen
@@ -76,7 +128,7 @@ func build(screen,page):
 		if child.has("first_reader"):
 			ui.hint(Nursery.BOOK+" · %d de 3 días"%mini(3,child.book_days))
 			ui.hint("Primera lectura con "+sim.s.people[child.first_reader].name)
-		ui.hint("Palabras · %d de %d     Prácticas · %d"%[mini(child.words,Nursery.WORDS.size()),Nursery.WORDS.size(),child.steps])
+		ui.hint("Palabras · %d de %d     Prácticas · %d"%[Nursery.Speech.learned(child).size(),Nursery.WORDS.size(),child.steps])
 		if not Nursery.Outing.learned(child): ui.hint("Practica los pasos para que pueda ir a darte un abrazo.")
 		elif child.has("first_hug"):
 			ui.hint("Primer abrazo con "+sim.s.people[child.first_hug].name+" · %d de 3 días"%mini(3,child.hug_days))
@@ -87,7 +139,7 @@ func build(screen,page):
 	elif p.tasks: ui.hint("Termina o cancela la acción en curso para atenderle.")
 	else:
 		for verb in Nursery.options(child):
-			if verb==Nursery.HUG and child.get("sleep_until",0)>sim.s.time: continue
+			if verb in [Nursery.TEACH,Nursery.HUG] and child.get("sleep_until",0)>sim.s.time: continue
 			ui.cmd(verb,choose.bind(child.id,verb))
 	ui.cmd("Árbol familiar",ui.family_tree.bind(child.id))
 	ui.go("Crianza")

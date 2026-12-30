@@ -113,6 +113,13 @@ func build(owner):
 	ui.text_in(right,Age.label(person),17,SUB)
 	var h=sim.s.homes[person.family]
 	ui.text_in(right,Atlas.WORLDS[h.world]+" · "+Atlas.SITES[h.world][h.lot],16,SUB)
+	var word=sim.Nursery.Speech.first(person)
+	if word:
+		var memory="Primera palabra · «"+word+"»"
+		if person.has("word_teacher"): memory+=" con "+sim.s.people[person.word_teacher].name
+		var caption=ui.text_in(right,memory,17,MINT,253)
+		caption.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		caption.max_lines_visible=2
 	ui.separator(right)
 	var detail=ui.text_in(right,person.diary.front() if person.diary else "Aún no hay recuerdos en el diario.",17,INK,253,false)
 	detail.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART

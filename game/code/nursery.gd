@@ -7,7 +7,8 @@ const Use=preload("domestic.gd")
 const Outing=preload("toddler_walk.gd")
 const DAY=1440
 const TERM=3*DAY
-const WORDS=["agua","luna","casa","flor","cuento"]
+const Speech=preload("first_words.gd")
+const WORDS=Speech.LIST
 const FEED="Dar el biberón"
 const SOOTHE="Acunar"
 const CHANGE="Cambiar el pañal"
@@ -188,14 +189,15 @@ static func active_walk(sim,family):
 		if p.tasks and p.tasks.front().has("outing"): return p.tasks.front().outing
 	return {}
 
-static func care(sim,p,id,verb,focus=true):
+static func care(sim,p,id,verb,focus=true,word=""):
 	if id<0 or id>=sim.s.people.size(): return false
 	var child=sim.s.people[id]
 	if not young(child) or not child.alive or not p.alive or p.family!=child.family or p.age<18 or p.world!=child.world or verb not in options(child): return false
 	if p.tasks or caregiver(sim,id) or child.has("homeward"):
 		if focus: sim.tell("Espera a que termine la acción en curso")
 		return false
-	if verb==HUG and child.get("sleep_until",0)>sim.s.time:
+	if word and (verb!=TEACH or word not in WORDS): return false
+	if verb in [TEACH,HUG] and child.get("sleep_until",0)>sim.s.time:
 		if focus: sim.tell("Espera a que se despierte")
 		return false
 	if verb==HUG and active_walk(sim,p.family):
@@ -223,6 +225,7 @@ static func care(sim,p,id,verb,focus=true):
 	var t=p.tasks.front()
 	Use.Walk.assign(t,points,target)
 	t.care_child=id
+	if verb==TEACH: t.word=word if word else Speech.next(child,sim.day())
 	t.facing=PI if Atlas.face(target)<0 else 0.
 	if outing:
 		t.outing=outing
@@ -283,8 +286,7 @@ static func finish(sim,p,t):
 					milestone="Fui a dar mi primer abrazo"
 				elif child.hug_days==3: milestone="Ya sé recorrer la casa"
 		TEACH:
-			child.words+=1
-			if child.words<=WORDS.size(): milestone="Aprendí a decir «"+WORDS[child.words-1]+"»"
+			milestone=Speech.record(sim,p,child,t)
 	for n in [4,5,6,7]: sim.soothe(child,n,32)
 	Family.bond(p,child,mini(100,p.links.get(child.id,0)+5))
 	sim.soothe(p,5,18)

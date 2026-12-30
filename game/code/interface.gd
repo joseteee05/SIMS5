@@ -353,6 +353,12 @@ func show_screen(id):
 		bg.material.shader=preload("mobile_blur.gdshader")
 		phone()
 		return
+	if id=="Primeras palabras":
+		bg.material=ShaderMaterial.new()
+		bg.material.shader=preload("mobile_blur.gdshader")
+		nursery_panel=preload("nursery_panel.gd").new()
+		nursery_panel.word_panel(self)
+		return
 	if id=="Reunión familiar":
 		bg.material=ShaderMaterial.new()
 		bg.material.shader=preload("mobile_blur.gdshader")

@@ -155,6 +155,7 @@ static func finish_story(sim,p,q):
 		sim.soothe(who,5,36)
 		sim.soothe(who,4,24)
 		sim.emotion(who,"Inspiración",3)
+	if preload("first_words.gd").story(sim,p,q): return
 	var subjects=["la primera casa del barrio","la nevada que cerró la escuela","el viejo taller de la plaza"]
 	var subject=subjects[p.get("stories",0)%subjects.size()]
 	p.stories=p.get("stories",0)+1

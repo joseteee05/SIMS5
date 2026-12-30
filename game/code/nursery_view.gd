@@ -5,6 +5,8 @@ const Studio=preload("studio.gd")
 const Age=preload("age.gd")
 const Bedtime=preload("bedtime.gd")
 const Hug=preload("hug_pose.gd")
+const WordLesson=preload("word_lesson.gd")
+var lesson
 var bedtime
 var toys
 var child_id
@@ -139,6 +141,9 @@ static func reveal(g,p):
 		if t.has("outing"):
 			Hug.focus(g,t)
 			return
+		if t.verb==Nursery.TEACH:
+			WordLesson.focus(g,p)
+			return
 		Bedtime.focus(g,p)
 
 static func hand_to(a,s,target,weight):
@@ -172,7 +177,15 @@ func animate(g,dt):
 	figure.pose(dt,verb,remaining>(3. if p.age else 0.) or verb==Nursery.SOOTHE)
 	var duration=task.outing.total if task.has("outing") else Nursery.SPANS.get(verb,1)
 	var progress=clampf(1.-(task.left-g.accum)/duration,0.,1.) if active else 0.
+	if lesson: lesson.hide()
 	if bedtime and bedtime.animate(self,g.people[parent.id] if active else null,verb,remaining,progress): return
+	if verb==Nursery.TEACH:
+		if not lesson:
+			lesson=WordLesson.new()
+			add_child(lesson)
+			lesson.setup()
+		lesson.act(self,g.people[parent.id],task,g.sim.day(),p,progress)
+		return
 	if task.has("outing") or p.has("homeward"):
 		Hug.animate(self,g,parent,task,p)
 		return
@@ -220,7 +233,6 @@ func animate(g,dt):
 			if verb==Nursery.STEP:
 				var sleeve=figure.arms[0 if s==1 else 1][1]
 				aim=a.to_local(sleeve.to_global(Vector3(0,-.076,0)))+Vector3(.022*s,.029,-.035)
-			if verb==Nursery.TEACH: aim.y+=.23+.065*swing
 		elif held:
 			aim=a.to_local(figure.to_global(Vector3(0.,-.06 if s==1 else .131,-.073)))
 			aim.x+=s*.062
