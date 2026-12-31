@@ -90,6 +90,25 @@ func marriage(l,sol):
 	assert(N.request(l,"Mar",false))
 	return partner.id
 
+# Keep real walking, interaction durations and the linked listening task
+# at family milestones even when the ordinary days in between are skipped.
+func finish_activity(l):
+	for i in 300:
+		l.tick()
+		if not l.player().tasks: return
+	assert(false,"La interacción familiar no terminó")
+
+func first_contact(l,child):
+	var parent=l.player()
+	assert(N.care(l,parent,child.id,N.Birth.HOLD))
+	finish_activity(l)
+	assert(child.first_arms==parent.id and child.care_count==1)
+
+func teach(l,child):
+	assert(N.care(l,l.player(),child.id,N.TEACH,false,"luna"))
+	finish_activity(l)
+	assert(child.word_teacher==l.s.active and N.Speech.first(child)=="luna")
+
 func midnight(l):
 	var time=(l.day()+1)*1440
 	var skip=time-l.s.time-1
@@ -123,6 +142,7 @@ func run():
 	l.s.time=due-1
 	l.tick()
 	var sol=l.s.people.back()
+	first_contact(l,sol)
 	var genes=traits(sol)
 	var inherited=[]
 	var stages=[]
@@ -137,6 +157,9 @@ func run():
 			assert(traits(sol)==genes)
 			check_face(sol)
 			stages.append(step)
+		if sol.age==1 and not sol.has("word_teacher"):
+			assert(l.s.active==clara)
+			teach(l,sol)
 		if sol.age>=6 and l.s.active!=sol.id: l.switch_to(sol.id)
 		if Legacy.owner(h)==clara and not h.has("heir"):
 			l.switch_to(clara)
@@ -159,6 +182,16 @@ func run():
 				var b=l.Family.inherited_value(l.s.people[partner],key)
 				assert(baby[key]>=minf(a,b) and baby[key]<=maxf(a,b))
 			assert(ines in l.Family.relatives(l,baby))
+			first_contact(l,baby)
+		if heir>=0:
+			var mar=l.s.people[heir]
+			if mar.age==1 and not mar.has("word_teacher"):
+				teach(l,mar)
+				assert(mar.word_origin==clara and mar.word_parent==sol.id)
+			if mar.age==6 and not mar.get("word_story",false):
+				assert(l.Family.tell_story(l,heir))
+				finish_activity(l)
+				assert(mar.word_story and mar.skills[8]==20)
 		if Legacy.owner(h)==sol.id and heir>=0 and not passed:
 			assert(Legacy.name_heir(l,heir))
 			passed=true
@@ -178,6 +211,13 @@ func run():
 	check_face(l.player())
 	check_face(l.s.people[sol.id])
 	assert(checked_faces==11)
+	var ancestor=l.s.people[sol.id]
+	var owner=l.player()
+	assert(ancestor.first_arms==clara and ancestor.word_teacher==clara)
+	assert(owner.first_arms==ancestor.id and owner.word_teacher==ancestor.id)
+	assert(owner.word_origin==clara and owner.family_word=="luna" and owner.word_story)
+	assert(N.Speech.first(owner)==N.Speech.first(ancestor) and owner.skills[8]>=20)
+	print("BIRTH_LEGACY_OK TWO_WELCOMES_OK FAMILY_WORD_OK STORY_INHERITED_OK")
 	print("FAMILY_FACES_OK 11 EIGHT_STAGES_OK RELOADED_OK")
 	for home in l.s.homes:
 		assert(home.members and Legacy.owner(home) in home.members)
