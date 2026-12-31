@@ -1,6 +1,7 @@
 extends Node3D
 const NurseryView=preload("nursery_view.gd")
 var nursery_views={}
+var waiting_cot
 var memorial
 const Ground=preload("grounding.gd")
 const City=preload("city.gd")
@@ -74,6 +75,8 @@ func _ready():
 	if "--audio-check" in OS.get_cmdline_user_args():
 		await audio_check()
 	elif "--qa" in OS.get_cmdline_user_args(): run_qa()
+	if "--birth" in OS.get_cmdline_user_args() and OS.get_environment("BRISA_CAPTURE")!="" and DisplayServer.get_name()!="headless":
+		await preload("birth_photos.gd").run(self)
 	if "--words" in OS.get_cmdline_user_args() and OS.get_environment("BRISA_CAPTURE")!="" and DisplayServer.get_name()!="headless":
 		await preload("word_photos.gd").run(self)
 	if "--hug" in OS.get_cmdline_user_args() and OS.get_environment("BRISA_CAPTURE")!="" and DisplayServer.get_name()!="headless":
@@ -203,6 +206,7 @@ func reload_world():
 		city.queue_free()
 	room=null
 	nursery_views.clear()
+	waiting_cot=null
 	companions.clear()
 	people.clear()
 	build_item=-1
@@ -228,7 +232,7 @@ func reload_world():
 	sync_taxi()
 	var tasks=sim.player().tasks
 	if tasks and tasks.front().has("cook_lot"): tasks.front().resume=true
-	if tasks and (tasks.front().has("furn") or tasks.front().has("care_child")): tasks.front().reveal=true
+	if tasks and (tasks.front().has("furn") or tasks.front().has("care_child") or tasks.front().has("birth_due")): tasks.front().reveal=true
 	go_to_person()
 	update_sky(true)
 	screen("")
@@ -368,7 +372,7 @@ func go_to_person():
 	pet_camera=-1
 	var person=sim.player()
 	if VisitView.focus(self,true): return
-	if NurseryView.ready(person):
+	if NurseryView.ready(person) or sim.Nursery.Birth.ready(person):
 		person.tasks[0].reveal=true
 		NurseryView.reveal(self,person)
 		return
@@ -439,11 +443,13 @@ func remodel():
 	if not sim.s.furniture.has(room_key()): sim.s.furniture[room_key()]=[]
 	room.build(sim.world(),city.open_lot,sim.s.furniture[room_key()])
 	nursery_views.clear()
+	waiting_cot=null
 	for id in sim.s.get("little_ones",[]): update_child(id)
 	room.camera_changed(cam.position)
 func outside():
 	tea=null
 	nursery_views.clear()
+	waiting_cot=null
 	pet_camera=-1
 	room.queue_free()
 	room=null
@@ -830,7 +836,7 @@ func advance_frame(dt):
 		var task=p.tasks.front() if p.tasks else {}
 		var event=sim.Visits.current(sim,p) if task.has("visit_home") else {}
 		var at_home=room and (p.family==sim.player().family or (event and event.lot==city.open_lot))
-		if at_home and task.get("walk_lot",-1)==city.open_lot and NurseryView.ready(p):
+		if at_home and task.get("walk_lot",-1)==city.open_lot and (NurseryView.ready(p) or sim.Nursery.Birth.ready(p)):
 			node.position=task.walk[-1]
 			node.rotation.y=task.facing
 			target=node.position
@@ -901,6 +907,7 @@ func advance_frame(dt):
 			else: node.contact_shade.hide()
 	if room:
 		room.activity(beds,studying)
+		NurseryView.update_waiting(self,minf(time,dt*2.))
 		for model in nursery_views.values(): model.animate(self,minf(time,dt*2.))
 	VisitView.update(self)
 	display_memorial(minf(time,dt*2))

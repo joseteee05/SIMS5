@@ -6,6 +6,18 @@ static var materials={}
 
 static func surface(shape,u,v):
 	var side=2.*u-1.
+	if shape=="wrap":
+		# Rounded foot end, gathered fabric at the hem and a diagonal turn
+		# of the top edge across the chest. Longitudinal axis is the spine.
+		var a=TAU*u
+		var lip=.025+.03*sin(a+.84)+.01*cos(2.*a)
+		var y=lerpf(lip,-.334,v)
+		var end=sqrt(maxf(0.,1.-pow(maxf(0.,(v-.708)/.292),2.)))
+		var fold=.003*sin(7.*a+v*5.)+.002*sin(16.*a-v*6.)
+		var seam=.009*exp(-pow((v-.061)/.034,2.))
+		var gathers=.0045*cos(31.*v+3.*sin(a+.3))+.003*sin(61.*v+4.*sin(2.*a))
+		var r=(.104-.009*v+fold+seam+gathers)*end
+		return Vector3(sin(a)*r,y,.031*v+cos(a)*r*.937)
 	if shape=="junior":
 		var angle=(v-.5)*PI
 		var folds=.006*cos(u*18.+v*6.)+.004*sin(u*37.-v*4.)

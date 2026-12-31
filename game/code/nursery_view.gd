@@ -1,5 +1,8 @@
 extends Node3D
 const Nursery=preload("nursery.gd")
+const Birth=Nursery.Birth
+const Welcome=preload("birth_pose.gd")
+var blanket
 const Infant=preload("infant.gd")
 const Studio=preload("studio.gd")
 const Age=preload("age.gd")
@@ -22,7 +25,9 @@ var time=0.
 func setup(p):
 	child_id=p.id
 	position=p.nursery_at
-	if p.age==0: cradle()
+	if p.age==0:
+		cradle()
+		if Age.stage(p)==Age.NEWBORN: Welcome.plaque(self,p.name)
 	else: play_mat()
 	figure=Infant.new()
 	add_child(figure)
@@ -133,11 +138,56 @@ static func ready(p):
 	var t=p.tasks.front()
 	return t.has("care_child") and not t.path and t.approach==0
 
+static func focus_birth(g,p,spot,with_parent):
+	var lot=Nursery.lot(g.sim,p)
+	if lot<0: return
+	if not g.room or g.city.open_lot!=lot: g.inside(lot)
+	else: g.screen("")
+	g.pet_camera=-1
+	g.follow=false
+	g.focus=g.room.to_global(spot+Vector3(0,1.15 if with_parent else .78,-.31 if with_parent else 0.))
+	g.yaw=g.room.rotation.y+(.83 if with_parent else .24)
+	g.pitch=.18 if with_parent else .48
+	g.distance=2.31 if with_parent else 1.92
+	g.view()
+
+static func update_waiting(g,dt):
+	var h=g.sim.household()
+	var plan=g.sim.s.get("expected",{}).get(h.id,{})
+	if not plan or g.city.open_lot!=h.lot or g.sim.world()!=h.world:
+		if g.waiting_cot:
+			g.waiting_cot.hide()
+			g.waiting_cot.queue_free()
+			g.waiting_cot=null
+		return
+	if not g.waiting_cot:
+		var cot=g.NurseryView.new()
+		g.room.add_child(cot)
+		cot.position=plan.spot
+		cot.cradle()
+		cot.mattress.set_shader_parameter("contact",0.)
+		Welcome.plaque(cot,plan.name)
+		g.waiting_cot=cot
+	var waiting=g.waiting_cot
+	waiting.time+=dt
+	waiting.mobile.rotation.y=sin(.55*waiting.time)*.87
+	var p=g.sim.s.people[plan.parents.front()]
+	var at_cot=Birth.ready(p) and p.id in g.people
+	waiting.hinge.rotation.y=0.
+	if at_cot: Welcome.breathe(waiting,g.people[p.id],plan.due-g.sim.s.time-g.accum)
+
 static func reveal(g,p):
+	if Birth.ready(p) and p.tasks.front().get("reveal",false):
+		p.tasks.front().reveal=false
+		focus_birth(g,p,g.sim.s.expected[p.family].spot,true)
+		return
 	if ready(p) and p.tasks.front().get("reveal",false):
 		var t=p.tasks.front()
 		t.reveal=false
 		focus_child(g,t.care_child,false)
+		if t.verb==Birth.HOLD:
+			Welcome.focus(g,g.sim.s.people[t.care_child])
+			return
 		if t.has("outing"):
 			Hug.focus(g,t)
 			return
@@ -192,6 +242,14 @@ func animate(g,dt):
 	if bottle:
 		bottle.hide()
 		mattress.set_shader_parameter("contact",1.)
+	if verb==Birth.HOLD:
+		Welcome.hold(self,g.people[parent.id],task,progress)
+		return
+	if not active and not p.age and p.get("tucked_until",0)>g.sim.s.time:
+		Welcome.tuck(self)
+	elif blanket:
+		blanket.hide()
+		for leg in figure.legs: leg[0].show()
 	if not active:
 		lift=0.
 		if not p.age: figure.transform=home_pose.scaled_local(Vector3.ONE*figure.tall)

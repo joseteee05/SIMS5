@@ -7,6 +7,7 @@ const Use=preload("domestic.gd")
 const Outing=preload("toddler_walk.gd")
 const DAY=1440
 const TERM=3*DAY
+const Birth=preload("birth.gd")
 const Speech=preload("first_words.gd")
 const WORDS=Speech.LIST
 const FEED="Dar el biberón"
@@ -21,7 +22,7 @@ const REST="Preparar la siesta"
 const READ="Leer antes de dormir"
 const HUG="Ven a darme un abrazo"
 const BOOK="La luna y el faro"
-const SPANS={FEED:16,SOOTHE:19,CHANGE:10,PLAY:13,TEACH:17,STEP:14,SNACK:18,CLEAN:11,REST:22,READ:24}
+const SPANS={FEED:16,SOOTHE:19,CHANGE:10,PLAY:13,TEACH:17,STEP:14,SNACK:18,CLEAN:11,REST:22,READ:24,Birth.HOLD:Birth.DURATION}
 const SPOTS=[Vector3(-.6,.18,.1),Vector3(1.9,.18,-1.7),Vector3(-1.,.18,-2.5),Vector3(3.2,.18,-1.8)]
 
 static func young(p):
@@ -33,7 +34,7 @@ static func options(p):
 		if Outing.learned(p): actions.insert(1,HUG)
 		return actions
 	if Age.stage(p)==Age.BABY: return [FEED,SOOTHE,CHANGE,PLAY]
-	return [FEED,SOOTHE,CHANGE]
+	return [FEED,SOOTHE,CHANGE,Birth.HOLD] if Birth.eligible(p) else [FEED,SOOTHE,CHANGE]
 
 static func areas(sim,family):
 	var result=[]
@@ -172,6 +173,7 @@ static func arrive(sim,plan):
 		if not who.alive: continue
 		sim.emotion(who,"Felicidad",18)
 		sim.memory(who,("Hemos adoptado a " if plan.adopted else "Ha nacido ")+child.name)
+	if not plan.adopted: Birth.arrive(sim,plan,child)
 	if sim.player().family==h.id: sim.tell(child.name+" ha llegado · Hogar → Crianza")
 	sim.nursery_changed.emit(id)
 
@@ -252,6 +254,7 @@ static func read_book(sim,adult,child):
 static func finish(sim,p,t):
 	var child=sim.s.people[t.care_child]
 	if not young(child) or t.verb not in options(child) or child.world!=p.world: return
+	child.erase("tucked_until")
 	var first=child.care_count==0
 	child.care_count+=1
 	var milestone=""
@@ -290,7 +293,9 @@ static func finish(sim,p,t):
 	for n in [4,5,6,7]: sim.soothe(child,n,32)
 	Family.bond(p,child,mini(100,p.links.get(child.id,0)+5))
 	sim.soothe(p,5,18)
-	if first or milestone:
+	if t.verb==Birth.HOLD:
+		Birth.welcome(sim,p,child)
+	elif first or milestone:
 		sim.memory(child,(milestone if milestone else "Mi primer cuidado")+" con "+p.name)
 		sim.memory(p,child.name+" · "+(milestone if milestone else t.verb))
 
@@ -363,7 +368,7 @@ static func tick(sim):
 		p.days_old=p.minutes_old/DAY
 		if p.days_old!=3 and p.days_old%28!=0: continue
 		var who=caregiver(sim,id)
-		if who and (p.days_old==28 or p.days_old==168): who.tasks.pop_front()
+		if who and (p.days_old in [28,168] or (p.days_old==3 and who.tasks.front().verb==Birth.HOLD)): who.tasks.pop_front()
 		p.age=p.days_old/28
 		var event="Ya sonrío al jugar al cucú" if p.age==0 else "Cumpleaños · %d %s"%[p.age,"año" if p.age==1 else "años"]
 		sim.memory(p,event)
@@ -385,6 +390,7 @@ static func tick(sim):
 		sim.nursery_changed.emit(id)
 	for order in state.get("expected",{}).values():
 		var remaining=order.due-state.time
+		if remaining>0 and remaining<=Birth.WINDOW: Birth.tick(sim,order,remaining)
 		if remaining in [DAY,2*DAY]:
 			var adult=state.people[order.parents[0]]
 			adult.trimester=4-remaining/DAY

@@ -113,6 +113,10 @@ func build(owner):
 	ui.text_in(right,Age.label(person),17,SUB)
 	var h=sim.s.homes[person.family]
 	ui.text_in(right,Atlas.WORLDS[h.world]+" · "+Atlas.SITES[h.world][h.lot],16,SUB)
+	if person.has("first_arms"):
+		var welcome=ui.text_in(right,"Me recibió en brazos · "+sim.s.people[person.first_arms].name,16,MINT,253)
+		welcome.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		welcome.max_lines_visible=2
 	var word=sim.Nursery.Speech.first(person)
 	if word:
 		var memory="Primera palabra · «"+word+"»"
@@ -123,7 +127,7 @@ func build(owner):
 	ui.separator(right)
 	var detail=ui.text_in(right,person.diary.front() if person.diary else "Aún no hay recuerdos en el diario.",17,INK,253,false)
 	detail.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-	detail.max_lines_visible=5
+	detail.max_lines_visible=3 if person.has("first_arms") else 5
 	detail.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	if Family.can_tell(sim,sim.player(),person):
 		ui.icon_button(right,"Contar una historia",ui.story.bind(id),"Diario",true)

@@ -18,6 +18,7 @@ var gait=0
 var stride_cycle=preload("stride.gd").new()
 const Posture=preload("posture.gd")
 var figure
+var hand_pose={}
 var seated=0.
 var pace=0.
 var contact={}
@@ -172,7 +173,16 @@ func settling(seat,approach,dt,leaving=false,resume=false):
 
 	return next
 
+# Restore the underlying pose before applying a temporary grasp. This also
+# releases individual fingers when a care action is interrupted mid-frame.
+func remember_joint(bone):
+	var index=rig.find_bone(bone)
+	if index>=0 and not hand_pose.has(index): hand_pose[index]=rig.get_bone_pose_rotation(index)
+
 func animate(dt,walking,activity,seat={},remaining=0,progress=-1.,metres=-1.):
+	if hand_pose:
+		for index in hand_pose: rig.set_bone_pose_rotation(index,hand_pose[index])
+		hand_pose.clear()
 	figure.position=Vector3.ZERO
 	figure.rotation=Vector3.ZERO
 	if seat.is_empty():

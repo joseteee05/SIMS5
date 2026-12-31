@@ -40,6 +40,10 @@ XDG_DATA_HOME="$logs/bedtime" BRISA_TEST_PROFILE=isolated check bedtime "BOOK_UI
 grep -Fq "BLANKET_CLEARANCE_OK 5" "$logs/bedtime.log"
 grep -Fq "BOOK_GENERATIONS_OK CARISMA_OK WAKE_OK" "$logs/bedtime.log"
 grep -Fq "BEDTIME_AUTONOMY_OK SNACK_PRIORITY_OK" "$logs/bedtime.log"
+XDG_DATA_HOME="$logs/birth" BRISA_TEST_PROFILE=isolated check birth "BIRTH_UI_OK WAIT_RELOAD_OK HOLD_PAUSE_OK HOLD_RELOAD_OK CANCEL_OK" --script ../tests/birth.gd
+grep -Fq "BIRTH_PLAN_OK MANUAL_QUEUE_OK TRAVEL_OK" "$logs/birth.log"
+grep -Fq "BIRTH_LATE_OK ADOPTION_OK HOLD_ONCE_OK THREE_DAYS_OK" "$logs/birth.log"
+grep -Fq "BIRTH_SUPPORT_OK" "$logs/birth.log"
 XDG_DATA_HOME="$logs/words" BRISA_TEST_PROFILE=isolated check words "WORD_UI_OK CARD_CANCEL_OK CARD_RELOAD_OK SPEAKERS_OK" --script ../tests/words.gd
 grep -Fq "WORD_TRADITION_OK THREE_GENERATIONS_OK STORY_ONCE_OK" "$logs/words.log"
 grep -Fq "WORD_LEGACY_OK 5" "$logs/words.log"

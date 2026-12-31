@@ -2,6 +2,7 @@ extends RefCounted
 
 const Nursery=preload("nursery.gd")
 const Age=preload("age.gd")
+const Birth=Nursery.Birth
 const View=preload("nursery_view.gd")
 var ui
 var sim
@@ -11,6 +12,13 @@ func request(adopt):
 	if Nursery.request(sim,field.text,adopt):
 		if adopt: ui.show_child(sim.s.people.back().id)
 		else: ui.g.screen("Crianza")
+
+func plan_return():
+	if not Birth.toggle(sim): return
+	if Birth.waiting(sim.player()):
+		ui.g.screen("")
+		ui.g.go_to_person()
+	else: ui.g.screen("Crianza")
 
 func choose(id,verb,word=""):
 	if verb==Nursery.TEACH and not word:
@@ -98,6 +106,16 @@ func build(screen,page):
 			ui.hint(order.name+" · Embarazo de "+sim.s.people[order.parents[0]].name)
 			ui.fill_bar(ui.meter(ui.pane,348),100.*(1.-float(left)/Nursery.TERM))
 			ui.hint("Trimestre %d de 3   ·   Faltan %d h y %d min"%[1+(Nursery.TERM-left)/1440,left/60,left%60])
+			if p.id==order.parents.front():
+				if Birth.waiting(p):
+					ui.hint("La vuelta está en marcha. Puedes cancelarla desde Acciones.")
+					ui.cmd("Seguir personaje",ui.follow_relative)
+				else:
+					ui.hint("En las dos últimas horas, vuelve a casa cuando termines tus tareas para recibir al bebé en brazos.")
+					ui.cmd(Birth.CANCEL if order.get("return_home",false) else Birth.PLAN,plan_return)
+					if order.get("return_home",false):
+						ui.hint("Vuelta prevista · Al quedar libre en tu ciudad.")
+				if p.world==h.world: ui.cmd("Ver la cuna",View.focus_birth.bind(ui.g,p,order.spot,false))
 		elif p.age>=18 and h.world==p.world:
 			ui.go("Ampliar familia")
 		else: ui.hint("Elige a un adulto que esté en su ciudad de residencia para ampliar la familia.")
@@ -132,6 +150,10 @@ func build(screen,page):
 		if not Nursery.Outing.learned(child): ui.hint("Practica los pasos para que pueda ir a darte un abrazo.")
 		elif child.has("first_hug"):
 			ui.hint("Primer abrazo con "+sim.s.people[child.first_hug].name+" · %d de 3 días"%mini(3,child.hug_days))
+	if child.has("first_arms"):
+		ui.hint("Me recibió en brazos · "+sim.s.people[child.first_arms].name)
+	elif Birth.eligible(child):
+		ui.hint("Puedes darle la bienvenida en brazos durante sus tres primeros días.")
 	var carer=Nursery.caregiver(sim,child.id)
 	if child.has("homeward"): ui.hint("Volviendo a la alfombra")
 	elif carer: ui.hint(carer.name+" · "+carer.tasks.front().verb)
