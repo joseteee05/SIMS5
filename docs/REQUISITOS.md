@@ -14,6 +14,8 @@ El [primer abrazo](PRUEBAS.md#el-primer-abrazo) permite comprobar el movimiento 
 
 La [prueba de las primeras palabras](PRUEBAS.md#primeras-palabras) comprueba una actividad de crianza del apartado 7 y su efecto posterior en tres generaciones del apartado 11. Las cinco ilustraciones corresponden a una misma actividad y se usan también en la interfaz. La puntuación y el catálogo se mantienen sin cambios.
 
+La [prueba de la llegada de Sol](PRUEBAS.md#la-llegada-de-sol) cubre el regreso a casa, la espera, la primera bienvenida y el descanso del recién nacido. La adopción comparte la misma bienvenida. El apartado 7 sigue en 50 puntos. La manta y la placa con el nombre son parte de la escena y quedan fuera del catálogo.
+
 Cada apartado pesa lo mismo. La puntuación refleja una valoración del alcance funcional. Las horas restantes y el nivel de realismo visual pueden evolucionar a otro ritmo. La tabla de inventario recoge por separado las cantidades observables en el juego. Desde la raíz del proyecto, `python3 tools/comprobar_avance.py` verifica la numeración, las puntuaciones permitidas, el reparto de apartados y la suma.
 
 | Puntos | Criterio de revisión | Apartados |
@@ -35,7 +37,7 @@ Cada apartado pesa lo mismo. La puntuación refleja una valoración del alcance 
 | 4 | 25 | Mundo abierto | Rutas peatonales, simulación común y recorridos interiores por clic con obstáculos fijos | Transporte, acceso continuo y esquiva entre peatones |
 | 5 | 10 | Seis mundos | 6 escenas generadas con 30 agrupaciones y 120 solares | Trazado, servicios y equipamientos distintivos de cada barrio |
 | 6 | 25 | Personajes | Cinco rasgos faciales, cuatro expresiones, altura, complexión, pecas, ocho iris, diez peinados, tres marchas, armario por ocasión y mezcla de rasgos de los progenitores en los nacimientos | Modelado corporal por zonas, preferencias, voces y combinación por prenda |
-| 7 | 50 | Etapas | Embarazo por trimestres, nacimiento, adopción, cuna, primeros pasos y palabras, paseos y abrazos, lectura compartida, siesta, crecimiento, cumpleaños, jubilación, envejecimiento opcional, muerte por vejez, funeral y sucesión | Representar el parto, ampliar las necesidades, actividades, animaciones y responsabilidades de cada edad y validar el ciclo completo en juego continuo |
+| 7 | 50 | Etapas | Embarazo por trimestres, regreso a casa, nacimiento, adopción, primera bienvenida en brazos, cuna, primeros pasos y palabras, paseos y abrazos, lectura compartida, siesta, crecimiento, cumpleaños, jubilación, envejecimiento opcional, muerte por vejez, funeral y sucesión | Ampliar la escena de parto, las necesidades, actividades, animaciones y responsabilidades de cada edad y validar el ciclo completo en juego continuo |
 | 8 | 25 | Inteligencia artificial | Autonomía, necesidades, horarios y cola | Planificación a largo plazo, decisiones por personalidad y consecuencias |
 | 9 | 50 | Necesidades | 8 indicadores y acciones de recuperación probadas | Probar las respuestas por edad, situación y dificultad en sesiones largas |
 | 10 | 10 | Personalidad y recuerdos | Rasgos, estados de ánimo y diario | Aspiraciones, temores, memoria de eventos y efectos sobre las decisiones |

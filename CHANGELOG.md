@@ -1,5 +1,10 @@
 # Registro de cambios
 
+## La llegada de Sol · Desarrollo interno
+
+- Se puede planificar la vuelta a casa para las dos últimas horas del embarazo, consultar la cuna con el nombre del bebé y cancelar el regreso.
+- Al nacer, el primer contacto cambia según el adulto esté junto a la cuna o aún de camino. La primera bienvenida también se puede iniciar tras la adopción. El árbol conserva a la persona que la completó.
+
 ## Primeras palabras en Greenvale
 
 - Las familias pueden elegir qué palabra enseñar con cinco tarjetas ilustradas. El adulto se agacha, sostiene la tarjeta y espera la respuesta. El pequeño mueve la boca y alza la mano. La secuencia es visual y carece de voces.

@@ -12,6 +12,8 @@ Para [celebrar el cumpleaños de Lara](docs/CONTROLES.md#visitas-y-cumpleaños),
 
 Para [ampliar la familia](docs/CONTROLES.md#ampliar-la-familia-y-cuidar-a-un-bebé), controla a Clara García y elige **Hogar → Crianza → Ampliar familia**. Puedes iniciar un embarazo con Leo o adoptar. El bebé aparece en el árbol familiar y tiene su propia zona de cuidados en la vivienda. [Ver el embarazo, la cuna y los primeros pasos](docs/CAPTURAS.md#crianza-en-greenvale).
 
+En el código posterior a la prueba `f278531`, puedes [planificar la vuelta a casa](docs/CONTROLES.md#la-llegada-de-sol) para recibir al bebé en brazos. [Ver la cuna y la primera bienvenida de Sol](docs/CAPTURAS.md#la-llegada-de-sol).
+
 Para elegir la primera palabra de un pequeño de uno a cinco años, entra en **Hogar → Crianza → Enseñar palabras**. Clara muestra la tarjeta y Sol intenta repetir la palabra. El árbol familiar recuerda quién se la enseñó. [Cómo pasar la palabra de una generación a otra](docs/CONTROLES.md#primeras-palabras) · [Cinco capturas de la lección](docs/CAPTURAS.md#primeras-palabras).
 
 Tras practicar los primeros pasos, los pequeños pueden cruzar la habitación para dar un abrazo a un adulto del hogar. En **Hogar → Crianza**, elige al pequeño y pulsa **Ven a darme un abrazo**. [Cómo jugar](docs/CONTROLES.md#el-primer-abrazo) · [Ver a Sol y Clara en Casa Abril](docs/CAPTURAS.md#el-primer-abrazo).

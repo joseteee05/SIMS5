@@ -37,12 +37,22 @@ Tras la merienda, consulta **Diario** y abre la ficha de otro asistente desde **
 
 | Edad | Actividades |
 | --- | --- |
-| Primeros tres días | Dar el biberón, acunar o cambiar el pañal |
+| Primeros tres días | Recibir en brazos una vez, dar el biberón, acunar o cambiar el pañal |
 | Desde el tercer día hasta el primer cumpleaños | También se puede jugar al cucú. La primera carcajada queda en los diarios. |
 | De uno a cinco años | Practicar los pasos, ir a dar un abrazo, enseñar palabras, dar la merienda, ayudar a asearse, preparar la siesta o leer antes de dormir |
 | Desde los seis años | Se puede controlar directamente al personaje desde **Hogar** y explorar la ciudad. |
 
 Un año de vida dura 28 días de juego. Desactivar el envejecimiento detiene el crecimiento. El embarazo y las necesidades siguen su curso. Con la autonomía activa, un adulto disponible puede ocuparse de una necesidad baja. Busca comida cuando la alimentación del menor baja al 50 % para tener tiempo de volver a casa. Al 33 % o menos, si todos están ocupados, puede despertarse quien se hubiera acostado por su cuenta. Las órdenes del jugador se mantienen. Para colocar una cuna hace falta dejar sitio para el mueble y para llegar a él desde la entrada.
+
+## La llegada de Sol
+
+Para ver la escena de inmediato, [coloca la partida de ejemplo en una ranura libre](../Instalador/Nacimiento/LEEME.txt), carga **Sol · La llegada a Casa Abril** y pulsa **1**. La escena requiere el código posterior al instalador de las primeras palabras (`f278531`). Para jugar desde el inicio, sigue estos pasos.
+
+1. En **Greenvale**, controla a Clara García e inicia un embarazo desde **Hogar → Crianza → Ampliar familia**. Elige un nombre y pulsa **Ver la cuna** en **Crianza**. La placa muestra el nombre de pila.
+2. Como Clara, selecciona **Planificar la vuelta a casa**. Durante las dos últimas horas del embarazo, al quedar libre en su ciudad de residencia, Clara emprende el camino. Puede terminar la actividad que tenga en curso. El aviso de dos horas y la fecha prevista se mantienen aunque cambies de personaje.
+3. Puedes anular el plan antes de salir desde **Crianza**. Una vez en camino, utiliza **Acciones**. Cancelar el regreso deja la fecha de nacimiento intacta.
+4. Si Clara está en la habitación a tiempo, la verás respirar junto a la cuna y recibir a Sol en brazos. Si aún está de camino, Sol estará en la cuna cuando llegue. Durante un viaje fuera de la ciudad, el plan espera a que vuelva. Si llega la hora del nacimiento durante el viaje, la familia puede iniciar la bienvenida manualmente.
+5. Durante los tres primeros días de vida, cualquier adulto del hogar puede completar **Recibir en brazos** si sigue pendiente. La acción también está disponible tras una adopción. El árbol familiar conserva el nombre de la persona que dio la bienvenida. Al acabar, el bebé descansa una hora de juego y se puede seguir atendiendo.
 
 ## Primeras palabras
 

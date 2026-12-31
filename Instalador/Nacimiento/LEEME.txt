@@ -1,0 +1,11 @@
+Greenvale · La llegada de Sol
+
+Partida opcional para la prueba de Windows que incluye la bienvenida en brazos. Las versiones anteriores, incluida f278531, carecen de esta escena.
+
+1. Abre el juego una vez y ciérralo. Haz una copia de seguridad de tus partidas, incluido el autoguardado.
+2. Pulsa Windows + R e introduce %APPDATA%\BrisaStudio\SIMS5. Si falta la carpeta partidas, créala.
+3. Copia 4.save dentro de partidas solo si la ranura 4 está libre. Si hay un archivo 4.save, 4.save.bak o 4.save.tmp, cambia el nombre de la copia descargada por el de otra ranura libre del 1 al 5. Conserva la extensión .save. La ranura 0 se reserva para el autoguardado.
+4. En Cargar partida, elige Sol · La llegada a Casa Abril. La partida empieza en pausa. Pulsa 1 para seguir a Clara junto a la cuna. Faltan 12 minutos de juego para que nazca Sol, unos 8 segundos a velocidad normal.
+5. Deja que termine la bienvenida. Abre el árbol familiar y selecciona a Sol para ver quién la ha recibido. Puedes cargar de nuevo el ejemplo si quieres repetir la escena.
+
+La autonomía del hogar está desactivada para que puedas elegir los siguientes cuidados. Puedes volver a activarla en Ajustes. Se trata de una partida generada desde cero sin datos de jugadores.

@@ -108,6 +108,14 @@ Remove-Item Env:BRISA_CAPTURE
 
 Para reproducir las cinco tomas del [cumpleaños de Lara](CAPTURAS.md#el-cumpleaños-de-lara), usa el comando de la sección anterior con `--visits` en lugar de `--generations`. Utiliza un perfil de prueba aislado, ya que el cambio de día escribe el autoguardado. La prueba adelanta el reloj hasta el cumpleaños y después hasta la tarde. Desde la invitación, el desplazamiento y la merienda transcurren al ritmo de la simulación. El resultado correcto termina con `VISITS_OK`.
 
+## La llegada de Sol
+
+`birth.gd` guarda la decisión de volver a casa en el embarazo y utiliza la ruta exterior del hogar y la navegación interior hasta la cuna. En las dos últimas horas se comprueba si el personaje ya está libre y en su ciudad. Al reservar el trayecto se consume la solicitud para que una cancelación sea definitiva. La fecha de nacimiento permanece en el plan y en la tarea de espera. A su vencimiento, la tarea se transforma en un cuidado de 24 minutos y conserva la ruta restante.
+
+`birth_pose.gd` compone la respiración, la posición de las manos y el balanceo a partir del reloj. La cuna vacía tiene su propio nodo y no participa en el recuento de habitantes. Al nacer se crea la figura infantil, se retira la cuna de espera y se usa la nueva cuna en la misma ubicación. La manta de `textiles.gd` tiene un dobladillo diagonal y cubre las piernas durante la bienvenida. Se guarda la hora a la que debe retirarse. El diario, la afinidad y el campo `first_arms` se actualizan al completar el cuidado.
+
+Para repetir las tomas de [la llegada](CAPTURAS.md#la-llegada-de-sol), usa el [comando de Greenvale](#tres-generaciones-en-greenvale) con `--birth` en lugar de `--generations` y un perfil aislado. El guion adelanta el calendario hasta el cambio de cada trimestre y hasta dos horas y un minuto antes del nacimiento. Activa el plan de regreso mediante la interfaz, acelera la espera y vuelve a velocidad normal para el primer contacto. Al terminar se registra `BIRTH_PHOTOS_OK`.
+
 ## Primeras palabras
 
 `first_words.gd` lee la lista ordenada `vocabulary`. Si solo existe el contador antiguo `words`, recupera hasta cinco elementos por el orden de las antiguas lecciones. El campo `word_teacher` solo se crea cuando se conoce al adulto. La tarea reserva una tarjeta antes de iniciar la marcha. Solo al terminar se actualizan el vocabulario y el recuerdo. La enseñanza automática elige la siguiente palabra desconocida y, al completar las cinco, rota el repaso por día.

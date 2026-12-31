@@ -1,5 +1,24 @@
 # Comprobaciones de la compilación interna
 
+## La llegada de Sol
+
+En [f5820ea](https://github.com/joseteee05/SIMS5/tree/f5820eae6e541d16f65efe7f9618906ac7ce010a) se comprobó la primera bienvenida de un recién nacido en Greenvale. Las [seis capturas del juego instalado](CAPTURAS.md#la-llegada-de-sol) muestran la espera y el primer contacto. El parto transcurre fuera de plano.
+
+| Prueba | Resultado |
+| --- | --- |
+| [Regreso y viaje](../tests/birth.gd) | La vuelta respetó la acción manual y la cancelación. Durante un viaje, el bebé nació en la ciudad de destino y regresó con la familia. En otra partida, Clara acabó el trayecto iniciado antes del nacimiento y recogió a Sol en la cuna. |
+| [Bienvenida y adopción](../tests/birth.gd) | Se recuperaron la espera y el abrazo después de guardar y cargar. La pausa conservó la postura. Otro adulto no pudo alimentar al bebé a la vez. La bienvenida se completó una sola vez. Un niño adoptado conservó el recuerdo al cumplir seis años. La opción caducó al terminar el tercer día de otro recién nacido. |
+| [Movimiento](../tests/birth.gd) | A los siete minutos de la bienvenida, las distancias desde la base del dedo corazón a la cabeza y la cadera fueron de 11,5 y 11,4 cm. Se comprobó la orientación de los dedos y el espacio bajo el móvil de la cuna. Los dedos aún se ven rígidos en el primer plano. La medición es puntual. |
+| [Seis días seguidos](../tests/first_week.gd) | Con autonomía, se simularon minuto a minuto los 4.320 minutos del embarazo y otros 4.320 tras el nacimiento. Se guardó y se recuperó la partida durante el segundo trimestre. Clara esperó 118 minutos junto a la cuna. Sol recibió 31 cuidados y pasó a la etapa de bebé. La población pasó de 300 a 301. |
+
+En Linux se amplió la [prueba de cuatro generaciones](https://github.com/joseteee05/SIMS5/blob/57cfb9a44eba64f76606e9758553502f72c056bb/tests/lifespan.gd) sin cambiar el código del juego. Clara recibió a Sol y le enseñó «luna». Sol recibió a Mar y le enseñó la misma palabra. A los seis años, Mar escuchó la historia y ganó 20 puntos de experiencia en Carisma. Sol murió a los 88 años. Tras tres sucesiones y una recarga, Mar conservaba Casa Abril, las dos bienvenidas en el árbol y la historia de la palabra. Se comprobaron los rostros once veces. La prueba conservó la duración de las interacciones familiares y adelantó los intervalos entre ellas. Sigue pendiente una vida completa sin saltos.
+
+[La partida de ejemplo](../Instalador/Nacimiento/LEEME.txt) se creó con [birth_sample.gd](../tools/birth_sample.gd) en un perfil temporal vacío. La preparación adelanta el embarazo y simula el regreso. En un segundo perfil vacío se cargó una copia de `4.save` a doce minutos del nacimiento. Se comprobó que la cámara enfocaba la cuna y después el primer contacto, que Sol se dormía y que el archivo de la ranura seguía en el punto de partida. En Linux se obtuvo `BIRTH_SAMPLE_OK SLOT_4_OK WELCOME_OK` en ambos perfiles.
+
+El instalador interno de Godot 4.7.2 y NSIS usado para las capturas tiene SHA-256 `8526a5759539dafc42c42e952abcd3c4b813d1a84e4a5e3b624c963e75f33b16`. Bajo Wine se compararon el ejecutable y los datos instalados con los originales. Se registraron `BIRTH_PHOTOS_OK`, seis marcas `CITY_OK`, `FIRST_DAY_WIN_OK` y `QA_OK`. Se comprobó la retirada de ambos archivos al desinstalar. Se utilizó OpenGL por software a 1280 × 720 y la pantalla virtual dio un aviso sobre el nivel de blanco SDR. Falta probar el movimiento y el rendimiento en Windows con Direct3D 12 y GPU física.
+
+La [verificación de f5820ea](https://github.com/joseteee05/SIMS5/actions/runs/52970649539) pasó en Linux y en Windows Server 2025 x64. El [registro de Windows](https://github.com/joseteee05/SIMS5/actions/runs/52970649539/job/164005511907) confirma las mismas medidas de las manos, los 118 minutos de espera y los 31 cuidados. Se comprobaron la instalación silenciosa, la apertura sin ventana de los seis mundos y la desinstalación con conservación de los datos de prueba.
+
 ## Primeras palabras
 
 La revisión [f278531](https://github.com/joseteee05/SIMS5/tree/f278531d2ef502e1868bfb0abfc10db3c646a772) incluye la [prueba de aprendizaje](../tests/words.gd). Se adelantan las edades para comprobar las consecuencias familiares. La prueba no mide la duración de una vida completa.

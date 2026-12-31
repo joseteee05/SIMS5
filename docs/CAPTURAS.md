@@ -2,6 +2,20 @@
 
 Imágenes reales de desarrollo tomadas durante las pruebas. Las de Godot en Linux miden 1440 × 810, salvo las comparaciones de renderizado a 960 × 540. Las series de Windows de las revisiones `dc5655c`, `9e9aeab` y `0bfea17` miden 1280 × 720.
 
+## La llegada de Sol
+
+Clara espera a Sol en Casa Abril. Las seis imágenes proceden del [juego instalado de la revisión f5820ea](PRUEBAS.md#la-llegada-de-sol) para Windows x64, ejecutado con Wine y OpenGL a 1280 × 720. La cámara cambia de plano entre la espera y la bienvenida.
+
+| [La cuna de Sol](capturas/161-Cuna.png) | [La espera](capturas/162-Espera.png) |
+| --- | --- |
+| ![La placa de la cuna lleva el nombre de Sol](capturas/161-Cuna.png) | ![Clara junto a la cuna durante el tercer trimestre](capturas/162-Espera.png) |
+| [La bienvenida](capturas/163-Bienvenida.png) | [En brazos de Clara](capturas/164-En-brazos.png) |
+| ![Clara acuna a Sol en el dormitorio](capturas/163-Bienvenida.png) | ![Sol mira a Clara, envuelta en una manta con estrellas](capturas/164-En-brazos.png) |
+| [La primera siesta](capturas/165-Descanso.png) | [El recuerdo familiar](capturas/166-Arbol.png) |
+| ![Sol duerme en la cuna](capturas/165-Descanso.png) | ![La ficha de Sol recuerda que la recibió Clara García](capturas/166-Arbol.png) |
+
+[Cómo jugar](CONTROLES.md#la-llegada-de-sol) · [Cómo repetir las tomas](TECNICA.md#la-llegada-de-sol)
+
 ## Primeras palabras
 
 Clara y Sol en Casa Abril. Las cinco capturas proceden del [juego instalado de la revisión f278531](PRUEBAS.md#primeras-palabras) para Windows x64, ejecutado con Wine y OpenGL a 1280 × 720. La cámara cambia de lado entre el turno de Clara y la respuesta de Sol.
